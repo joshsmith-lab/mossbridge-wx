@@ -10735,12 +10735,13 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       +`<g data-prop="oak-bench">${propAt(propOakBench(),INK.oakBench,oakX+6.4,oakY-.2,1,.03)}</g>`
       +`<g data-prop="rowboat">${propAt(propRowboat(),INK.rowboat,oakX-16,base+5.4,1,.03)}</g>`;
     /* the chicken coop stands between the barn and the house at their depth, its nesting box toward the barn; the
-       hand pump stands out in the field between the pond and the house, in front of the porch's right end, its shrub
+       hand pump stands out in the field between the pond and the house, in front of the porch just left of the step
+       (Josh circled the spot on December 2 2026; it had stood in front of the porch's right end), its shrub
        in flower from May into September and a brown twiggy mound from December into March */
     const coopPal={};for(const[k,v]of Object.entries(INK.chickenCoop))coopPal[k]=air(snowing&&k==="roof"?"#EEF3F6":v,.04);
     Object.assign(coopPal,{ink:lineC,shade:shadeC,lit:litC,litOp:.5*litK,shadeOp:.3*shadeK});
     const coopP=propChickenCoop(),farmCoop=castShadow(coopP,coopX,base+.86,coopS,1)+`<g data-scene-anchor="chicken-coop">${inkAt(coopX,base,coopS,1,inkUnit(coopP,coopPal,{s:coopS,light:lightAt(coopX,base-8)}))}</g>`;
-    const pumpX=houseX+FARM_HOUSE.w*FA.hs*.62,pumpY=base-4,pumpSeason=month>=4&&month<=8?"bloom":month===11||month<=2?"winter":"leaf";
+    const pumpX=houseX+FARM_HOUSE.w*FA.hs*.23,pumpY=base-4,pumpSeason=month>=4&&month<=8?"bloom":month===11||month<=2?"winter":"leaf";
     const wellPump=`<g data-prop="well-pump">${propAt(propWellPump(pumpSeason),INK.wellPump,pumpX,pumpY,1.25,.03)}</g>`;
     let farmHouse="",farmField="";
     /* The house keeps the family's hours, the windows lit from sunset until 10:30 the way the house at Porters Neck

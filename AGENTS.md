@@ -928,8 +928,10 @@ oak tree too".
   between the barn's wall and the porch's wrapped end (`barnR`, `porchL`), its gable end and door facing us: weathered vertical boards, a header board, black strap hinges, the black
   rooster on the door with its comb, a grey-green roof with a deep overhang (white in snow), the nesting box leaning off
   its left side under its own lid, and the whole of it up on two blocks.
-- **The hand pump** (`propWellPump`) stands out in the field between the pond and the house, in front of the porch's
-  right end: a red cast-iron pitcher pump on a curb stone in a ring of fieldstones round a bed of mulch, a shrub behind
+- **The hand pump** (`propWellPump`) stands out in the field between the pond and the house, in front of the porch
+  just left of the front step (`pumpX`, .23 of the house's width from its left corner; it stood in front of the porch's
+  right end, at .62, until December 2 2026, when Josh circled the spot on a screenshot: "please move the well slightly to
+  the left to about where I circled"): a red cast-iron pitcher pump on a curb stone in a ring of fieldstones round a bed of mulch, a shrub behind
   it in flower from May into September, leafy through the rest of the growing year and a brown twiggy mound from
   December into March (`pumpSeason`).
 - **The pond** runs on past the oak on the right (`pR0`, at least 22 past the oak's trunk), its left end where it was,
