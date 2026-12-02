@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v154/);
+  assert.match(worker, /mbwx-shell-v155/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -513,6 +513,8 @@ test("every motion is driven by a reading, not by decoration", async () => {
   assert.match(html, /const barnR=barnX\+23\.2,porchL=houseX\+FARM_HOUSE\.wrap\*FA\.hs,coopS=1\.18,coopX=\(barnR\+porchL\)\/2\+\.9;/);
   assert.match(html, /data-scene-anchor="chicken-coop"/);
   assert.match(html, /data-prop="well-pump"/);
+  // Josh, December 2 2026: the pump stands in front of the porch just left of the step, where he circled it
+  assert.match(html, /const pumpX=houseX\+FARM_HOUSE\.w\*FA\.hs\*\.23,pumpY=base-4,/);
   assert.match(html, /pumpSeason=month>=4&&month<=8\?"bloom":month===11\|\|month<=2\?"winter":"leaf"/);
   // the fence is the Appalachian zigzag split rail: four rails a panel, crossed stakes and a rider at each corner
   assert.match(html, /for\(const h of\[1\.8,3\.6,5\.4,7\.2\]\)fr\+=/);
