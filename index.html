@@ -556,6 +556,18 @@ html[data-theme=dark] .grain{mix-blend-mode:overlay;opacity:.09}
 .verdict{margin:20px 0 2px;font-size:clamp(19px,5.1vw,27px);font-weight:550;letter-spacing:-.018em;
   line-height:1.22;max-width:21em;text-wrap:balance}
 .verdict em{font-style:normal;color:var(--hl,#B93A18);font-weight:650}
+/* nothing saved: the number, the placeholders and the empty charts go, and one button retries.
+   The timestamp in the corner still does too. Cream on either sky, so it reads at night and by day. */
+.retry{appearance:none;-webkit-appearance:none;display:none;width:100%;box-sizing:border-box;
+  margin:22px 0 8px;min-height:56px;padding:16px 22px;border:0;border-radius:16px;
+  background:#F7F4EA;color:#16303B;font-family:var(--disp);font-size:18px;font-weight:650;
+  letter-spacing:-.01em;cursor:pointer}
+html.noreading .retry{display:block}
+.retry:active{opacity:.82}
+.retry:focus-visible{outline:2px solid #F7F4EA;outline-offset:3px}
+html.noreading .now,html.noreading .chips,html.noreading .nowcast,html.noreading .scene-frame,
+html.noreading .cobweb,html.noreading .app>section,html.noreading .week,html.noreading .cards,
+html.noreading .foot{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0}
 .chip{font-family:var(--mono);font-size:11.5px;padding:5px 11px;border-radius:999px;
   background:var(--chip-bg,rgba(16,40,50,.09));backdrop-filter:blur(6px);display:flex;align-items:center;gap:5px}
@@ -1031,6 +1043,7 @@ html[data-theme=dark] .gold-key{color:#E8BC69}
     </div>
   </div>
   <p class="verdict" id="verdict">Reading the sky…</p>
+  <button type="button" class="retry" id="retryBtn">Try again</button>
   <div class="chips" id="chips"></div>
   <div class="nowcast" id="nowcast"><span id="ncText"></span><span class="nc-bars" id="ncBars"></span></div>
   <div class="scene-frame"><div class="scene"><svg id="sceneSvg" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-label="Sun and moon over the marsh horizon"></svg><svg id="sceneSky" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneMoss" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneNear" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="sceneLift" class="scene-lift" aria-hidden="true"></div><svg id="sceneFront" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneFx" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneWater" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneRefl" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneRipple" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><svg id="sceneTop" class="scene-layer" viewBox="0 0 760 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div></div>
@@ -16929,6 +16942,7 @@ function paintBegin(){PAINT_DONE();PAINT=new Promise(r=>PAINT_DONE=r)}
 function paintSoon(gen,fn){requestAnimationFrame(()=>{if(gen===RENDER_GEN)fn()})}
 function paintAfter(gen,fn){requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(gen===RENDER_GEN)fn()})))}
 function render(d,live,savedAt=0){
+  if(document.documentElement)document.documentElement.classList.remove("noreading");
   const gen=++RENDER_GEN;
   paintBegin();
   /* fixed before the first yield: a resize while the picture is still landing retries
@@ -17853,6 +17867,18 @@ async function nwsBundle(L){
   read.source="nws";read.nowcast=null;
   return read;
 }
+/* Nothing to paint: no saved forecast, and the Weather Service did not answer either. The big
+   number, the placeholders and the empty charts stay hidden. The message says what happened,
+   the timestamp still retries, and Try again is the obvious button. */
+function showNoReading(){
+  paintLoadingState();
+  if(document.documentElement)document.documentElement.classList.add("noreading");
+  document.getElementById("refreshBtn").classList.add("unavailable");
+  document.getElementById("stamp").textContent=navigator.onLine?"unavailable":"offline";
+  document.getElementById("verdict").textContent="Couldn't load the weather. Tap the timestamp to try again.";
+  finishLoadMark();
+  if(!navigator.onLine)document.getElementById("verdict").textContent="You're offline. Tap the timestamp to try again.";
+}
 /* Open-Meteo did not answer. A saved forecast of its own keeps this refresh's tide, water and
    alerts and keeps the age it already had, so the stamp does not pretend the forecast is new.
    With nothing saved, the Weather Service reading is the page. Neither one invents a number
@@ -17866,7 +17892,9 @@ async function forecastDown(L,request,o){
     if(o.marine)d.marine=o.marine;
     if(o.tides)d.tides=o.tides;
     if(o.water)d.water=o.water;
-    if(o.alerts){d.alerts=o.alerts;d.seen={...d.seen,point:o.pointAt??Date.now()}}
+    /* a fresh list is seen now, not carried: a warning issued since the cache was written
+       reaches the strip, and the storm card can stand on it */
+    if(o.alerts){const seen={...d.seen};delete seen.carried;d.alerts=o.alerts;d.seen={...seen,point:o.pointAt??Date.now()}}
     if(o.beachIn){d.beach=o.beachIn;d.seen={...d.seen,beach:o.beachAt}}
     if(L.marineZone){if(o.zoneIn!==undefined)d.zone=o.zoneIn;else zoneRun(L,request,o.zoneP)}
     render(d,false,kept.savedAt);
@@ -17894,14 +17922,7 @@ async function forecastDown(L,request,o){
     return;
   }
   if(cached){render(cached.data,false,cached.savedAt);return}
-  paintLoadingState();
-  document.getElementById("refreshBtn").classList.add("unavailable");
-  document.getElementById("stamp").textContent=navigator.onLine?"unavailable":"offline";
-  document.getElementById("bigTemp").textContent="—";
-  document.getElementById("condLabel").textContent="No reading";
-  document.getElementById("verdict").textContent="Couldn't load the weather. Tap the timestamp to try again.";
-  finishLoadMark();
-  if(!navigator.onLine)document.getElementById("verdict").textContent="You're offline. Tap the timestamp to try again.";
+  showNoReading();
 }
 async function refresh(){
   const request=++REFRESH_ID,L=LOC,btn=document.getElementById("refreshBtn");
@@ -18022,16 +18043,7 @@ async function refresh(){
        its bars down (zoneRun waits for the cached paint below before it looks) */
     if(cached&&L.marineZone){if(zoneIn!==undefined)cached.data.zone=zoneIn;else zoneRun(L,request,zoneP)}
     if(cached){if(beachIn){cached.data.beach=beachIn;cached.data.seen={...cached.data.seen,beach:beachAt}}render(cached.data,false,cached.savedAt);stormRun(L,request,lane)}
-    else{
-      paintLoadingState();
-      btn.classList.add("unavailable");
-      document.getElementById("stamp").textContent=navigator.onLine?"unavailable":"offline";
-      document.getElementById("bigTemp").textContent="—";
-      document.getElementById("condLabel").textContent="No reading";
-      document.getElementById("verdict").textContent="Couldn't load the weather. Tap the timestamp to try again.";
-      finishLoadMark();
-      if(!navigator.onLine)document.getElementById("verdict").textContent="You're offline. Tap the timestamp to try again.";
-    }
+    else showNoReading();
   }finally{
     if(request===REFRESH_ID){
       btn.classList.remove("spin");
@@ -18255,6 +18267,7 @@ if(initialCached)render(initialCached.data,false,initialCached.savedAt);
 else paintLoadingState();
 refresh();
 document.getElementById("refreshBtn").addEventListener("click",refresh);
+document.getElementById("retryBtn").addEventListener("click",refresh);
 const keyboardClick=(el,fn)=>el.addEventListener("keydown",e=>{
   if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}
 });

@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v156/);
+  assert.match(worker, /mbwx-shell-v157/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -46,7 +46,10 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html.slice(html.indexOf('id="loadMark"'), html.indexOf('id="loadShell"')), /Reading the sky…/);
   assert.doesNotMatch(html.slice(html.indexOf("<body>"), html.indexOf('id="loadShell"')), /class="skel"/);
   assert.match(html, /held\(\);\n  finishLoadMark\(\);/);
-  assert.match(html, /Tap the timestamp to try again\.";\n      finishLoadMark\(\);/);
+  assert.match(html, /Tap the timestamp to try again\.";\n  finishLoadMark\(\);/);
+  assert.match(html, /id="retryBtn">Try again</);
+  assert.match(html, /html\.noreading \.now,html\.noreading \.chips/);
+  assert.match(html, /retryBtn"\)\.addEventListener\("click",refresh\)/);
   // the buoy's readings are data, so the worker never answers them from the shell's cache
   assert.match(worker, /u\.hostname\.includes\("weather\.gov"\)\|\|u\.hostname\.includes\("secoora\.org"\)\|\|/);
   // the clouds end in their own scallops: Josh loves the clouds and not the curly tail
@@ -3339,7 +3342,7 @@ test("a missed forecast keeps the tide and the alerts, and the Weather Service f
       fetchJSON: async url => { if (routes[url] !== undefined) return routes[url]; for (const [k, v] of Object.entries(routes)) if (url.includes(k)) { if (v instanceof Error) throw v; return v; } throw new Error("unhandled " + url); },
       alertRow: f => f, alertLive: () => true, buoyRow: () => null,
       isIce: w => w === 66, isSnow: w => w === 73 || w === 85, isWet: w => [51, 61, 63, 65, 66, 73, 80, 85, 95].includes(w),
-      render: (data, live, at) => paints.push({ live, at, temp: data.current.temperature_2m, tides: data.tides, alerts: data.alerts, source: data.source, uv: data.current.uv_index }),
+      render: (data, live, at) => paints.push({ live, at, temp: data.current.temperature_2m, tides: data.tides, alerts: data.alerts, seen: data.seen, source: data.source, uv: data.current.uv_index }),
       paintLoadingState: () => {}, finishLoadMark: () => {},
       stormLane: () => Object.assign(Promise.resolve({ storms: [], beach: null, wssi: null }), { beach: Promise.resolve(null), wssi: Promise.resolve(null) }),
       LAST: null, PAINT: Promise.resolve(),
@@ -3351,7 +3354,7 @@ test("a missed forecast keeps the tide and the alerts, and the Weather Service f
   const savedAt = now - 20 * 60 * 1000;
   const kept = await run({
     online: true,
-    cache: { savedAt, data: { current: { time: "2026-12-07T17:00", temperature_2m: 70 }, hourly: { time: ["2026-12-07T17:00"], temp: [70] }, tides: ["old"], alerts: [{ event: "old" }], seen: {} } },
+    cache: { savedAt, data: { current: { time: "2026-12-07T17:00", temperature_2m: 70 }, hourly: { time: ["2026-12-07T17:00"], temp: [70] }, tides: ["old"], alerts: [{ event: "old" }], seen: { carried: true, point: 1 } } },
     routes: {
       "open-meteo.com": new Error("down"),
       "interval=hilo": { predictions: [{ t: "2026-12-07 18:12", v: "4.2", type: "H" }] },
@@ -3364,7 +3367,11 @@ test("a missed forecast keeps the tide and the alerts, and the Weather Service f
   assert.equal(kept.paints[0].at, savedAt, "the stamp's age is still the forecast's");
   assert.equal(kept.paints[0].tides[0].v, "4.2", "this refresh's tide replaces the saved one");
   assert.equal(kept.paints[0].alerts[0].event, "Wind Advisory");
-  assert.equal(JSON.parse(kept.store.get("mbwx-mb")).savedAt, savedAt);
+  assert.equal(kept.paints[0].seen.carried, undefined, "the painted list is not carried");
+  const keptSeen = JSON.parse(kept.store.get("mbwx-mb"));
+  assert.equal(keptSeen.savedAt, savedAt, "the forecast's age is not renewed in the cache");
+  assert.equal(keptSeen.data.seen.carried, undefined, "a fresh alert list is not carried");
+  assert.equal(keptSeen.data.alerts[0].event, "Wind Advisory", "the fresh warning is saved under the old time");
 
   const blank = await run({
     online: true, cache: null,

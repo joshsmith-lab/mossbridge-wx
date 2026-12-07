@@ -1831,10 +1831,10 @@ If you add a location, give it a `tz` and a `tzLabel`. Nothing else needs to kno
 
 ## On file size
 
-`index.html` is about 1.2 MB of source (October 16 2026, with NOAA's daily normals, the Halloween cast, the storm card's readers, Beaufort's whole cast, its oak lit from behind and its fishing water baked in), and an early plan set
+`index.html` is about 1.5 MB of source (December 7 2026; it was about 1.2 MB on October 16 with Beaufort's cast, and about 1.5 MB by late November with the farm and Christmas), and an early plan set
 160 KB as a ceiling. That number was about the source file and it is not the
 number that matters. GitHub Pages serves the file gzipped, so what a phone
-actually downloads is **about 440 KB** (it was about 275 KB before Beaufort, and about 420 KB before its fishing water), once, and the service worker caches it
+actually downloads is **about 525 KB** (it was about 275 KB before Beaufort, about 440 KB in mid-October, and about 520 KB in late November), once, and the service worker caches it
 after that. Measure both rather than trusting this paragraph: `wc -c index.html`
 for the source and `gzip -6c index.html | wc -c` for roughly what is sent.
 
@@ -2932,8 +2932,11 @@ its points are (`weekAt`), not at even column centres. Request ordering and aler
   computed locally from `sunPos`, the same sun the scene uses. A chance of rain on the
   hour now is in keeps the sky word, so it is not called raining now. Ice pellets and
   sleet are said as freezing rain, the ice word the page already has. If that request
-  fails too, the page shows the unavailable state: the sections in their places with
-  their titles and no pictures, `Couldn't load the weather. Tap the timestamp to try again.`,
-  or `You're offline. Tap the timestamp to try again.` when the phone is offline.
+  fails too, the page shows the unavailable state and hides the empty number, the
+  placeholders and the empty charts: `Couldn't load the weather. Tap the timestamp to try again.`,
+  or `You're offline. Tap the timestamp to try again.` when the phone is offline, with a
+  Try again button. The timestamp still retries. The fresh tide, water and alerts are saved
+  under the forecast's old time, so the next open still has them, and a fresh alert list
+  is not marked carried.
   When the marine host alone fails, the forecast still lands and the seas are left off the
   note (with the boat season on, `Seas unavailable.`, unless the wind alone decides it).
