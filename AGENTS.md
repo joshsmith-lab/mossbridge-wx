@@ -2916,17 +2916,24 @@ its points are (`weekAt`), not at even column centres. Request ordering and aler
 
 - `api.open-meteo.com` and `marine-api.open-meteo.com` are unreachable from some
   networks. DNS resolves, TCP never connects, on both 443 and 80. With both hosts
-  down the forecast fetch fails and the page shows the last cached reading (same
-  day, up to 6 hours old) and the cards worked out from it, cached seas and all,
-  behind the age stamp and the dimmed live dot, which reads as working but stale.
-  The water temperature and the level are not carried that far: they hide once
-  the thermometer's reading is past its window (an hour for the station's, an hour and a half
+  down the forecast fetch fails on its own and the other requests still finish.
+  The page shows the last cached reading (same day, up to 6 hours old) and the cards
+  worked out from it, behind the age stamp and the dimmed live dot, and it keeps this
+  refresh's own tide table, water temperature, level and house alerts when those
+  answered. The cache is not rewritten with a new time, so the stamp still says how
+  old the forecast is. The water temperature and the level still hide once the
+  thermometer's reading is past its window (an hour for the station's, an hour and a half
   for the buoy's) and the gauge's is half an hour old. Past 6 hours or into a new
-  day there is no cache, and the page shows the unavailable state: the sections in their
-  places with their titles and no pictures, and no sentence card. When
-  the marine host alone fails, the forecast still lands and the seas are left off the
+  day there is no Open-Meteo cache. The page then asks api.weather.gov (the point, then
+  its hourly forecast and its grid) and paints that: temperature, rain odds, wind,
+  cloud percent, gusts and feels-like. The stamp says `Weather Service`, and the credit
+  switches to the National Weather Service for that reading. UV, the 15-minute nowcast
+  and the wave height are not in that answer, so they stay off. Sunrise and sunset are
+  computed locally from `sunPos`, the same sun the scene uses. A chance of rain on the
+  hour now is in keeps the sky word, so it is not called raining now. Ice pellets and
+  sleet are said as freezing rain, the ice word the page already has. If that request
+  fails too, the page shows the unavailable state: the sections in their places with
+  their titles and no pictures, `Couldn't load the weather. Tap the timestamp to try again.`,
+  or `You're offline. Tap the timestamp to try again.` when the phone is offline.
+  When the marine host alone fails, the forecast still lands and the seas are left off the
   note (with the boat season on, `Seas unavailable.`, unless the wind alone decides it).
-  That is the honest answer, not a bug. `api.weather.gov` and NOAA's CO-OPS answer
-  fine on the same network. The fix under discussion is an NWS gridpoint fallback
-  source: temperature, rain chance, wind, gusts and cloud all come through it, UV,
-  the 15-minute nowcast and wave height do not.

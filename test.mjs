@@ -27,14 +27,14 @@ test("reliability guardrails stay in place", async () => {
     readFile(new URL("sw.js", root), "utf8"),
   ]);
 
-  assert.match(html, /async function fetchJSON\(url,timeoutMs=7000\)/);
+  assert.match(html, /async function fetchJSON\(url,timeoutMs=7000,headers\)/);
   assert.match(html, /const initialCached=readCache\(LOC\.id\)/);
   assert.match(html, /const CACHE_MAX_AGE=6\*3\.6e6/);
   assert.match(html, /JSON\.stringify\(\{savedAt:Date\.now\(\),data\}\)/);
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v155/);
+  assert.match(worker, /mbwx-shell-v156/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -106,7 +106,7 @@ test("loading, cached data and the hourly explorer tell the truth", async () => 
 
   // A cached forecast says how old it is, and its live pulse stands still.
   assert.match(html, /function cacheAgeText\(savedAt\)/);
-  assert.match(html, /return`updated \$\{mins\}m ago`/);
+  assert.match(html, /return mins===1\?"updated 1 min ago":`updated \$\{mins\} min ago`/);
   assert.match(html, /classList\.toggle\("cached",!live\)/);
   assert.match(html, /\.cached \.live-dot\{animation:none/);
   const cacheCode = html.match(/const cacheKey=id=>"mbwx-"\+id;[\s\S]*?\n}\n(?=function writeCache)/)?.[0];
@@ -3267,6 +3267,124 @@ test("out-of-order refreshes cannot repaint or stop a newer request", async () =
   assert.equal(node("stamp").textContent,"unavailable");
   assert.match(node("verdict").textContent,/Tap the timestamp to try again/);
   assert.equal(node("refreshBtn").classList.contains("spin"),false);
+});
+
+test("a missed forecast keeps the tide and the alerts, and the Weather Service fills a blank page", async () => {
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const words = html.slice(html.indexOf("function isoDur("), html.indexOf("\nasync function nwsBundle("));
+  const wctx = vm.createContext({
+    isIce: w => w === 66, isSnow: w => w === 73 || w === 85,
+    isWet: w => [51, 61, 63, 65, 66, 73, 80, 85, 95].includes(w),
+  });
+  vm.runInContext(words + "\nglobalThis.nwsForecast=nwsForecast;globalThis.nwsWords=nwsWords;globalThis.coverCode=coverCode;globalThis.nwsMph=nwsMph;", wctx);
+  assert.equal(wctx.nwsWords("Mostly Cloudy", true), 3);
+  assert.equal(wctx.nwsWords("Slight Chance Rain Showers", true), null, "a chance on the hour now is not rain falling");
+  assert.equal(wctx.nwsWords("Slight Chance Rain Showers", false), 80);
+  assert.equal(wctx.nwsWords("Chance Snow", false), 73);
+  assert.equal(wctx.nwsWords("Slight Chance Snow", true), null);
+  assert.equal(wctx.nwsWords("Patchy Fog", true), 45);
+  assert.equal(wctx.nwsWords("Ice Pellets", false), 66, "sleet is said as freezing rain, the ice word the page has");
+  assert.equal(wctx.nwsWords("Sunny", true), 0);
+  assert.equal(wctx.coverCode(84), 3);
+  assert.equal(wctx.coverCode(10), 0);
+  assert.equal(wctx.nwsMph("5 to 15 mph"), 10);
+  assert.equal(wctx.nwsMph("7 mph"), 7);
+  const now = Date.parse("2026-12-07T23:00:00Z");
+  const hourly = { properties: { periods: [
+    { startTime: "2026-12-07T18:00:00-05:00", endTime: "2026-12-07T19:00:00-05:00", temperature: 66, windSpeed: "5 mph", windDirection: "W", shortForecast: "Mostly Cloudy", isDaytime: false, probabilityOfPrecipitation: { value: 1 }, relativeHumidity: { value: 92 } },
+    { startTime: "2026-12-07T19:00:00-05:00", endTime: "2026-12-07T20:00:00-05:00", temperature: 64, windSpeed: "8 mph", windDirection: "NW", shortForecast: "Slight Chance Rain Showers", isDaytime: false, probabilityOfPrecipitation: { value: 20 }, relativeHumidity: { value: 90 } },
+    { startTime: "2026-12-08T01:00:00-05:00", endTime: "2026-12-08T02:00:00-05:00", temperature: 48, windSpeed: "10 mph", windDirection: "N", shortForecast: "Chance Snow", isDaytime: false, probabilityOfPrecipitation: { value: 40 }, relativeHumidity: { value: 80 } },
+  ] } };
+  const grid = { properties: {
+    skyCover: { values: [{ validTime: "2026-12-07T23:00:00+00:00/PT2H", value: 84 }, { validTime: "2026-12-08T06:00:00+00:00/PT2H", value: 90 }] },
+    windGust: { values: [{ validTime: "2026-12-07T23:00:00+00:00/PT12H", value: 31.484 }] },
+    apparentTemperature: { values: [{ validTime: "2026-12-07T23:00:00+00:00/PT12H", value: 16.111 }] },
+    windDirection: { values: [{ validTime: "2026-12-07T23:00:00+00:00/PT12H", value: 280 }] },
+    maxTemperature: { values: [{ validTime: "2026-12-07T16:00:00+00:00/PT9H", value: 23.8889 }] },
+    minTemperature: { values: [{ validTime: "2026-12-08T05:00:00+00:00/PT8H", value: 6.111 }] },
+  } };
+  const read = wctx.nwsForecast(hourly, grid, "America/New_York", now);
+  assert.equal(read.current.temperature_2m, 66);
+  assert.equal(read.current.weather_code, 3);
+  assert.equal(read.current.cloud_cover, 84);
+  assert.equal(read.current.wind_speed_10m, 5);
+  assert.equal(read.current.wind_direction_10m, 280);
+  assert.equal(read.current.wind_gusts_10m, 20);
+  assert.equal(read.current.apparent_temperature, 61);
+  assert.equal(read.current.uv_index, null, "UV is not in this source, so it is not invented");
+  assert.ok(read.hourly.uv.every(v => v == null));
+  assert.equal(read.hourly.code[1], 80);
+  assert.equal(read.hourly.pop[1], 20);
+  assert.equal(read.hourly.code[2], 73);
+  assert.equal(read.daily.temperature_2m_max[0], 75, "the day's high is the grid's, not the warmest hour still ahead");
+  assert.equal(read.daily.temperature_2m_min[1], 43);
+  assert.equal(read.nowcast, undefined);
+
+  const refreshCode = [
+    html.slice(html.indexOf("const cacheKey=id=>"), html.indexOf("async function fetchJSON(")),
+    html.slice(html.indexOf("let REFRESH_ID=0;"), html.indexOf("\nconst SWAP=")),
+  ].join("\n");
+  const run = async ({ cache, online, routes }) => {
+    const T = now, paints = [], store = new Map(), nodes = new Map();
+    if (cache) store.set("mbwx-mb", JSON.stringify(cache));
+    class Clock extends Date { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } }
+    const node = id => { if (!nodes.has(id)) { const c = new Set(); nodes.set(id, { textContent: "", classList: { add: v => c.add(v), remove: v => c.delete(v), contains: v => c.has(v) }, setAttribute() {} }); } return nodes.get(id); };
+    const ctx = vm.createContext({
+      Date: Clock, setTimeout, clearTimeout,
+      LOC: { id: "mb", lat: 34.3, lon: -77.8, tz: "America/New_York", tide: cache ? "8658163" : null },
+      document: { getElementById: node, querySelector: () => null },
+      navigator: { onLine: online },
+      localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+      locToday: () => "2026-12-07",
+      fetchJSON: async url => { if (routes[url] !== undefined) return routes[url]; for (const [k, v] of Object.entries(routes)) if (url.includes(k)) { if (v instanceof Error) throw v; return v; } throw new Error("unhandled " + url); },
+      alertRow: f => f, alertLive: () => true, buoyRow: () => null,
+      isIce: w => w === 66, isSnow: w => w === 73 || w === 85, isWet: w => [51, 61, 63, 65, 66, 73, 80, 85, 95].includes(w),
+      render: (data, live, at) => paints.push({ live, at, temp: data.current.temperature_2m, tides: data.tides, alerts: data.alerts, source: data.source, uv: data.current.uv_index }),
+      paintLoadingState: () => {}, finishLoadMark: () => {},
+      stormLane: () => Object.assign(Promise.resolve({ storms: [], beach: null, wssi: null }), { beach: Promise.resolve(null), wssi: Promise.resolve(null) }),
+      LAST: null, PAINT: Promise.resolve(),
+    });
+    vm.runInContext(refreshCode, ctx);
+    await ctx.refresh();
+    return { paints, stamp: node("stamp").textContent, verdict: node("verdict").textContent, store };
+  };
+  const savedAt = now - 20 * 60 * 1000;
+  const kept = await run({
+    online: true,
+    cache: { savedAt, data: { current: { time: "2026-12-07T17:00", temperature_2m: 70 }, hourly: { time: ["2026-12-07T17:00"], temp: [70] }, tides: ["old"], alerts: [{ event: "old" }], seen: {} } },
+    routes: {
+      "open-meteo.com": new Error("down"),
+      "interval=hilo": { predictions: [{ t: "2026-12-07 18:12", v: "4.2", type: "H" }] },
+      "alerts/active?point": { features: [{ event: "Wind Advisory" }] },
+    },
+  });
+  assert.equal(kept.paints.length, 1);
+  assert.equal(kept.paints[0].live, false);
+  assert.equal(kept.paints[0].temp, 70, "the saved forecast's temperature stays");
+  assert.equal(kept.paints[0].at, savedAt, "the stamp's age is still the forecast's");
+  assert.equal(kept.paints[0].tides[0].v, "4.2", "this refresh's tide replaces the saved one");
+  assert.equal(kept.paints[0].alerts[0].event, "Wind Advisory");
+  assert.equal(JSON.parse(kept.store.get("mbwx-mb")).savedAt, savedAt);
+
+  const blank = await run({
+    online: true, cache: null,
+    routes: {
+      "open-meteo.com": new Error("down"),
+      "api.weather.gov/points/": { properties: { forecastHourly: "https://api.weather.gov/hourly", forecastGridData: "https://api.weather.gov/grid" } },
+      "https://api.weather.gov/hourly": hourly,
+      "https://api.weather.gov/grid": grid,
+    },
+  });
+  assert.equal(blank.paints.length, 1);
+  assert.equal(blank.paints[0].source, "nws");
+  assert.equal(blank.paints[0].temp, 66);
+  assert.equal(blank.paints[0].uv, null);
+  assert.equal(blank.paints[0].live, false);
+
+  const off = await run({ online: false, cache: null, routes: { "open-meteo.com": new Error("down"), "api.weather.gov": new Error("down") } });
+  assert.equal(off.paints.length, 0);
+  assert.equal(off.stamp, "offline");
+  assert.equal(off.verdict, "You're offline. Tap the timestamp to try again.");
 });
 
 test("the beach's answer is every paint's, and a cached beach warning at its expiry waits for it", async () => {
