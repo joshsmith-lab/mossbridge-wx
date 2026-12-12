@@ -15,6 +15,7 @@
  * The holidays' props are drawn with the same kit and can be looked at the same way:
  *
  *   node tools/rig.mjs pumpkin | lantern | lantern-lit | lumina | cornshock | bale | loft-head | ghostface | witch | trick-or-treater
+ *   node tools/rig.mjs santa                                                             # Santa, the sleigh and the team
  *   node tools/rig.mjs cat | sheet-ghost | scarecrow
  *   node tools/rig.mjs cat ".cat-tail=rotate(-17deg)"                                   # the tail at the top of its flick
  *
@@ -78,6 +79,11 @@ const PROPS = {
      black the way the scene does after dark (night), and lights her from the moon */
   witch: ["witch", (c) => c.propWitch(), {}, [180, 92, 100, 72], { phone: 0.2, o: { line: 0.75, heavy: 0.35, shade: 0.6, lit: 0.45 },
     night: { ink: "#0A1020", shade: "#050A18", lit: "#B9CCEE", litOp: 0.75, dark: ["#090B14", 0.45] } }],
+  /* Santa and his team are drawn at five units to the screen pixel like the witch, and the scene shows them at
+     .22, so the phone panels draw them at that with the scene's lines; the night panel takes the colours down
+     toward black a little, as the scene does, and lights the team from the moon */
+  santa: ["santa", (c) => c.propSanta(), {}, [380, 96, 192, 64], { phone: 0.22, o: { line: 0.75, heavy: 0.35, shade: 0.6, lit: 0.45 },
+    night: { ink: "#0A1020", shade: "#050A18", lit: "#B9CCEE", litOp: 0.75, dark: ["#090B14", 0.28] } }],
   /* the black widow is drawn at ten units to the screen pixel and the cobweb shows her at eleven
      (WEB.sp), so the phone panels draw her at that, with the lines the cobweb gives her, against a
      day sky and a night one, each with its own edge */

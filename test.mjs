@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v155/);
+  assert.match(worker, /mbwx-shell-v156/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -2126,7 +2126,8 @@ test("Ghostface peeks out of the live oak for October, and never moves", async (
   // and the notes count the scenes it runs
   const agents = await readFile(new URL("AGENTS.md", root), "utf8");
   const words = ["twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine",
-    "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine"];
+    "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine",
+    "fifty", "fifty-one", "fifty-two", "fifty-three", "fifty-four", "fifty-five", "fifty-six", "fifty-seven", "fifty-eight", "fifty-nine"];
   const said = agents.match(/`tools\/scene\.mjs` is for anything that moves\. (\S+) scenes/)[1].toLowerCase();
   assert.equal(29 + words.indexOf(said), (scene.match(/^  \{ name: "/gm) || []).length, `AGENTS.md says ${said} scenes`);
 });
@@ -2196,12 +2197,16 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   // Josh, October 3 2026: "I want a witch to fly through the night sky". She is Halloween's, out only
   // once the sky is dark on its nights, and the weather still grounds her: a storm, thunder overhead,
   // anything heavier than light rain, freezing rain, heavy snow and fog
-  assert.match(html, /const witchPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!halloween\|\|sunAltDeg>=-6\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67,75,86\]\.includes\(code\)\)return null;/);
+  assert.match(html, /const witchPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!halloween\|\|sunAltDeg>=-6\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67,75,86\]\.includes\(code\)\)return null;\n    return flyPlan\(FLYERS\.witch,yTop,yLow,moonOk,tops\)\};/);
+  // her flight is one she shares with Santa since December 12 2026 (flyPlan), and her own numbers in it are the
+  // ones she always had: her speed, her lean, the room she keeps from a label, a treetop and a moon she leaves alone
+  assert.match(html, /return Object\.assign\(\{key,box,S,ex,reach,lab:\[up\+7,dn\+15\.6\],labX:reach\+3,topX:reach\+4,seat:3,over:dn\+4\.6,under:up\+2,speed:g=>30\+g\*\.8,lean:g=>2\+g\*\.2\},o\)\};/);
+  assert.match(html, /const FLYERS=\{witch:flyer\("witch",WITCH_BOX,WS,\{lab:\[21,19\],labX:22,topX:23,over:8,under:16\}\),/);
   // at both scenes: behind the far treeline on the coast and above the oak, the pines and the heron,
   // in front of the folds at the farm, and the moon only counts when it is in open sky
   // she is planned before the bats are placed, so under reduced motion they keep off where she holds
   assert.ok(html.includes("const witch=witchPlan(17,GY-63,(x,y)=>y<GY-26&&skyTops.every(([a,b,t])=>x+moonR<a||x-moonR>b||y+moonR<t),skyTops);\n  const bats=batN?batColony(8,"), "the coast's witch keeps above the oak, the pines and the heron");
-  assert.ok(html.includes("const witch=witchPlan(17,base-rTop-11,(x,y)=>y<crestY(0,x)-13);\n    const bats=batColony(8,"), "the farm's witch is planned before its bats");
+  assert.ok(html.includes("const witch=witchPlan(17,base-rTop-11,(x,y)=>y<crestY(0,x)-13);\n    const santa=santaPlan(17,base-rTop-11,(x,y)=>y<crestY(0,x)-13);\n    const bats=batColony(8,"), "the farm's witch is planned before its bats");
   assert.match(html, /const batKeep=wp=>wp&&wp\.box\?\[\.\.\.timeBoxes,wp\.box\]:timeBoxes;/);
   assert.equal(html.split("batKeep(witch)").length, 4, "every place's bats keep off the still witch");
   assert.ok(html.includes("${witchFly(witch)}\n    <path d=\"${tl}\""), "the coast's witch flies behind the far treeline");
@@ -2210,24 +2215,25 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   // she rides the wind, taken in five-mile steps so the live paint does not move her: downwind,
   // quicker in a blow, leaning further over the handle
   assert.match(html, /const g=Math\.round\(clamp\(gust,0,45\)\/5\)\*5/);
-  assert.match(html, /const cyc=Math\.abs\(W\+2\*edge\)\/\(30\+g\*\.8\)\/\.22;/);
-  assert.match(html, /tilt=Math\.atan\(k\)\*180\/Math\.PI\+d\*\(2\+g\*\.2\)/);
+  assert.match(html, /const cyc=Math\.abs\(W\+2\*edge\)\/F\.speed\(g\)\/\.22;/);
+  assert.match(html, /tilt=Math\.atan\(k\)\*180\/Math\.PI\+d\*F\.lean\(g\)/);
   // across the moon: a straight line through it with her seat a little under its middle, clear of
   // the sunrise and sunset times, the only numbers written on the sky
-  assert.match(html, /const\[mx,my\]=\[moonXY\[0\],moonXY\[1\]\+3\]/);
+  assert.match(html, /const\[mx,my\]=\[moonXY\[0\],moonXY\[1\]\+F\.seat\]/);
   assert.match(html, /line=c=>\[my\+c\*near,my-c\*far\]/);
   // both ends of a line through the moon stay inside her band, so a moon under it is never crossed
   // by a climb out of the barnyard
   assert.match(html, /\.map\(line\)\.find\(\(\[a,b\]\)=>Math\.min\(a,b\)>=yTop&&Math\.max\(a,b\)<=yLow&&clear\(a,b\)\)/);
   // a moon she leaves alone she passes well over or well under, never along its rim
-  assert.match(html, /return ys\.every\(y=>y<my-moonR-8\)\|\|ys\.every\(y=>y>my\+moonR\+16\)\};/);
+  assert.match(html, /return ys\.every\(y=>y<my-moonR-F\.over\)\|\|ys\.every\(y=>y>my\+moonR\+F\.under\)\};/);
   assert.match(html, /\[y0,y1\]=ls\.find\(\(\[a,b\]\)=>clear\(a,b\)&&offMoon\(a,b\)\)\|\|/);
   assert.match(html, /const clear=\(y0,y1\)=>labs\.every\(/);
   // lit from where the moon really is
   assert.match(html, /light:lightAt\(lx,ly\)/);
   // her clock: the first crossing 2.4s after the app opens or comes back to the front, and while she
   // is crossing her direction and her cycle are held, so a wind that flips cannot turn her round
-  assert.match(html, /let WITCH_RUN=null;\ndocument\.addEventListener\("visibilitychange",\(\)=>\{/);
+  assert.match(html, /let WITCH_RUN=null;\n/);
+  assert.match(html, /document\.addEventListener\("visibilitychange",\(\)=>\{\n  if\(document\.hidden\|\|!WITCH_RUN\)return;/);
   assert.match(html, /WITCH_RUN\.t0=WITCH_RUN\.open=Date\.now\(\)\+2400;/);
   assert.match(html, /if\(!R\)R=WITCH_RUN=\{d:downwind,C:cyc,t0:now\+2400,open:now\+2400\};\n    else if\(atOf\(R\)>=\.22\*R\.C&&/);
   // transforms only, and under reduced motion she is drawn still beside the moon, off its disc, so
@@ -2236,12 +2242,12 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
     const body = html.match(new RegExp(`@keyframes ${k}\\{([^\\n]*)\\}`))[1];
     for (const prop of body.match(/[a-z-]+(?=:)/g)) assert.equal(prop, "transform", `${k} animates ${prop}`);
   }
-  assert.match(html, /const ahead=mx\+d\*\(gap-WEX\[0\]\),behind=mx-d\*\(gap\+WEX\[1\]\);/);
+  assert.match(html, /const ahead=mx\+d\*\(gap-F\.ex\[0\]\),behind=mx-d\*\(gap\+F\.ex\[1\]\);/);
   // wherever she holds still, her box keeps off the sunrise and sunset times, the moon's disc and
   // what stands up into her sky, and the frame
   assert.match(html, /return l>4&&r<W-4&&t>2&&y>=yTop&&y<=yLow&&timeBoxes\.every\(/);
   assert.match(html, /rest=spots\.find\(ok\)\|\|/);
-  assert.match(html, /return `<g class="witch" \$\{tag\} transform=/);
+  assert.match(html, /if\(PRM\)return `<g class="\$\{F\.key\}" \$\{tag\} transform=/);
   // drawn from parts with the kit: the far boot, the broom, the cat, the cape on its one joint at her
   // shoulders, her body, her head and hat; and her box is the one the scene keeps off the frame
   const kit = html.slice(html.indexOf("/* ── Storybook ink: the drawing kit"), html.indexOf("/* ── the scene: arc, sun / moon"));
@@ -2276,6 +2282,63 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   // the farm on an early October evening with a westerly, where a moon under her band once sent
   // her out of the barnyard through the owl, at 430 and 900
   assert.match(scene, /name: "42-ridge-october-evening-westerly"[^\n]*witch: true[^\n]*witchWidths: \[900\]/);
+});
+
+test("Santa flies over every place on the December nights, on the witch's own flight", async () => {
+  const [html, scene, rig, agents] = await Promise.all([
+    readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"),
+    readFile(new URL("tools/rig.mjs", root), "utf8"), readFile(new URL("AGENTS.md", root), "utf8")]);
+  // Josh, December 12 2026: "Also need Santa Flying around - now not later", then "santa in all scenes btw."
+  // He is out on the nights the outdoor Christmas is up (from November 18), once the sun is 3° under. Snow is his
+  // weather. A storm, thunder overhead, real rain, freezing rain and fog keep him in
+  assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!xmasOut\|\|sunAltDeg>=-3\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
+  assert.match(html, /santa:flyer\("santa",SANTA_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\)\};/);
+  assert.match(html, /const SS=\.22,flyer=/);
+  // at all three places, each planned in its own sky: over the ridge at the farm, in front of the roof at the
+  // house, over the oak, the palmettos, the bridge and the steeples at Beaufort
+  assert.ok(html.includes("      ${witchFly(witch)}${santaFly(santa)}\n"), "the farm's Santa flies where its witch does");
+  assert.ok(html.includes("const santa=santaPlan(17,wLow,(x,y)=>y<wLow&&palmTops.every("), "the house's Santa flies in front of the roof");
+  assert.ok(html.includes("+hawk+bats+witchFly(witch)+santaFly(santa)+"), "the house's Santa is on the moving sheet");
+  assert.ok(html.includes("const santa=c.xmasOut?c.santaPlan(17,GY-70,"), "Beaufort's Santa");
+  // he keeps the witch's clock (they are never out in the same month), so his first crossing is 2.4s after the
+  // app opens, and he is a decoration the checkers count
+  assert.match(html, /const tag=`data-decor="\$\{F\.key\}" data-fly="\$\{F\.key\}"/);
+  assert.match(html, /return `<g class="\$\{F\.key\} witch-cross" \$\{tag\} style="--wd:/);
+  // the nose's glow and the sleigh's dust are light, twinkling as one group: opacity only
+  const tw = html.match(/@keyframes santaTwinkle\{([^\n]*)\}/)[1];
+  for (const prop of tw.match(/[a-z-]+(?=:)/g)) assert.equal(prop, "opacity", `santaTwinkle animates ${prop}`);
+  assert.match(html, /\$\{santa\?santaGlow\(\):""\}<\/g>`;/);
+  // drawn from parts with the kit: the sleigh, the sack, Santa, the reins, four reindeer and Rudolph out front
+  const kit = html.slice(html.indexOf("/* ── Storybook ink: the drawing kit"), html.indexOf("/* ── the scene: arc, sun / moon"));
+  const ctx = vm.createContext({});
+  vm.runInContext(`${html.match(/function mulberry\(a\)\{[\s\S]*?\}\}/)[0]}\n${kit}\nglobalThis.ps=propSanta;globalThis.box=pathBox;globalThis.B=SANTA_BOX;globalThis.INK=INK;globalThis.D=SANTA_DEER;globalThis.glow=santaGlow;`, ctx);
+  const units = ctx.ps(), parts = units.flatMap((u) => u.parts);
+  assert.equal(units.length, 4 + ctx.D.length);
+  assert.equal(ctx.D.length, 5, "four reindeer for the eight, and Rudolph");
+  for (const role of ["sled", "gold", "sack", "coat", "fur", "band", "skin", "hide", "hideFar", "antler", "harness", "rein", "nose", "noseRed", "eye", "scut"]) {
+    assert.ok(parts.some((p) => p.role === role), `the team has a ${role}`);
+    assert.ok(ctx.INK.santa[role], `INK.santa.${role}`);
+  }
+  assert.equal(parts.filter((p) => p.role === "noseRed").length, 1, "one red nose, Rudolph's");
+  // his box holds the ink, the nose's glow ahead of it and the dust behind it
+  const [x, y, w, h] = ctx.box(parts.filter((p) => !p.noSil).map((p) => p.d));
+  assert.ok(x >= ctx.B[0] && x - ctx.B[0] < 32 && Math.abs(y - ctx.B[1]) < 2 && x + w <= ctx.B[2] && ctx.B[2] - x - w < 12 && Math.abs(y + h - ctx.B[3]) < 2, `box ${[x, y, x + w, y + h].map(Math.round)}`);
+  for (const m of ctx.glow().matchAll(/cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)"/g)) {
+    const [cx, cy, r] = m.slice(1).map(Number);
+    assert.ok(cx - r >= ctx.B[0] && cx + r <= ctx.B[2] && cy - r >= ctx.B[1] && cy + r <= ctx.B[3], `the light at ${cx} ${cy} is inside his box`);
+  }
+  assert.equal(ctx.glow(), ctx.glow(), "the dust is seeded");
+  const prop = html.slice(html.indexOf("const propSanta="), html.indexOf("const SANTA_BOX="));
+  assert.doesNotMatch(prop, /class=|style=|Math\.random|animation/);
+  // the checkers look at him: close up in the rig, and walked across at 320, 390 and 430 wherever he is out
+  assert.match(rig, /santa: \["santa", \(c\) => c\.propSanta\(\)/);
+  for (const name of ["60-house-christmas-night", "63-ridge-christmas-night", "64-house-christmas-eve-moon", "65-ridge-christmas-eve-moon", "66-ridge-christmas-snow-night"])
+    assert.match(scene, new RegExp(`name: "${name}"[^\\n]*"santa"\\][^\\n]*santa: true`));
+  for (const name of ["61-house-christmas-day", "62-ridge-christmas-day", "67-house-christmas-rain-night", "27-house-halloween-night"])
+    assert.doesNotMatch(scene, new RegExp(`name: "${name}"[^\\n]*santa`));
+  assert.match(scene, /const santa = await walkWitch\(page, "santa"\);\n    if \(!!santa !== !!cs\.santa\)/);
+  assert.match(scene, /if \(cs\.santa\) for \(const width of \[320, 390, \.\.\.\(cs\.witchWidths \|\| \[\]\)\]\.filter\(\(w\) => w !== PHONE_WIDTH\)\)/);
+  assert.match(agents, /\*\*Santa flies over every place on the December nights\.\*\*/);
 });
 
 test("Halloween's cobweb is strung across the corner of the app itself, clear of every word, and takes no tap", async () => {
@@ -6055,8 +6118,27 @@ test("Beaufort is the third place: its readings, its scene in layers, its birds 
   assert.match(lc, /const bones=c\.halloween\?inkAt\(BFT_BONES_AT\.x,BFT_BONES_AT\.y,BFT_BONES_AT\.s,1,inkRig\(rigBftBones\(/);
   assert.match(html, /@keyframes bftBalloonSway\{/);
   assert.match(html, /\.scene-lift \.bft-bones-wave\[style\]\{animation:bftBonesWave 24s ease-in-out infinite\}/);
-  // the Hornet crosses only on a clear day, and never under reduced motion
-  assert.match(lc, /const jetUp=!PRM&&sunAltDeg>5&&!wet&&!storm&&!fog&&cloud<70/);
+  // the Hornets cross by day under a sky they could be seen in, and never under reduced motion. Josh, December 12
+  // 2026: "i need the jets flying in Beaufort more frequently. Like when you look at the app you see them. and
+  // always two, in a pair, like real life." So it is a pair in one group (one animation), the wingman back off the
+  // leader's wing, sixteen seconds across in every forty-eight, and the first pass 2.4s after the app opens
+  assert.match(lc, /const jetUp=!PRM&&sunAltDeg>5&&!wet&&!storm&&!fog&&cloud<85&&\(c\.thunder\|0\)<1;/);
+  assert.match(lc, /if\(!jetUp\)JET_RUN=null;else if\(!JET_RUN\)JET_RUN=\{t0:Date\.now\(\)\+2400\};/);
+  assert.match(lc, /<g class="bft-flyover" style="--j1:\$\{f1\(W\+84\)\}px;animation-delay:-\$\{jetAt\.toFixed\(2\)\}s"><g data-species="fa-18a-hornet" data-wing="lead">\$\{look\("jet",\{\},-30,GY-126,\{flip:-1\}\)\}<\/g><g data-species="fa-18a-hornet" data-wing="wingman">\$\{look\("jet",\{\},-30\+JET_WING\[0\],GY-126\+JET_WING\[1\],\{flip:-1\}\)\}<\/g><\/g>/);
+  assert.match(html, /const JET_CYCLE=48,JET_WING=\[-21,7\.5\];/);
+  assert.match(html, /\.scene-layer \.bft-flyover\{animation:bftFlyover 48s linear infinite;opacity:0\}\n@keyframes bftFlyover\{0%\{transform:translateX\(0\);opacity:1\}33\.33%\{transform:translateX\(var\(--j1,420px\)\);opacity:1\}33\.34%,100%\{transform:translateX\(var\(--j1,420px\)\);opacity:0\}\}/);
+  assert.match(html, /JET_RUN\.t0=Date\.now\(\)\+2400;/);
+  assert.match(html, /paintBolts\(\);\n  witchClock\(\);\n  jetClock\(\);/);
+  // Beaufort's checker walks the pair's whole pass where a case says who is up, and Santa's
+  const skyScene = await readFile(new URL("tools/beaufort/scene.mjs", root), "utf8");
+  assert.match(skyScene, /"noon-summer": \{ jets: true \}/);
+  assert.match(skyScene, /"christmas-night": \{ jets: false, santa: true \}/);
+  assert.match(skyScene, /in the pass, and it is always a pair/);
+  assert.match(skyScene, /so the first pass is not 2\.4s after opening/);
+  // and Santa over the river from November 18, planned the way the witch is, above the same things
+  assert.match(lc, /const tops=\(hw\|\|c\.xmasOut\)&&sunAltDeg< -\.83\?/);
+  assert.match(lc, /const santa=c\.xmasOut\?c\.santaPlan\(17,GY-70,/);
+  assert.match(lc, /\$\{c\.witchFly\(witch\)\}\$\{c\.santaFly\(santa\)\}/);
 
   // the sun behind the oak (Josh, October 16 2026: "when the sun is behind the oak tree, like it is now, that tree
   // should really glow like it would in real life"). bftBacklight is a product of honest parts, never a switch
