@@ -247,7 +247,7 @@ const CASES = [
       sunrise: "07:25", sunset: "18:55", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
   /* Christmas, from November 18 2026: the Griswolds' house across the pond, and at the farm the little tree,
      Hermey and the wreath over the barn door */
-  { name: "60-house-christmas-night", loc: "mb", when: "2026-12-12T20:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer"], candles: 0,
+  { name: "60-house-christmas-night", loc: "mb", when: "2026-12-12T20:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer", "santa"], candles: 0, santa: true,
     note: "the Griswolds' house on a clear cold December night: every bulb lit, the bloom over the roof, the garland's lights along the fence",
     o: { baseTemp: 44, nowTemp: 41, feels: 37, rh: 70, isDay: 0, code: 0, cloud: 5, nowWind: 5, nowDir: 330, nowGust: 9, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
       sunrise: "07:11", sunset: "17:04", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
@@ -259,10 +259,29 @@ const CASES = [
     note: "the farm at Christmas: the little tree at the barn's corner, Hermey with his mirror at the door, the wreath on the gable",
     o: { baseTemp: 38, nowTemp: 40, feels: 35, rh: 60, isDay: 1, code: 1, cloud: 20, nowWind: 7, nowDir: 280, nowGust: 13, nowUv: 1.6, uvMax: 2, windAmp: 6, gustAmp: 10,
       sunrise: "07:34", sunset: "17:07", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
-  { name: "63-ridge-christmas-night", loc: "sp", when: "2026-12-12T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie"], candles: 0,
+  { name: "63-ridge-christmas-night", loc: "sp", when: "2026-12-12T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true,
     note: "the farm's Christmas night: the little tree lit beside the barn lamps",
     o: { baseTemp: 34, nowTemp: 31, feels: 25, rh: 70, isDay: 0, code: 0, cloud: 5, nowWind: 6, nowDir: 280, nowGust: 11, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
       sunrise: "07:34", sunset: "17:07", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  // Santa (Josh, December 12 2026: "Also need Santa Flying around - now not later", "santa in all scenes btw."): out
+  // on the nights above with no moon to cross; here under Christmas Eve's full moon at both places, in the snow at
+  // the farm, which is his weather, and kept in by the rain at the house
+  { name: "64-house-christmas-eve-moon", loc: "mb", when: "2026-12-24T20:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer", "santa"], candles: 0, santa: true, moon: true,
+    note: "Christmas Eve at the house under the full moon: Santa and the team across it, in front of the lit roof",
+    o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:17", sunset: "17:08", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
+  { name: "65-ridge-christmas-eve-moon", loc: "sp", when: "2026-12-24T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true, moon: true, witchWidths: [900],
+    note: "Christmas Eve at the farm under the full moon: Santa and the team across it over the ridge",
+    o: { baseTemp: 30, nowTemp: 27, feels: 20, rh: 68, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 280, nowGust: 12, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:40", sunset: "17:12", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "66-ridge-christmas-snow-night", loc: "sp", when: "2026-12-20T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true,
+    note: "a snowy December night at the farm: the tree lit, and Santa out in the snow, which is his weather",
+    o: { baseTemp: 28, nowTemp: 27, feels: 19, rh: 90, isDay: 0, code: 73, cloud: 100, nowWind: 9, nowDir: 300, nowGust: 16, nowUv: 0, uvMax: 1, windAmp: 6, gustAmp: 10,
+      sunrise: "07:38", sunset: "17:09", popCurve: () => 85, dailyPop: (p) => p.fill(90) } },
+  { name: "67-house-christmas-rain-night", loc: "mb", when: "2026-12-20T20:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer"], candles: 0,
+    note: "a rainy December night at the house: the bulbs lit in the rain, and Santa kept in",
+    o: { baseTemp: 50, nowTemp: 48, feels: 44, rh: 94, isDay: 0, code: 63, cloud: 100, nowWind: 10, nowDir: 60, nowGust: 18, nowUv: 0, uvMax: 1, windAmp: 3, gustAmp: 2,
+      sunrise: "07:15", sunset: "17:06", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
   { name: "32-ridge-november-morning", loc: "sp", when: "2026-11-01T09:30:00", decor: [], candles: 0,
     note: "the morning after: everything Halloween put out has come down",
     o: { baseTemp: 50, nowTemp: 47, feels: 45, rh: 66, isDay: 1, code: 2, cloud: 35, nowWind: 6, nowDir: 250, nowGust: 11, nowUv: 1.8, uvMax: 3, windAmp: 5, gustAmp: 9,
@@ -485,12 +504,12 @@ function reportAnimalContacts(cs, width, result) {
  * the frame's own edge may cut her). When her path is routed across the moon (data-across) the
  * disc's centre has to be inside her at the closest step. Her clock (WITCH_RUN) has to agree with
  * the animation on screen, so the first crossing comes 2.4s after the app opens. */
-async function walkWitch(page) {
+async function walkWitch(page, who = "witch") {
   /* her clock is read against the wall clock, so she has to be running when it is: an earlier check
      can leave the sky scrolled away, and the page parks the header's motion while it is off screen */
   await page.evaluate(() => new Promise((r) => { scrollTo({ top: 0, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(r)); }));
-  return page.evaluate(() => {
-    const w = document.querySelector('.scene [data-fly="witch"]');
+  return page.evaluate((who) => {
+    const w = document.querySelector(`.scene [data-fly="${who}"]`);
     if (!w) return null;
     const svg = document.getElementById("sceneSvg"), F = svg.getBoundingClientRect(), scene = document.querySelector(".scene"), drawn = (e) => scene.contains(e) && !e.matches(".scene, .scene > svg, .scene-lift, .scene-lift .lift, .scene-lift .lift > svg");
     const a = w.getAnimations().find((x) => x.animationName === "witchCross");
@@ -499,7 +518,7 @@ async function walkWitch(page) {
     const phaseNow = ((a.currentTime - dl) % D + D) % D, run = WITCH_RUN;
     const drift = (((Date.now() - run.t0 - phaseNow) % D) + D) % D;
     const ground = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((el) => !["gull", "hawk", "bat"].includes(el.dataset.species)
-      && !el.classList.contains("ff") && !/^(bat|witch|(blood|harvest)-moon)$/.test(el.dataset.decor || ""));
+      && !el.classList.contains("ff") && !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(el.dataset.decor || ""));
     const mp = w.dataset.across ? w.dataset.across.split(" ").map(Number) : null, M = svg.getScreenCTM();
     const moon = mp ? [M.a * mp[0] + M.e, M.d * mp[1] + M.f] : null;
     // a moon she leaves alone she passes well clear of, never along its rim
@@ -543,6 +562,36 @@ async function walkWitch(page) {
     a.currentTime = was; a.play(); document.documentElement.classList.remove("hit-all");
     return { cycle: D / 1000, drift: Math.min(drift, D - drift) / 1000, lead: (run.t0 - run.open) / 1000, ends, topCut, onLabel, rim,
       hidden: Math.round(hidden * 100), hits: [...new Set(hits)], moon: !!moon, best };
+  }, who);
+}
+/** Santa flies the witch's flight, so he is held to her rules, said in his name. At the house he flies in front
+ * of the roof the way she does, and at Christmas the roof and the palms are strung with the Griswolds' bulbs
+ * and the sky over it glows, so those are behind him and not in his way. */
+function reportSanta(cs, width, santa) {
+  santa.hits = santa.hits.filter((h) => !(cs.loc === "mb" && /^griswold-/.test(h)));
+  const n = problems.length;
+  reportWitch(cs, width, santa);
+  for (let i = n; i < problems.length; i++) problems[i] = problems[i].replace(/the witch's/g, "Santa's").replace(/the witch/g, "Santa").replace(/of her crossing/g, "of his crossing").replace(/her clock/g, "his clock");
+}
+/** A picture of Santa at the middle of his crossing, which a plain shot would catch him off the frame for. */
+async function santaShot(page, cs, width) {
+  await page.evaluate(() => {
+    const w = document.querySelector('.scene [data-fly="santa"]'), a = w?.getAnimations().find((x) => x.animationName === "witchCross");
+    if (!a) return;
+    window.__santaWas = a.currentTime; a.pause();
+    const D = a.effect.getComputedTiming().duration, dl = a.effect.getTiming().delay;
+    a.currentTime = D * 5 + D * .22 * (w.dataset.across ? .5 : .45) + dl;
+    if (w.dataset.across) {   // the step nearest the moon
+      const svg = document.getElementById("sceneSvg"), M = svg.getScreenCTM(), [mx] = w.dataset.across.split(" ").map(Number), X = M.a * mx + M.e;
+      let best = [1e9, 0];
+      for (let i = 0; i <= 80; i++) { a.currentTime = D * 5 + D * .22 * i / 80 + dl; const b = w.getBoundingClientRect(), d = Math.abs((b.left + b.right) / 2 - X); if (d < best[0]) best = [d, a.currentTime]; }
+      a.currentTime = best[1];
+    }
+  });
+  await page.locator(".scene").screenshot({ path: path.join(OUT, `${cs.name}-santa-${width}.png`) });
+  await page.evaluate(() => {
+    const a = document.querySelector('.scene [data-fly="santa"]')?.getAnimations().find((x) => x.animationName === "witchCross");
+    if (a) { a.currentTime = window.__santaWas; a.play(); }
   });
 }
 function reportWitch(cs, width, witch) {
@@ -572,7 +621,7 @@ const STRUNG = /^pumpkin-lights$/;
 async function decorCheck(page) {
   return page.evaluate(([MOREs, STRUNGs]) => {
     const MORE = new RegExp(MOREs), STRUNG = new RegExp(STRUNGs), svg = document.querySelector(".scene"), frame = document.getElementById("sceneSvg").getBoundingClientRect();
-    const items = [...svg.querySelectorAll("[data-decor]")], SKY = /^(bat|witch|(blood|harvest)-moon)$/;
+    const items = [...svg.querySelectorAll("[data-decor]")], SKY = /^(bat|witch|santa|(blood|harvest)-moon)$/;
     const painted = (el) => el.firstElementChild.getBoundingClientRect();
     // the union of everywhere it goes, its own animations walked over 24 steps and put back
     const reach = (el) => {
@@ -832,7 +881,7 @@ for (const cs of cases) {
         })];
         const texts = [...scene.querySelectorAll("text")].map((t) => t.getBoundingClientRect());
         // the witch flies through them on her way across, in front, so she is not in their way
-        const others = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((e) => !e.classList.contains("bat") && !/^(bat|witch|(blood|harvest)-moon)$/.test(e.dataset.decor || ""))
+        const others = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((e) => !e.classList.contains("bat") && !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(e.dataset.decor || ""))
           .map((e) => [e.dataset.species || e.dataset.decor, e.getBoundingClientRect()]);
         const anims = list.flatMap((b) => b.getAnimations({ subtree: true }));
         anims.forEach((a) => a.pause()); document.documentElement.classList.add("hit-all");
@@ -885,6 +934,10 @@ for (const cs of cases) {
     const witch = await walkWitch(page);
     if (!!witch !== !!cs.witch) problems.push(`${cs.name}: the witch is ${witch ? "out" : "not out"}, expected ${cs.witch ? "out" : "not out"}`);
     if (witch) reportWitch(cs, PHONE_WIDTH, witch);
+    // ── Santa: out on exactly the nights the outdoor Christmas is up, on the witch's own flight ──
+    const santa = await walkWitch(page, "santa");
+    if (!!santa !== !!cs.santa) problems.push(`${cs.name}: Santa is ${santa ? "out" : "not out"}, expected ${cs.santa ? "out" : "not out"}`);
+    if (santa) { reportSanta(cs, PHONE_WIDTH, santa); await santaShot(page, cs, PHONE_WIDTH); }
 
     // The tide picture scrolls the header away. Bring the sky back before measuring
     // its motion; offscreen scenery deliberately rests until it is visible again.
@@ -1141,7 +1194,7 @@ for (const cs of cases) {
     for (const width of [320, 390, PHONE_WIDTH].filter((w, i, a) => a.indexOf(w) === i)) {
       const { ctx, page, errs } = await open(cs, { width, dpr: width === 390 ? 2 : 5 });
       const box = await page.evaluate(() => {
-        const bs = [...document.querySelectorAll(".scene [data-decor]")].filter((el) => !/^(bat|witch|(blood|harvest)-moon)$/.test(el.dataset.decor))
+        const bs = [...document.querySelectorAll(".scene [data-decor]")].filter((el) => !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(el.dataset.decor))
           .map((el) => el.getBoundingClientRect());
         if (!bs.length) return null;
         const x0 = Math.min(...bs.map((b) => b.left)), y0 = Math.min(...bs.map((b) => b.top));
@@ -1170,8 +1223,19 @@ for (const cs of cases) {
     await ctx.close();
   }
 
+  // ── and Santa's, the same way ──
+  if (cs.santa) for (const width of [320, 390, ...(cs.witchWidths || [])].filter((w) => w !== PHONE_WIDTH)) {
+    const { ctx, page, errs } = await open(cs, { width });
+    const santa = await walkWitch(page, "santa");
+    if (!santa) problems.push(`${cs.name} ${width}: Santa is not out`);
+    else { reportSanta(cs, width, santa); await santaShot(page, cs, width); }
+    if (errs.length) problems.push(`${cs.name} santa ${width}: ${errs.join(" | ")}`);
+    await ctx.close();
+  }
+
   // ── reduced motion: nothing may move, at all ──────────────────────────
   {
+    const prm0 = problems.length;   // what is said of the still witch below is said of Santa on his nights
     const { ctx, page, errs } = await open(cs, { width: PHONE_WIDTH, reducedMotion: "reduce" });
     // SVG turbulence and blur filters are intentionally nondeterministic in system Chrome.
     // They are static texture/softness, not scene motion, so omit them from a byte-for-byte
@@ -1183,7 +1247,7 @@ for (const cs of cases) {
     const running = await page.evaluate(() => document.getAnimations().length);
     // she holds still beside the moon, never over it, so its real phase still shows
     const rest = await page.evaluate(() => {
-      const svg = document.getElementById("sceneSvg"), w = document.querySelector('.scene [data-fly="witch"]'), m = document.querySelector(".scene [data-disc]");
+      const svg = document.getElementById("sceneSvg"), w = document.querySelector('.scene [data-fly]'), m = document.querySelector(".scene [data-disc]");
       if (!w || !m) return null;
       const [x, y, r] = m.dataset.disc.split(" ").map(Number), M = svg.getScreenCTM(), cx = M.a * x + M.e, cy = M.d * y + M.f, b = w.getBoundingClientRect();
       return { gap: Math.hypot(Math.min(Math.max(cx, b.left), b.right) - cx, Math.min(Math.max(cy, b.top), b.bottom) - cy), r: r * M.a };
@@ -1193,7 +1257,7 @@ for (const cs of cases) {
     // and wherever she holds, she is not on a sunrise or sunset time, a bat, an animal, a decoration
     // or behind the scenery
     const held = await page.evaluate(() => {
-      const svg = document.querySelector(".scene"), scene = svg, w = svg.querySelector('[data-fly="witch"]');
+      const svg = document.querySelector(".scene"), scene = svg, w = svg.querySelector('[data-fly]');
       if (!w) return null;
       const drawn = (e) => scene.contains(e) && !e.matches(".scene, .scene > svg, .scene-lift, .scene-lift .lift, .scene-lift .lift > svg");
       const b = w.getBoundingClientRect(), on = [];
@@ -1201,7 +1265,7 @@ for (const cs of cases) {
       for (const t of svg.querySelectorAll("text.suntime")) if (meet(t.getBoundingClientRect()) > 0) on.push(`the time ${t.textContent}`);
       for (const e of svg.querySelectorAll(".bat")) if (meet(e.getBoundingClientRect()) > 0) on.push("a bat");
       for (const e of svg.querySelectorAll("[data-species],[data-decor]")) {
-        if (e.classList.contains("bat") || ["gull", "hawk"].includes(e.dataset.species) || e.classList.contains("ff") || /^(bat|witch|(blood|harvest)-moon)$/.test(e.dataset.decor || "")) continue;
+        if (e.classList.contains("bat") || ["gull", "hawk"].includes(e.dataset.species) || e.classList.contains("ff") || /^(bat|witch|santa|(blood|harvest)-moon)$/.test(e.dataset.decor || "")) continue;
         if (meet(e.getBoundingClientRect()) > 2) on.push(e.dataset.species || e.dataset.decor);
       }
       const weather = (e) => /url\(#(fogveil|mist)\)/.test(e.getAttribute("fill") || "") || !!e.closest(".nearrain,.splash,[class*=rain]");
@@ -1216,6 +1280,8 @@ for (const cs of cases) {
       return { on: [...new Set(on)], hidden: n ? Math.round(100 * hid / n) : 0 };
     });
     if (held) console.log(`    reduced motion: the witch holds still ${held.on.length ? "on " + held.on.join(", ") : "clear of the times, the bats and the scenery"}, ${held.hidden}% of her behind it`);
+    // at the house Santa flies, and holds, in front of the roof and its bulbs, as he does on his crossing
+    if (held && cs.santa && cs.loc === "mb") held.on = held.on.filter((h) => !/^griswold-/.test(h));
     if (held?.on.length) problems.push(`${cs.name}: under reduced motion the witch holds still on ${held.on.join(", ")}`);
     if (held && held.hidden > 15) problems.push(`${cs.name}: under reduced motion the scenery hides ${held.hidden}% of the still witch`);
     // the first close-up shot of the sky rasters its sheets once more: on October 22 2026 one pixel of the house's
@@ -1234,6 +1300,7 @@ for (const cs of cases) {
     if (running) problems.push(`${cs.name}: ${running} animations survive prefers-reduced-motion`);
     if (!still) problems.push(`${cs.name}: sky is not static under prefers-reduced-motion`);
     if (errs.length) problems.push(`${cs.name} prm: ${errs.join(" | ")}`);
+    if (cs.santa) for (let i = prm0; i < problems.length; i++) problems[i] = problems[i].replace(/the still witch/g, "the still Santa").replace(/the witch/g, "Santa");
     await ctx.close();
   }
 }

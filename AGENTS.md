@@ -538,7 +538,7 @@ Each is a transform or nothing, and each holds perfectly still under reduced mot
   in the rain. They are what the family would set out: on the coast a pumpkin at each end of
   the dock, at the farm a corn shock at the barn's corner with a bale at its foot and a small
   white pumpkin on it, and a big pumpkin either side of the door. `node tools/rig.mjs pumpkin`
-  (or `lantern`, `lantern-lit`, `lumina`, `cornshock`, `bale`, `loft-head`, `ghostface`, `bat`, `witch`, `spider`, `trick-or-treater`, `cat`, `sheet-ghost`, `scarecrow`) shows
+  (or `lantern`, `lantern-lit`, `lumina`, `cornshock`, `bale`, `loft-head`, `ghostface`, `bat`, `witch`, `santa`, `spider`, `trick-or-treater`, `cat`, `sheet-ghost`, `scarecrow`) shows
   each one close up and at phone size.
 - **They keep a pumpkin's own calendar.** Plain until the 24th, then the big ones are carved,
   because a carved pumpkin in coastal humidity is soft inside a week. The carved face is its
@@ -1236,6 +1236,39 @@ little wider than its bulbs (`bftBulbs`' `halo`), because at the dock's width th
 thick fuzzy ropes, its star glows softly rather than standing on a flat disc, and the wreath is ringed in small warm
 lights with the dock.
 
+**Santa flies over every place on the December nights.** Josh, December 12 2026: "Also need Santa Flying around - now
+not later", and a minute later "santa in all scenes btw." He is Christmas's witch, and like her a deliberate exception
+to "nothing moves because movement is nice", fenced the same way: the nights the outdoor Christmas is up (`xmasOut`,
+from November 18, on the place's own calendar), and the weather still runs him. He flies the witch's own flight
+(`flyPlan`, `flyDraw`; `FLYERS` holds what each one needs, and the witch's numbers in it are the ones she always had):
+downwind, quicker in a blow, once in each cycle of about 45 to 50 seconds on a phone, the first crossing 2.4 seconds
+after the app opens (`WITCH_RUN`, shared, because the two are never out in the same month), through the moon when a
+straight line can cross it in open sky and well clear of it when not, clear of the sunrise and sunset times and above
+what stands up into his sky. Over the ridge at the farm, in front of the lit roof at the house (the sky there is
+small, as it is for the witch), and over the oak, the palmettos, the bridge and the steeples at Beaufort. He is out
+once the sun is 3° under (`santaPlan`), so from a little after sunset to a little before sunrise: about 5:20 in the
+evening to 6:50 in the morning in mid-December. Snow is his weather and he flies in any of it. A storm, thunder
+overhead, anything heavier than light rain, freezing rain and fog keep him in. By day he is not out. That was a
+choice made here, not Josh's: the moon and the dark are what the flight is built on, and a daytime Santa would have to
+keep off the sun, the gulls, the hawk, the eagle and the jets. Ask before adding him to the day.
+
+He is drawn with the kit (`propSanta`, `INK.santa`, `SANTA_DEER`), side on at five units to the pixel like the witch
+and shown at .22 (`SS`), about 70px from the sleigh's back to Rudolph's nose: the sleigh with its curled runners,
+the green sack over its high back, Santa in red and white with his hat streaming back, the reins, and the team rising
+ahead of him. Side on a pair of reindeer is one deer, so four stand for the eight and Rudolph leads. Each is mid-leap,
+stretched and gathered by turns down the team, which is the gallop with no moving leg. What reads on a phone is the
+string of leaping deer, the red sleigh, and the red light out front. The night takes his colours toward black less
+than it takes the witch's (.28 against .45), because his red and white are what say who he is. Rudolph's nose glows
+and the runners throw a little gold dust (`santaGlow`, seeded): they are light, so the night does not tone them, and
+they twinkle together (`santaTwinkle`, opacity). That is three animations, the crossing, the bob and the twinkle, and
+he holds still under reduced motion where the witch would. In the scene he is a decoration (`data-decor="santa"`,
+`data-fly="santa"`). `tools/scene.mjs` walks his crossing with the witch's walk at 320, 390 and 430 wherever a case
+says he is out (`santa: true`) and writes a picture of him at the middle of it (`<case>-santa-<width>.png`);
+`tools/beaufort/scene.mjs` walks him and the jets where a case says who is up (`SKY`, `walkFlyer`). `node
+tools/rig.mjs santa` shows him close up and at phone size. `tools/webkit.mjs` has December cases (`coast-christmas`,
+`farm-christmas`, `bft-christmas` and `bft-jets`): on December 12 2026 they idled at 60, 59.5, 60 and 60 frames a second and
+opened at 56 to 58.
+
 **Left out, and why.** The golf cart (`pnCart` is kept, placed nowhere): at this crop both edges are palms and
 there is no honest place to park it. The neighbours' houses and the pines, which made the house read as
 standing alone in open land. The grill, the patio table and the flags, clutter at phone size. The
@@ -1323,7 +1356,15 @@ center console alongside (`rigBftBoat`). On the dock house flies the South Carol
 the non-corny aviation nod: it fills the way an FAA sock does, straight out at 15 knots, and agrees with the
 flag. A crab-pot buoy painted in tiger stripes (`propBftBuoy`) is the Bengals nod. The boiled peanut sign
 was drawn and Josh dropped it. The Marine F/A-18A Hornet is the family's airframe ("F18A (USMC)"), and
-crosses high on a clear day now and then.
+crosses high by day, always as a pair. Josh, December 12 2026: "i need the jets flying in Beaufort more frequently. Like
+when you look at the app you see them. and always two, in a pair, like real life." Until then one jet crossed for
+twenty seconds of a five-minute cycle taken off the wall clock, so it was on screen about one look in fifteen. Now a
+section of two crosses in sixteen seconds of every forty-eight (`JET_CYCLE`, the CSS animation's own length), the
+wingman tucked back off the leader's wing on our side (`JET_WING`), both in one group so the pair is one animation.
+Their clock is the witch's kind (`JET_RUN`, `jetClock`): the first pass starts 2.4 seconds after the app is opened,
+comes back to the front or arrives at Beaufort. They fly by day (the sun 5° up) under a sky they could be seen in:
+not in rain, fog, a storm or thunder, and not under an overcast (85% cloud, where the scene's own clouds stop being
+drawn; it was 70).
 
 **The tide is drawn.** The water's level is the dock's (`bftDockWater`): mud flats come out from both banks
 as the tide falls, with their oyster rakes and a wet edge, and go under on the flood, the float rides seven
@@ -1367,7 +1408,7 @@ dolphin, a Marsh Tacky, a shrimp trawler) are in git history on feature/beaufort
 moves. This picture's oak, moss, bridge and palmettos are too heavy to repaint every frame (the first
 build ran at 33 frames a second in `tools/webkit.mjs`'s WKWebView, where the marsh runs at 60), so
 Beaufort alone paints into stacked layers in `.scene`: `#sceneSvg` the still picture to the oak's back
-leaves; `#sceneSky` what moves in the sky (clouds, the soaring eagle, the bats, the witch, the Hornet),
+leaves; `#sceneSky` what moves in the sky (clouds, the soaring eagle, the bats, the witch, Santa, the Hornets),
 behind the trees; `#sceneMoss` the front moss alone, the only moss that sways; `#sceneNear` the still oak
 wood and crown, the veil, the birds in the oak, the dock and what stands on the near water; `#sceneLift`,
 the boxes (below); and `#sceneFx` everything else that moves (the flag and the sock, the Halloween dock, the
@@ -1716,9 +1757,10 @@ Since October 21 2026 the coast's twenty-seven cases in `tools/scene.mjs` are th
 Porters Neck), and `tools/egrets.mjs` went with the marsh; the marsh-only checks described below are in git
 history. `TZ=America/New_York node tools/pond.mjs` shoots the house in every moment.
 
-`tools/scene.mjs` is for anything that moves. Forty-nine scenes force the light
-and weather that are hard to wait for. Four are Christmas (the Griswolds' house by night and by day, and
-the farm's tree and Hermey by day and by night). Thirteen are the house across the pond: calm noon, a blow
+`tools/scene.mjs` is for anything that moves. Fifty-three scenes force the light
+and weather that are hard to wait for. Eight are Christmas (the Griswolds' house by night and by day, and
+the farm's tree and Hermey by day and by night; then Santa's: Christmas Eve under the full moon at both
+places, a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
 from the west and one from the east, the evening and the morning golden hours, a warm clear night
 after the strands are off, a storm, a fog morning, drizzle against a downpour, freezing rain, a
 night of rain and thunder nearby. Seven are the ridge: by day, at golden hour, by evening with the

@@ -177,10 +177,14 @@ CASES.push(C("halloween-night", "2026-10-31T20:40:00", .4, "Halloween night: the
   { baseTemp: 65, nowTemp: 63, feels: 63, rh: 80, isDay: 0, code: 0, cloud: 8, nowWind: 7, nowDir: 30, nowGust: 12, nowUv: 0, uvMax: 4, windAmp: 5, gustAmp: 8, sunrise: "07:40", sunset: "18:29", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 /* Christmas at Beaufort, from November 18: the dock house strung in warm white, the walkway's rail, the wreath on
    its corner piling, and the boat dressed for the Lighted Boat Parade */
-CASES.push(C("christmas-night", "2026-12-12T19:30:00", .6, "a December night: the dock lit, the boat in its parade lights with the star on the T-top",
+CASES.push(C("christmas-night", "2026-12-12T19:30:00", .6, "a December night: the dock lit, the boat in its parade lights with the star on the T-top, Santa over the river",
   { baseTemp: 52, nowTemp: 49, feels: 47, rh: 72, isDay: 0, code: 0, cloud: 8, nowWind: 6, nowDir: 330, nowGust: 10, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 CASES.push(C("christmas-day", "2026-12-12T12:30:00", .4, "a December noon: the dock's and the boat's bulbs unlit on their wires, the wreath",
   { baseTemp: 60, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 330, nowGust: 12, nowUv: 2.6, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
+/* Santa over the river on the nights the outdoor Christmas is up (Josh, December 12 2026: "santa in all scenes
+   btw."), here under Christmas Eve's full moon */
+CASES.push(C("christmas-eve-moon", "2026-12-24T21:00:00", .5, "Christmas Eve under the full moon: Santa and the team across it, over the oak and the bridge",
+  { baseTemp: 54, nowTemp: 50, feels: 48, rh: 70, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 300, nowGust: 11, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:22", sunset: "17:23", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 CASES.push(C("november-morning", "2026-11-01T09:30:00", .5, "the morning of November 1: every decoration down",
   { baseTemp: 64, nowTemp: 60, feels: 60, rh: 70, isDay: 1, code: 1, cloud: 18, nowWind: 6, nowDir: 30, nowGust: 10, nowUv: 2, uvMax: 4, windAmp: 5, gustAmp: 8, sunrise: "06:41", sunset: "17:28", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 
@@ -231,6 +235,49 @@ const LANES = {
   "sea-breeze": { gusts: ["gusts to 25"], zone: "", said: ["gusts to 25 miles an hour until 7 pm"] },
 };
 for (const c of CASES) if (LANES[c.name]) c.lane = LANES[c.name];
+/* who is in the sky. The pair of Hornets (Josh, December 12 2026: "more frequently. Like when you look at the app
+   you see them. and always two, in a pair, like real life") by day under a sky they could be seen in, and not at
+   night or in rain, a storm or fog. Santa on the December nights, and not by day or in October */
+const SKY = { "noon-summer": { jets: true }, "windy-clear": { jets: true }, "winter-morning": { jets: true }, "christmas-day": { jets: true, santa: false },
+  "rain-afternoon": { jets: false }, storm: { jets: false }, "fog-morning": { jets: false }, "warm-night": { jets: false, santa: false },
+  "christmas-night": { jets: false, santa: true }, "christmas-eve-moon": { jets: false, santa: true }, "october-moon": { santa: false } };
+for (const c of CASES) if (SKY[c.name]) c.sky = SKY[c.name];
+/* A flyer's crossing, walked on its own clock: the pair of jets (one group, bftFlyover, the first third of its
+   cycle) or Santa (witchCross, the first 22% of his). Every part of it starts and ends off the frame, the frame's
+   top never cuts it, it never passes over a sunrise or sunset time or another animal, and the animation on screen
+   agrees with its clock, so the first pass starts 2.4 seconds after the app opens. `parts` are the boxes measured:
+   each jet on its own, or Santa whole */
+async function walkFlyer(page, o) {
+  await page.evaluate(() => new Promise((r) => { scrollTo({ top: 0, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(r)); }));
+  return page.evaluate(({ sel, parts, anim, frac, run, shotAt }) => {
+    const w = document.querySelector(sel);
+    if (!w) return null;
+    const a = w.getAnimations().find((x) => x.animationName === anim);
+    if (!a) return { still: true, count: w.querySelectorAll(parts).length || 1 };
+    const F = document.getElementById("sceneSvg").getBoundingClientRect(), els = parts ? [...w.querySelectorAll(parts)] : [w];
+    const D = a.effect.getComputedTiming().duration, dl = a.effect.getTiming().delay, R = run === "jet" ? JET_RUN : WITCH_RUN;
+    const phaseNow = ((a.currentTime - dl) % D + D) % D, drift = (((Date.now() - R.t0 - phaseNow) % D) + D) % D;
+    const others = [...document.querySelectorAll(".scene [data-species]")].filter((e) => !w.contains(e) && e.dataset.species !== "bat" && !e.parentElement.closest("[data-species]"));
+    const labels = [...document.querySelectorAll(".scene text.suntime")].map((t) => t.getBoundingClientRect());
+    const was = a.currentTime; a.pause();
+    const ends = [], hits = new Set(); let topCut = 0, onLabel = 0, apart = 1e9;
+    const meet = (A, b) => Math.max(0, Math.min(A.right, b.right) - Math.max(A.left, b.left)) * Math.max(0, Math.min(A.bottom, b.bottom) - Math.max(A.top, b.top));
+    for (let i = 0; i <= 80; i++) {
+      a.currentTime = D * 5 + D * frac * (i === 80 ? .9995 : i / 80) + dl;
+      const bs = els.map((e) => e.getBoundingClientRect());
+      if (i === 0 || i === 80) ends.push(bs.every((b) => b.right <= F.left + 1 || b.left >= F.right - 1));
+      for (const b of bs) {
+        if (b.right > F.left && b.left < F.right && b.top < F.top - 1) topCut++;
+        if (labels.some((L) => meet(L, b) > 0)) onLabel++;
+        for (const g of others) if (meet(g.getBoundingClientRect(), b) > 2) hits.add(g.dataset.species);
+      }
+      if (bs.length > 1) apart = Math.min(apart, Math.max(Math.max(bs[0].left, bs[1].left) - Math.min(bs[0].right, bs[1].right), Math.max(bs[0].top, bs[1].top) - Math.min(bs[0].bottom, bs[1].bottom)));
+    }
+    a.currentTime = D * 5 + D * frac * shotAt + dl;
+    window.__flyerBack = () => { a.currentTime = was; a.play(); };
+    return { count: els.length, cycle: D / 1000, drift: Math.min(drift, D - drift) / 1000, ends, topCut, onLabel, hits: [...hits], apart: els.length > 1 ? apart : null, across: w.dataset.across || null };
+  }, o);
+}
 
 let chromium;
 try { ({ chromium } = await import("playwright")); } catch { console.error("playwright is not installed"); process.exit(1); }
@@ -434,6 +481,26 @@ for (const cs of CASES.filter((c) => !ONLY.length || ONLY.some((o) => c.name.inc
     if (process.env.PORCH_BFT_SAID) console.log(`  said: ${lane.said}`);
     if (process.env.PORCH_BFT_ANIMS) console.log(`  animations: ${info.byName}`);
     if (info.running > 120) errs.push(`${info.running} animations running, over the scenes' ceiling of 120`);
+    /* the sky's flyers, where the case says who is up: the pair of Hornets by day, Santa on the December nights */
+    if (cs.sky && !process.env.PORCH_BFT_PRM) for (const [who, o] of [["jets", { sel: ".scene .bft-flyover", parts: '[data-species="fa-18a-hornet"]', anim: "bftFlyover", frac: 1 / 3, run: "jet", shotAt: .5 }],
+      ["santa", { sel: '.scene [data-fly="santa"]', parts: null, anim: "witchCross", frac: .22, run: "witch", shotAt: .5 }]]) {
+      if (cs.sky[who] == null) continue;
+      const f = await walkFlyer(page, o).catch((e) => ({ err: e.message }));
+      const name = who === "jets" ? "the jets" : "Santa";
+      if (f?.err) { errs.push(`${name}: ${f.err}`); continue; }
+      if (!!f !== cs.sky[who]) { errs.push(`${name} ${f ? "are out" : "are not out"}, and should ${cs.sky[who] ? "" : "not "}be`); if (f) await page.evaluate(() => window.__flyerBack?.()); continue; }
+      if (!f) continue;
+      if (who === "jets" && f.count !== 2) errs.push(`${f.count} jet${f.count === 1 ? "" : "s"} in the pass, and it is always a pair`);
+      if (who === "jets" && f.apart < 1) errs.push(`the two jets come within ${f.apart.toFixed(1)}px of each other`);
+      if (f.ends.some((e) => !e)) errs.push(`${name} start or end the pass inside the frame`);
+      if (f.topCut) errs.push(`the frame's top cuts ${name} at ${f.topCut} steps of the pass`);
+      if (f.onLabel) errs.push(`${name} cross a sunrise or sunset time at ${f.onLabel} steps of the pass`);
+      if (f.hits.length) errs.push(`${name} fly into ${f.hits.join(", ")}`);
+      if (f.drift > .4) errs.push(`${name} are ${f.drift.toFixed(2)}s off their clock, so the first pass is not 2.4s after opening`);
+      console.log(`  ${who}: ${f.count > 1 ? "a pair, " + f.apart.toFixed(1) + "px apart at the nearest, " : ""}a ${f.cycle.toFixed(1)}s cycle${f.across ? ", across the moon" : ""}`);
+      await page.locator("#sceneSvg").screenshot({ path: path.join(OUT, `scene-${tag}-${who}.png`) }).catch((e) => errs.push(`${who} shot: ` + e.message));
+      await page.evaluate(() => window.__flyerBack?.());
+    }
     if (info.loc !== "bft") { errs.push(`the page opened at ${info.loc}, not Beaufort`); }
     /* the grass is rooted, at the case's tide and at every one of GRASS_TIDES */
     const grass = await grassCheck(page).catch((e) => [{ tide: null, feet: 0, grounds: 0, bad: ["the grass check failed: " + e.message] }]);

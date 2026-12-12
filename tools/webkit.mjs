@@ -73,6 +73,20 @@ const CASES = [
   { name: "bft-blow", loc: "bft", when: "2026-08-12T14:00:00", note: "an August blow gusting 34: the fronds flutter in their crowns",
     o: { baseTemp: 84, nowTemp: 86, feels: 92, rh: 70, isDay: 1, code: 3, cloud: 80, nowWind: 22, nowDir: 210, nowGust: 34, nowUv: 5, uvMax: 8, windAmp: 6, gustAmp: 8,
       sunrise: "06:40", sunset: "20:05", popCurve: () => 8, dailyPop: (p) => p.fill(8) } },
+  /* December (December 12 2026): Santa over each place on Christmas Eve, in front of the Griswolds' lit roof at the
+     house, and Beaufort's pair of Hornets crossing by day */
+  { name: "coast-christmas", loc: "mb", when: "2026-12-24T20:30:00", note: "Christmas Eve at the house: every bulb lit, Santa across the moon in front of the roof",
+    o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:17", sunset: "17:08", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
+  { name: "farm-christmas", loc: "sp", when: "2026-12-24T19:30:00", note: "Christmas Eve at the farm: the tree lit, the Milky Way, Santa over the ridge",
+    o: { baseTemp: 30, nowTemp: 27, feels: 20, rh: 68, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 280, nowGust: 12, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:40", sunset: "17:12", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "bft-christmas", loc: "bft", when: "2026-12-24T21:00:00", note: "Christmas Eve at Beaufort: the dock and the boat lit, Santa over the river",
+    o: { baseTemp: 54, nowTemp: 50, feels: 48, rh: 70, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 300, nowGust: 11, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8,
+      sunrise: "07:22", sunset: "17:23", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "bft-jets", loc: "bft", when: "2026-12-12T12:30:00", note: "a December noon at Beaufort: the pair of Hornets crossing, the eagle up",
+    o: { baseTemp: 60, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 330, nowGust: 12, nowUv: 2.6, uvMax: 3, windAmp: 5, gustAmp: 8,
+      sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
 ];
 
 const runner = path.join(ROOT, "tools", "shots", "webkit-runner"), source = path.join(ROOT, "tools", "webkit.swift");
