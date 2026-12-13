@@ -138,7 +138,25 @@ place name.
   and a windy day is never nice. Rain or thunder that comes only at or after sunset leaves a quiet
   daylight to be said (`Warm and sunny today. Showers possible around 9 p.m.`); inside the daylight
   the rain is the day's sky and keeps its words. A sky with an hour unknown says the wind alone, and
-  from 5 p.m. the evening's own words stand. The wall clock governs the sentence even when a
+  from 5 p.m. the evening's own words stand. On December 13 2026 Josh picked two more from a list of ideas ("Let's do 1,
+  2, and 4"). One: the headline speaks first about rain the rain-soon strip under it is showing. At Beaufort that
+  morning the strip read `Rain ~7:30a–8:15a` under `Showers possible around 4 p.m.`, which read as the day's first
+  rain being at four. The strip's reading is worked out once (`nowcastRead`, pure, shared by `renderNowcast` and
+  handed to `dayStory` as `soon`), and the strip gives the minutes, so the headline says only that it is close:
+  `A shower soon.` for a short one (three quarter hours or fewer, with an end), `Rain soon.` for a longer one, `any
+  time now` when it is in the strip's first quarter hour, snow and freezing rain by name, and what comes later is
+  then `more` (`A shower soon. More showers possible around 4 p.m.`). It replaces `Maybe a stray shower.` and `Dry
+  through the morning.`, follows the day's own words on a day the hourly run calls dry (`Cloudy this afternoon. A
+  shower soon.`), is left to the hour's own words when the hourly run already says any time, and is never added to
+  `Raining now.` The strip now reads against the wall clock, so a cache opened late drops the quarter hours that
+  have passed. Two: wind with the rain or after it is said. Beaufort had gusts to 37 behind its showers that night
+  and the headline named only the showers. Rain then wind is one sentence (`Showers possible around 4 p.m., then
+  windy by 9 p.m.`), wind then rain the way thunder already read (`Windy by 11 a.m., then showers possible around 4
+  p.m.`), the two in one hour `, and windy.`, with "tomorrow" said once for the pair. Raining now with the wind up
+  is `Raining and windy now.`; wind still to come takes the rain gear's place (`Raining now. Windy by 2 p.m.`) or
+  follows the hour it lets up (`Should let up around noon, then windy by 4 p.m.`). A stray shower never hides a
+  gale (`Windy by 2 p.m. Maybe a stray shower.`). Snow on the roads and thunder keep their own lines. Each is
+  handed to the cards as `told` (the strip's rain at its hour, the wind at its first hour). The wall clock governs the sentence even when a
   cached reading was written hours earlier. Rain lets up only after two consecutive known
   dry hours; missing odds never make a break. Thunder at the first wet hour keeps its name
   instead of becoming rain, and rain falling now cannot hide thunder still to come.
@@ -507,7 +525,9 @@ In September 2026 Josh asked for the scenes to be decorated for the holidays, wi
 decorations coming down once each holiday passes. Halloween is the first. Christmas is the second: the tree inside the house
 at Porters Neck from November 6, and outside at every place from November 18 (`outside` on its row in `HOLIDAYS`,
 `xmasOut`): the Griswolds' house, the farm's tree and Hermey, Beaufort's dock and boat (see Christmas, under Porters
-Neck, and Christmas at the farm and at Beaufort below it).
+Neck, and Christmas at the farm and at Beaufort below it). All of Christmas comes down the morning of December 28
+(Josh, December 13 2026: "bring Christmas down on the 28th"), and New Year is the third: a message in the sky at
+every place from December 28 through January 1, gone the morning of January 2 (see New Year, after Santa).
 
 Since October 21 2026 Porters Neck's scene is the house across the pond. The coast's notes below (the dock's
 pumpkins, Ghostface in the oak, the cat on the dock, the eyes in the spartina, the marsh lights, the kid on the
@@ -1147,7 +1167,8 @@ house and cut at -4.2, its lowest boughs and the screen's veil lay over the rail
 bottom edge seems to be overhanging the outside ledge. the tree is inside". It has some seventy soft white bulbs, seeded, never on top of one another. At a few pixels it reads as a tree of lights. The bulbs keep the windows' hours (`pnHouseLights`):
 lit with a soft white halo from sunset to 10:30, on and quieter by day, and out after 10:30 with the windows, when
 the tree is a dark shape in a dark pane. It adds no animation. It is a row in `HOLIDAYS`, `christmas`, from
-November 6 to January 6 (when it comes down is Josh's to say; January 6 is a stand-in until he does), and it is
+November 6 to December 27: it comes down the morning of December 28, with everything outside (Josh, December 13
+2026: "bring Christmas down on the 28th"; January 6 had been a stand-in until he said), and it is
 the house's alone. `tools/pond.mjs` shoots it the night he asked (`xmas-night`, 7 pm, 71 and cloudy), by day and
 after 10:30.
 
@@ -1236,21 +1257,22 @@ little wider than its bulbs (`bftBulbs`' `halo`), because at the dock's width th
 thick fuzzy ropes, its star glows softly rather than standing on a flat disc, and the wreath is ringed in small warm
 lights with the dock.
 
-**Santa flies over every place on the December nights.** Josh, December 12 2026: "Also need Santa Flying around - now
+**Santa flies over every place in December, by day and by night.** Josh, December 12 2026: "Also need Santa Flying around - now
 not later", and a minute later "santa in all scenes btw." He is Christmas's witch, and like her a deliberate exception
-to "nothing moves because movement is nice", fenced the same way: the nights the outdoor Christmas is up (`xmasOut`,
-from November 18, on the place's own calendar), and the weather still runs him. He flies the witch's own flight
+to "nothing moves because movement is nice", fenced the same way: while the outdoor Christmas is up (`xmasOut`,
+from November 18 until it comes down the morning of December 28, on the place's own calendar), and the weather still runs him. He flies the witch's own flight
 (`flyPlan`, `flyDraw`; `FLYERS` holds what each one needs, and the witch's numbers in it are the ones she always had):
 downwind, quicker in a blow, once in each cycle of about 45 to 50 seconds on a phone, the first crossing 2.4 seconds
 after the app opens (`WITCH_RUN`, shared, because the two are never out in the same month), through the moon when a
 straight line can cross it in open sky and well clear of it when not, clear of the sunrise and sunset times and above
 what stands up into his sky. Over the ridge at the farm, behind the house at Porters Neck (below), and over the oak,
 the palmettos, the bridge and the steeples at Beaufort. He is out
-once the sun is 3° under (`santaPlan`), so from a little after sunset to a little before sunrise: about 5:20 in the
-evening to 6:50 in the morning in mid-December. Snow is his weather and he flies in any of it. A storm, thunder
-overhead, anything heavier than light rain, freezing rain and fog keep him in. By day he is not out. That was a
-choice made here, not Josh's: the moon and the dark are what the flight is built on, and a daytime Santa would have to
-keep off the sun, the gulls, the hawk, the eagle and the jets. Ask before adding him to the day.
+at every hour (`santaPlan` has no clock). For his first day he was the night's alone, from the sun 3° under, which
+was a choice made here and not Josh's; asked, Josh said to add the day (December 13 2026, "Let's do 1, 2, and 4",
+4 being Santa by day). By day he flies the same line and passes in front of the sun the way the gulls do, lit by
+it, with the glow round Rudolph's nose at under half its night strength (`santaGlow(.45+.55*nightK)`). The gulls,
+the hawk, the vulture, the eagle and the jets keep their own skies and he may pass them. Snow is his weather and he
+flies in any of it. A storm, thunder overhead, anything heavier than light rain, freezing rain and fog keep him in.
 
 He is drawn with the kit (`propSanta`, `INK.santa`, `SANTA_DEER`), side on at five units to the pixel like the witch
 and shown at .22 (`SS`), about 70px from the sleigh's back to Rudolph's nose: the sleigh with its curled runners,
@@ -1269,6 +1291,16 @@ tools/rig.mjs santa` shows him close up and at phone size. `tools/webkit.mjs` ha
 `farm-christmas`, `bft-christmas` and `bft-jets`): on December 12 2026 they idled at 60, 59.5, 60 and 60 frames a second and
 opened at 56 to 58.
 
+**At Beaufort by day the Hornets fly with him.** Josh, December 13 2026, while Santa by day was being built: "think
+santa can fly WITH the f-18s in Beaufort during the day?" So by day under a sky the jets could be seen in (`jetUp`,
+their own rule), the pair leaves its own 48-second pass and flies as his escort, one high off the sleigh's shoulder
+and one low and trailing (`SANTA_ESCORT`, in scene units from the middle of the team). They are in his crossing and
+turned to his climb, but outside his bob, so the sleigh bobs between two steady jets. His flight is planned with room
+for the three (`FLYERS.escort`, `SANTA_ESCORT_BOX`), so the whole formation starts and ends off the frame and keeps
+off the times. At night, in rain or fog, under an overcast and under reduced motion the jets are down and he flies
+alone, and from December 28 the pair is back on its own pass. `tools/beaufort/scene.mjs` checks it on `christmas-day`
+(`escort: true`): two jets with him, apart, and no pass of their own.
+
 **At the house Santa flies behind it.** For his first day he flew in front of the roof, the way the witch does, because
 the sky over the house is small. Josh, December 13 2026: "one tweak in Wilmington, the santa really should be behind
 the house, vs. in front. The small size makes him look tiny." In front of the roof a sleigh that small is a toy.
@@ -1280,6 +1312,56 @@ phone, so he flies nearly level. When no line fits it (`ok` from `flyPlan`: the 
 their corners, or a wide window crops the sky), he takes the witch's lower band and passes behind the roof, in view
 at the sides. The witch still flies in front of the roof. `tools/scene.mjs` fails a house scene whose Santa is not
 on the sky's sheet.
+
+**New Year, December 28 to January 1.** Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build
+a new years message in the sky from then until Jan 1st, coming down on the second. be creative and make it fun and
+beautiful. Your work on this app is so appreciated by the 4 or so people who check it. they love to look at it for the
+weather but also for the new things we've added. let's continue in that spirit of fun." It is a row in `HOLIDAYS`
+(`newyear`, `["12-28","01-01"]`, `eve:"12-31"`), on the place's own calendar like every holiday, at all three places,
+and like the witch and Santa a deliberate exception to "nothing moves because movement is nice", with the weather
+still running it. `newYearSky` (pure, tested) says what is up, and the message is about the year that is coming
+(`newYearOf`: next year's through December, this year's on January 1).
+
+- **By day a biplane tows the banner.** A little red biplane with cream wings, a wheel, and a pilot in a leather cap
+  with a white scarf streaming back (`propNYPlane`, `INK.plane`, drawn with the kit at five units to the pixel and
+  flown at .2, about 120px from the banner's swallow tail to the propeller), towing a long cream banner on a bridle:
+  `HAPPY NEW YEAR` in red between two gold stars, and on New Year's Day `HELLO 2027` (`newYearWords`). The words are
+  type in the app's display face, pinned to the cloth's length (`textLength`), and when the plane flies right to left
+  the drawing is mirrored and the words are mirrored back, so they always read (`nyBannerWords`). The cloth and its
+  words turn a little about the spreader bar on the witch's cape joint, slower and smaller than her cape. It flies
+  Santa's flight (`planePlan`, `FLYERS.plane`, `flyPlan`): on the wind, the first crossing 2.4 seconds after the app
+  opens, clear of the sunrise and sunset times and what stands up into its sky, never routed across a day moon, and
+  in front of the sun. It is out from sunrise through dusk, until the sun is 6° under. At the house it is on the
+  sky's sheet behind the house, as Santa is, on a level line between the times and the ridge (the three level lines
+  at the end of `flyPlan`'s list are for that thin band, and the plane keeps 8.7 units over the roof, `top`, because
+  its banner hangs further under its line than Santa's runners do); with no room there it takes the lower band and
+  passes behind the roof. Four animations: the crossing, the bob, and the cloth and its words on their joint.
+- **After dark the year stands in the sky in gold sparkles** (`nyYearArt`, `NY_DIGITS`): each numeral a stroke of
+  small sparks on a faint gold trace with a glint at its ends, in three sets that twinkle apart (three opacity
+  animations, on Santa's twinkle), seeded, so it is the same writing every time, and all ten numerals are drawn so
+  any year can be written. It stands all night while the window is open. Each place offers it spots (over the far
+  ridge at the farm, over the roof at the house, over the far shore at Beaufort) and it takes the first that is clear
+  of the sunrise and sunset times, the moon and what stands in front of the sky; with none clear it is left out.
+- **And fireworks go up round it** (`nyNight`, `nyBurstArt`): through the evening to midnight, four shells on an
+  ordinary night; New Year's Eve from dusk is the big show, six shells, a little larger and quicker, and it runs to
+  one on New Year's morning. Three kinds, a chrysanthemum of spokes, a peony of rings and a gold willow that droops,
+  in six colours. A shell climbs from behind the ridge, the house or the far shore, opens, and drifts downwind as
+  far as the gusts say while it fades (`nyRise`, `nyBurst`: transform and opacity only, two animations a shell, each
+  shell on its own seeded clock of five to eleven seconds off the wall clock). A shell is left out when it would
+  open on a time, the moon or the year. They are drawn behind the far ridge at the farm, on the sky's sheet behind
+  the house, and on Beaufort's sky sheet behind the oak. Each burst is a handful of nodes (its dots are one path), with
+  no filter and no gradient. Under reduced motion each burst is drawn open and held.
+- **The weather still runs all of it.** A storm, thunder overhead, anything heavier than light rain, freezing rain,
+  heavy snow and fog put the plane, the year and the fireworks away. Gusts from 35 ground the plane and the
+  fireworks and leave the year. Light rain and light snow do not stop it.
+- **What checks it.** `tools/scene.mjs` has seven cases (the plane at the house and, flying right to left, at the
+  farm; New Year's Eve at both; an ordinary evening at the farm; a rainy night at the house with it all put away;
+  and January 2 with everything down), walks the plane's crossing the way it walks Santa's (`plane: true`), fails
+  mirrored words, and for the night (`newYear: { year, shells }`) fails the wrong year, the wrong number of shells,
+  a year written over a time, the moon or the frame's edge, and a shell opening on a time or the year.
+  `tools/beaufort/scene.mjs` has `new-year-day` and `new-years-eve`. `tools/webkit.mjs` has `coast-new-year`,
+  `farm-new-year`, `bft-new-year` and `coast-banner`. `node tools/rig.mjs plane` shows the plane and its bare cloth
+  close up. The busiest New Year frame is the house on New Year's Eve, 88 animations running.
 
 **Left out, and why.** The golf cart (`pnCart` is kept, placed nowhere): at this crop both edges are palms and
 there is no honest place to park it. The neighbours' houses and the pines, which made the house read as
@@ -1769,8 +1851,8 @@ Since October 21 2026 the coast's twenty-seven cases in `tools/scene.mjs` are th
 Porters Neck), and `tools/egrets.mjs` went with the marsh; the marsh-only checks described below are in git
 history. `TZ=America/New_York node tools/pond.mjs` shoots the house in every moment.
 
-`tools/scene.mjs` is for anything that moves. Fifty-three scenes force the light
-and weather that are hard to wait for. Eight are Christmas (the Griswolds' house by night and by day, and
+`tools/scene.mjs` is for anything that moves. Sixty scenes force the light
+and weather that are hard to wait for. Seven are New Year's (see New Year, under Porters Neck). Eight are Christmas (the Griswolds' house by night and by day, and
 the farm's tree and Hermey by day and by night; then Santa's: Christmas Eve under the full moon at both
 places (at the farm with the moon on the sunrise time, which steps up over it), a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
 from the west and one from the east, the evening and the morning golden hours, a warm clear night

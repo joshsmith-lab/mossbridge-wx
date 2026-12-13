@@ -251,11 +251,11 @@ const CASES = [
     note: "the Griswolds' house on a clear cold December night: every bulb lit, the bloom over the roof, the garland's lights along the fence",
     o: { baseTemp: 44, nowTemp: 41, feels: 37, rh: 70, isDay: 0, code: 0, cloud: 5, nowWind: 5, nowDir: 330, nowGust: 9, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
       sunrise: "07:11", sunset: "17:04", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
-  { name: "61-house-christmas-day", loc: "mb", when: "2026-12-12T12:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer"], candles: 0,
+  { name: "61-house-christmas-day", loc: "mb", when: "2026-12-12T12:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer", "santa"], candles: 0, santa: true,
     note: "the same house at noon: the bulbs on their wires unlit, the garland's red bows and the wreath on the gate",
     o: { baseTemp: 54, nowTemp: 55, feels: 55, rh: 48, isDay: 1, code: 1, cloud: 15, nowWind: 6, nowDir: 330, nowGust: 11, nowUv: 2, uvMax: 2, windAmp: 2, gustAmp: 1,
       sunrise: "07:11", sunset: "17:04", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
-  { name: "62-ridge-christmas-day", loc: "sp", when: "2026-12-12T13:00:00", decor: ["farm-tree", "barn-wreath", "herbie"], candles: 0,
+  { name: "62-ridge-christmas-day", loc: "sp", when: "2026-12-12T13:00:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true,
     note: "the farm at Christmas: the little tree at the barn's corner, Hermey with his mirror at the door, the wreath on the gable",
     o: { baseTemp: 38, nowTemp: 40, feels: 35, rh: 60, isDay: 1, code: 1, cloud: 20, nowWind: 7, nowDir: 280, nowGust: 13, nowUv: 1.6, uvMax: 2, windAmp: 6, gustAmp: 10,
       sunrise: "07:34", sunset: "17:07", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
@@ -282,6 +282,38 @@ const CASES = [
     note: "a rainy December night at the house: the bulbs lit in the rain, and Santa kept in",
     o: { baseTemp: 50, nowTemp: 48, feels: 44, rh: 94, isDay: 0, code: 63, cloud: 100, nowWind: 10, nowDir: 60, nowGust: 18, nowUv: 0, uvMax: 1, windAmp: 3, gustAmp: 2,
       sunrise: "07:15", sunset: "17:06", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
+  /* New Year (Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years message in the
+     sky from then until Jan 1st, coming down on the second."): Christmas is down, by day a biplane tows the banner,
+     after dark the year stands in sparkles with the fireworks round it, the weather still runs it, and on January
+     2 it is all gone */
+  { name: "68-house-new-year-day", loc: "mb", when: "2026-12-29T10:30:00", decor: ["plane"], candles: 0, plane: true,
+    note: "the house on December 29: Christmas down, and the banner plane over the ridge, behind the house",
+    o: { baseTemp: 52, nowTemp: 54, feels: 54, rh: 50, isDay: 1, code: 1, cloud: 15, nowWind: 6, nowDir: 250, nowGust: 11, nowUv: 2, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:17", sunset: "17:10", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
+  { name: "69-house-new-years-eve", loc: "mb", when: "2026-12-31T21:00:00", decor: ["new-year-lights", "fireworks"], candles: 0, newYear: { year: 2027, shells: 6 },
+    note: "New Year's Eve at the house: 2027 in sparkles over the roof and the big show opening round it from behind the house",
+    o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:18", sunset: "17:12", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
+  { name: "70-ridge-new-year-day", loc: "sp", when: "2026-12-30T14:00:00", decor: ["plane"], candles: 0, plane: true, witchWidths: [900],
+    note: "the farm on December 30 with an easterly: the banner plane flying right to left, its words the right way round",
+    o: { baseTemp: 38, nowTemp: 40, feels: 35, rh: 60, isDay: 1, code: 1, cloud: 20, nowWind: 7, nowDir: 80, nowGust: 13, nowUv: 1.6, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:37", sunset: "17:13", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "71-ridge-new-years-eve", loc: "sp", when: "2026-12-31T22:00:00", decor: ["new-year-lights", "fireworks"], candles: 0, newYear: { year: 2027, shells: 6 },
+    note: "New Year's Eve at the farm: the year over the far ridge and six shells coming up from behind it",
+    o: { baseTemp: 30, nowTemp: 27, feels: 20, rh: 68, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 280, nowGust: 12, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:38", sunset: "17:14", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "72-ridge-new-year-night", loc: "sp", when: "2026-12-29T19:30:00", decor: ["new-year-lights", "fireworks"], candles: 0, newYear: { year: 2027, shells: 4 },
+    note: "an ordinary evening in the New Year window at the farm: the year and four shells",
+    o: { baseTemp: 30, nowTemp: 28, feels: 22, rh: 68, isDay: 0, code: 1, cloud: 15, nowWind: 6, nowDir: 280, nowGust: 11, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:37", sunset: "17:12", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "73-house-new-year-rain-night", loc: "mb", when: "2026-12-30T20:00:00", decor: [], candles: 0,
+    note: "a rainy night in the New Year window at the house: the year and the fireworks put away",
+    o: { baseTemp: 52, nowTemp: 50, feels: 48, rh: 94, isDay: 0, code: 63, cloud: 100, nowWind: 9, nowDir: 200, nowGust: 16, nowUv: 0, uvMax: 1, windAmp: 3, gustAmp: 3,
+      sunrise: "07:18", sunset: "17:11", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
+  { name: "74-house-january-2", loc: "mb", when: "2027-01-02T19:30:00", decor: [], candles: 0,
+    note: "January 2 at the house after dark: Christmas and New Year both down, the ordinary night",
+    o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:18", sunset: "17:13", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
   { name: "32-ridge-november-morning", loc: "sp", when: "2026-11-01T09:30:00", decor: [], candles: 0,
     note: "the morning after: everything Halloween put out has come down",
     o: { baseTemp: 50, nowTemp: 47, feels: 45, rh: 66, isDay: 1, code: 2, cloud: 35, nowWind: 6, nowDir: 250, nowGust: 11, nowUv: 1.8, uvMax: 3, windAmp: 5, gustAmp: 9,
@@ -518,7 +550,7 @@ async function walkWitch(page, who = "witch") {
     const phaseNow = ((a.currentTime - dl) % D + D) % D, run = WITCH_RUN;
     const drift = (((Date.now() - run.t0 - phaseNow) % D) + D) % D;
     const ground = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((el) => !["gull", "hawk", "bat"].includes(el.dataset.species)
-      && !el.classList.contains("ff") && !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(el.dataset.decor || ""));
+      && !el.classList.contains("ff") && !/^(bat|witch|santa|plane|fireworks|new-year-lights|(blood|harvest)-moon)$/.test(el.dataset.decor || ""));
     const mp = w.dataset.across ? w.dataset.across.split(" ").map(Number) : null, M = svg.getScreenCTM();
     const moon = mp ? [M.a * mp[0] + M.e, M.d * mp[1] + M.f] : null;
     // a moon she leaves alone she passes well clear of, never along its rim
@@ -567,16 +599,16 @@ async function walkWitch(page, who = "witch") {
 /** Santa flies the witch's flight, so he is held to her rules, said in his name. At the house he flies behind it,
  * over the ridge, and the Griswolds' bulbs along the ridge and the glow over the roof may stand in front of
  * his runners: they are the house's, and he is behind the house. */
-function reportSanta(cs, width, santa) {
+function reportSanta(cs, width, santa, who = "Santa") {
   santa.hits = santa.hits.filter((h) => !(cs.loc === "mb" && /^griswold-/.test(h)));
   const n = problems.length;
   reportWitch(cs, width, santa);
-  for (let i = n; i < problems.length; i++) problems[i] = problems[i].replace(/the witch's/g, "Santa's").replace(/the witch/g, "Santa").replace(/of her crossing/g, "of his crossing").replace(/her clock/g, "his clock");
+  for (let i = n; i < problems.length; i++) problems[i] = problems[i].replace(/the witch's/g, who + "'s").replace(/the witch/g, who).replace(/of her crossing/g, "of its crossing").replace(/her clock/g, "its clock");
 }
 /** A picture of Santa at the middle of his crossing, which a plain shot would catch him off the frame for. */
-async function santaShot(page, cs, width) {
-  await page.evaluate(() => {
-    const w = document.querySelector('.scene [data-fly="santa"]'), a = w?.getAnimations().find((x) => x.animationName === "witchCross");
+async function santaShot(page, cs, width, key = "santa") {
+  await page.evaluate((key) => {
+    const w = document.querySelector(`.scene [data-fly="${key}"]`), a = w?.getAnimations().find((x) => x.animationName === "witchCross");
     if (!a) return;
     window.__santaWas = a.currentTime; a.pause();
     const D = a.effect.getComputedTiming().duration, dl = a.effect.getTiming().delay;
@@ -587,12 +619,12 @@ async function santaShot(page, cs, width) {
       for (let i = 0; i <= 80; i++) { a.currentTime = D * 5 + D * .22 * i / 80 + dl; const b = w.getBoundingClientRect(), d = Math.abs((b.left + b.right) / 2 - X); if (d < best[0]) best = [d, a.currentTime]; }
       a.currentTime = best[1];
     }
-  });
-  await page.locator(".scene").screenshot({ path: path.join(OUT, `${cs.name}-santa-${width}.png`) });
-  await page.evaluate(() => {
-    const a = document.querySelector('.scene [data-fly="santa"]')?.getAnimations().find((x) => x.animationName === "witchCross");
+  }, key);
+  await page.locator(".scene").screenshot({ path: path.join(OUT, `${cs.name}-${key}-${width}.png`) });
+  await page.evaluate((key) => {
+    const a = document.querySelector(`.scene [data-fly="${key}"]`)?.getAnimations().find((x) => x.animationName === "witchCross");
     if (a) { a.currentTime = window.__santaWas; a.play(); }
-  });
+  }, key);
 }
 function reportWitch(cs, width, witch) {
   if (witch.still) return;
@@ -621,7 +653,7 @@ const STRUNG = /^pumpkin-lights$/;
 async function decorCheck(page) {
   return page.evaluate(([MOREs, STRUNGs]) => {
     const MORE = new RegExp(MOREs), STRUNG = new RegExp(STRUNGs), svg = document.querySelector(".scene"), frame = document.getElementById("sceneSvg").getBoundingClientRect();
-    const items = [...svg.querySelectorAll("[data-decor]")], SKY = /^(bat|witch|santa|(blood|harvest)-moon)$/;
+    const items = [...svg.querySelectorAll("[data-decor]")], SKY = /^(bat|witch|santa|plane|fireworks|new-year-lights|(blood|harvest)-moon)$/;
     const painted = (el) => el.firstElementChild.getBoundingClientRect();
     // the union of everywhere it goes, its own animations walked over 24 steps and put back
     const reach = (el) => {
@@ -881,7 +913,7 @@ for (const cs of cases) {
         })];
         const texts = [...scene.querySelectorAll("text")].map((t) => t.getBoundingClientRect());
         // the witch flies through them on her way across, in front, so she is not in their way
-        const others = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((e) => !e.classList.contains("bat") && !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(e.dataset.decor || ""))
+        const others = [...scene.querySelectorAll("[data-species],[data-decor]")].filter((e) => !e.classList.contains("bat") && !/^(bat|witch|santa|plane|fireworks|new-year-lights|(blood|harvest)-moon)$/.test(e.dataset.decor || ""))
           .map((e) => [e.dataset.species || e.dataset.decor, e.getBoundingClientRect()]);
         const anims = list.flatMap((b) => b.getAnimations({ subtree: true }));
         anims.forEach((a) => a.pause()); document.documentElement.classList.add("hit-all");
@@ -940,6 +972,47 @@ for (const cs of cases) {
     if (santa) { reportSanta(cs, PHONE_WIDTH, santa); await santaShot(page, cs, PHONE_WIDTH); }
     // at the house he flies behind it, on the sky's sheet (Josh, December 13 2026: in front of the roof he looked tiny)
     if (santa && cs.loc === "mb" && !(await page.evaluate(() => !!document.querySelector('#sceneSky [data-fly="santa"]')))) problems.push(`${cs.name}: Santa is not on the sky's sheet, behind the house`);
+    // ── New Year's banner plane: out on exactly the days of its window, on the same flight, its words the right way round ──
+    const plane = await walkWitch(page, "plane");
+    if (!!plane !== !!cs.plane) problems.push(`${cs.name}: the banner plane is ${plane ? "out" : "not out"}, expected ${cs.plane ? "out" : "not out"}`);
+    if (plane) {
+      reportSanta(cs, PHONE_WIDTH, plane, "the plane"); await santaShot(page, cs, PHONE_WIDTH, "plane");
+      const words = await page.evaluate(() => { const w = document.querySelector('.scene [data-fly="plane"]'), t = w.querySelector("text"), m = t.getScreenCTM();
+        return { text: t.textContent, mirrored: m.a < 0, sky: !!w.closest("#sceneSky"), capes: w.querySelectorAll(".witch-cape").length }; });
+      if (words.text !== "HAPPY NEW YEAR" && !/^HELLO \d{4}$/.test(words.text)) problems.push(`${cs.name}: the banner reads "${words.text}"`);
+      if (words.mirrored) problems.push(`${cs.name}: the banner's words are mirrored`);
+      if (words.capes !== 2) problems.push(`${cs.name}: the banner's cloth and its words are ${words.capes} joints, expected 2`);
+      if (cs.loc === "mb" && !words.sky) problems.push(`${cs.name}: the plane is not on the sky's sheet, behind the house`);
+    }
+    // ── New Year's night: the year in sparkles and the fireworks, exactly when called for, clear of the times and the moon ──
+    const ny = await page.evaluate(() => {
+      const L = document.querySelector('.scene [data-decor="new-year-lights"]'), F = document.querySelector('.scene [data-decor="fireworks"]');
+      if (!L && !F) return null;
+      const svg = (L || F).ownerSVGElement, M = svg.getScreenCTM(), box = L ? L.dataset.box.split(" ").map(Number) : null;
+      const scr = box ? [M.a * box[0] + M.e, M.d * box[1] + M.f, M.a * box[2] + M.e, M.d * box[3] + M.f] : null;
+      const hit = (r) => scr && r.right > scr[0] && r.left < scr[2] && r.bottom > scr[1] && r.top < scr[3];
+      const times = [...document.querySelectorAll(".scene text.suntime")].map((t) => t.getBoundingClientRect()), disc = document.querySelector(".scene [data-disc]")?.getBoundingClientRect();
+      const fr = document.querySelector(".scene").getBoundingClientRect();
+      const shells = F ? [...F.children].map((g) => { const m = g.getScreenCTM(); return [m.e, m.f]; }) : [];
+      return { year: L ? +L.dataset.year : null, shells: shells.length, grand: !!F?.dataset.grand, onTime: times.some(hit), onMoon: !!disc && hit(disc), off: scr ? scr[0] < fr.left || scr[2] > fr.right || scr[1] < fr.top : false,
+        shellOnTime: shells.some(([x, y]) => times.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)), shellOnYear: shells.some(([x, y]) => scr && x > scr[0] && x < scr[2] && y > scr[1] && y < scr[3]),
+        running: document.getAnimations().filter((a) => /^ny(Rise|Burst)$/.test(a.animationName) && a.playState === "running").length,
+        sky: cs_loc_mb() ? !!(L || F).closest("#sceneSky") : true };
+      function cs_loc_mb() { return !!document.getElementById("sceneSky")?.contains(L || F) || !document.getElementById("sceneSvg").contains(L || F); }
+    });
+    if (!!ny !== !!cs.newYear) problems.push(`${cs.name}: New Year's night sky is ${ny ? "up" : "not up"}, expected ${cs.newYear ? "up" : "not up"}`);
+    if (ny && cs.newYear) {
+      if (ny.year !== cs.newYear.year) problems.push(`${cs.name}: the year in the sky is ${ny.year}, expected ${cs.newYear.year}`);
+      if (ny.shells !== cs.newYear.shells) problems.push(`${cs.name}: ${ny.shells} fireworks, expected ${cs.newYear.shells}`);
+      if (ny.grand !== (cs.newYear.shells > 4)) problems.push(`${cs.name}: the big show is ${ny.grand ? "on" : "off"}`);
+      if (ny.running !== 2 * ny.shells) problems.push(`${cs.name}: ${ny.running} firework animations for ${ny.shells} shells, expected two each`);
+      if (ny.onTime) problems.push(`${cs.name}: the year is written over a sunrise or sunset time`);
+      if (ny.onMoon) problems.push(`${cs.name}: the year is written over the moon`);
+      if (ny.off) problems.push(`${cs.name}: the year runs off the frame`);
+      if (ny.shellOnTime) problems.push(`${cs.name}: a firework opens on a sunrise or sunset time`);
+      if (ny.shellOnYear) problems.push(`${cs.name}: a firework opens on the year`);
+      console.log(`     new year: ${ny.year} in sparkles, ${ny.shells} shells${ny.grand ? " (the big show)" : ""}`);
+    }
     // ── a sunrise or sunset time is never written across the moon's face (December 13 2026) ──
     const onMoon = await page.evaluate(() => {
       const svg = document.getElementById("sceneSvg"), M = svg.getScreenCTM(), m = document.querySelector(".scene [data-disc]");
@@ -1206,7 +1279,7 @@ for (const cs of cases) {
     for (const width of [320, 390, PHONE_WIDTH].filter((w, i, a) => a.indexOf(w) === i)) {
       const { ctx, page, errs } = await open(cs, { width, dpr: width === 390 ? 2 : 5 });
       const box = await page.evaluate(() => {
-        const bs = [...document.querySelectorAll(".scene [data-decor]")].filter((el) => !/^(bat|witch|santa|(blood|harvest)-moon)$/.test(el.dataset.decor))
+        const bs = [...document.querySelectorAll(".scene [data-decor]")].filter((el) => !/^(bat|witch|santa|plane|fireworks|new-year-lights|(blood|harvest)-moon)$/.test(el.dataset.decor))
           .map((el) => el.getBoundingClientRect());
         if (!bs.length) return null;
         const x0 = Math.min(...bs.map((b) => b.left)), y0 = Math.min(...bs.map((b) => b.top));
@@ -1244,6 +1317,15 @@ for (const cs of cases) {
     if (errs.length) problems.push(`${cs.name} santa ${width}: ${errs.join(" | ")}`);
     await ctx.close();
   }
+  // ── and the banner plane's ──
+  if (cs.plane) for (const width of [320, 390, ...(cs.witchWidths || [])].filter((w) => w !== PHONE_WIDTH)) {
+    const { ctx, page, errs } = await open(cs, { width });
+    const plane = await walkWitch(page, "plane");
+    if (!plane) problems.push(`${cs.name} ${width}: the banner plane is not out`);
+    else { reportSanta(cs, width, plane, "the plane"); await santaShot(page, cs, width, "plane"); }
+    if (errs.length) problems.push(`${cs.name} plane ${width}: ${errs.join(" | ")}`);
+    await ctx.close();
+  }
 
   // ── reduced motion: nothing may move, at all ──────────────────────────
   {
@@ -1277,7 +1359,7 @@ for (const cs of cases) {
       for (const t of svg.querySelectorAll("text.suntime")) if (meet(t.getBoundingClientRect()) > 0) on.push(`the time ${t.textContent}`);
       for (const e of svg.querySelectorAll(".bat")) if (meet(e.getBoundingClientRect()) > 0) on.push("a bat");
       for (const e of svg.querySelectorAll("[data-species],[data-decor]")) {
-        if (e.classList.contains("bat") || ["gull", "hawk"].includes(e.dataset.species) || e.classList.contains("ff") || /^(bat|witch|santa|(blood|harvest)-moon)$/.test(e.dataset.decor || "")) continue;
+        if (e.classList.contains("bat") || ["gull", "hawk"].includes(e.dataset.species) || e.classList.contains("ff") || /^(bat|witch|santa|plane|fireworks|new-year-lights|(blood|harvest)-moon)$/.test(e.dataset.decor || "")) continue;
         if (meet(e.getBoundingClientRect()) > 2) on.push(e.dataset.species || e.dataset.decor);
       }
       const weather = (e) => /url\(#(fogveil|mist)\)/.test(e.getAttribute("fill") || "") || !!e.closest(".nearrain,.splash,[class*=rain]");

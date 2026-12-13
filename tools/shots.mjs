@@ -289,7 +289,7 @@ const CASES = [
       sayTitle: "Piddling", say: "Feed early and keep a path open.", sayCls: "no", fish: false, tonightCls: null }],
     ["isaias-farm-today", { stormTier: "named", stormLine: "Isaias's remnants pass 33 mi north Sunday evening · gusts to 50", headline: /^(?!Isaias)/,
       sayTitle: "Piddling", say: "Chores can wait.", strip: /^Wind Advisory · until 11:00 am Sun$/ }],
-    ["isaias-coast-today", { stormTier: null, headline: "Raining now. Keep the rain gear close.", strip: /^Flood Watch · until 11:00 am Sun · \+1 more$/, stripLines: 2 }],
+    ["isaias-coast-today", { stormTier: null, headline: "Raining and windy now. Keep the rain gear close.", strip: /^Flood Watch · until 11:00 am Sun · \+1 more$/, stripLines: 2 }],
     ["quiet-distant", { stormTier: null, headline: /^(?!.*Erin)/ }],
     /* RLX's January 23 2026 warning from the winter corpus, with WPC's index at Moderate at the farm: no
        card, and the warning is the strip's */

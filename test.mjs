@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v157/);
+  assert.match(worker, /mbwx-shell-v158/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -284,7 +284,7 @@ test("the page agrees with itself", async () => {
   // ink is judged against the cloud the text sits on as well as the bare gradient
   assert.match(html, /const cInk=Math\.min\(contrast\(INK_ON,field\),contrast\(INK_ON,lit\)\)/);
   // the headline never names an hour that has already started
-  assert.match(html, /second=wetI===w0\n\s*\?\(kind\?`\$\{kind\} \$\{likely\?"likely any time now\.":"could start any time\."\}`:likely\?"Rain likely any time now\.":"Showers could pop up any time\."\)/);
+  assert.match(html, /if\(wetI===w0\)second=\(kind\?`\$\{kind\} \$\{likely\?"likely any time now\.":"could start any time\."\}`:likely\?"Rain likely any time now\.":"Showers could pop up any time\."\)/);
   // no sunscreen schedule when the rest of today's hourly UV stays under 3: the sun card steps
   // aside rather than say so, and the hour it starts from is the live reading
   assert.match(html, /if\(!slots\.length\)return null;/);
@@ -1222,14 +1222,14 @@ test("plain-language and living-scene refinements stay in place", async () => {
   // Nothing is scored or picked. The best window (a score of rain, gusts, heat and cold nobody could
   // see the reason for) went in September 2026, and the headline says only what is coming. Its
   // sentences, the water's and the farm's say today and today only, off the hours coveredHours gives.
-  assert.match(html, /function dayStory\(c,dy,h,now\)/);
+  assert.match(html, /function dayStory\(c,dy,h,now,soon=null\)/);
   assert.match(html, /return\{html:\[first,second\]\.filter\(Boolean\)\.join\(" "\),told\};/);
   // the headline reads the whole run, so from five o'clock it can describe tomorrow's daylight: with the
   // 24-hour slice it said only "Tomorrow's high is 79°." until tomorrow's last daylight hour was inside
   // it. Its look-ahead is still capped at 24 hours inside dayStory (win), so nothing else changes
   // (under a storm the headline is the storm card's: stormStory, below)
   // (and a thunderstorm overhead still leads the storm's headline: stormsOverhead, shared with dayStory)
-  assert.match(html, /const dayRead=stormDay\?stormStory\(sm,now,TZSHIFT,stormsOverhead\(c,now\)\):\(\(r\)=>sm\.tier&&stormGust\(sm\)!=null\?\{\.\.\.r,told:\[\.\.\.r\.told,\{kind:"Windy"\}\]\}:r\)\(dayStory\(c,dy,full,now\)\);/);
+  assert.match(html, /const dayRead=stormDay\?stormStory\(sm,now,TZSHIFT,stormsOverhead\(c,now\)\):\(\(r\)=>sm\.tier&&stormGust\(sm\)!=null\?\{\.\.\.r,told:\[\.\.\.r\.told,\{kind:"Windy"\}\]\}:r\)\(dayStory\(c,dy,full,now,nowcastRead\(d\.nowcast,c\.weather_code,full,now\)\)\);/);
   assert.match(html, /const overhead=stormsOverhead\(c,nd\);\n  if\(overhead\)return\{html:overhead,told:\[\]\};/);
   assert.match(html, /function coveredHours\(h,dy,now\)/);
   assert.doesNotMatch(html, /Best outside stretch:|bestOutsideWindow|windowLabel|best time to piddle|best time to head out|best window/);
@@ -1676,12 +1676,18 @@ test("the scenes dress for the holidays and take it all down when they pass", as
   assert.match(html, /const carved=halloween&&mdOf\(today\)>=hol\.carved/);
   assert.equal(ctx.holidayOn("2026-10-31")?.id, "halloween");
   assert.equal(ctx.holidayOn("2026-11-01"), null);
-  // the tree went up at the house on November 6 2026 and stays through Twelfth Night, across the new year
+  // the tree went up at the house on November 6 2026, and Christmas comes down the morning of December 28
+  // (Josh, December 13 2026: "bring Christmas down on the 28th"); January 6 had been a stand-in
   assert.equal(ctx.holidayOn("2026-11-05"), null);
   assert.equal(ctx.holidayOn("2026-11-06")?.id, "christmas");
   assert.equal(ctx.holidayOn("2026-12-25")?.id, "christmas");
-  assert.equal(ctx.holidayOn("2027-01-06")?.id, "christmas");
-  assert.equal(ctx.holidayOn("2027-01-07"), null);
+  assert.equal(ctx.holidayOn("2026-12-27")?.id, "christmas");
+  // New Year takes the sky from the 28th through January 1, and is gone the morning of the 2nd
+  assert.equal(ctx.holidayOn("2026-12-28")?.id, "newyear");
+  assert.equal(ctx.holidayOn("2026-12-31")?.id, "newyear");
+  assert.equal(ctx.holidayOn("2027-01-01")?.id, "newyear");
+  assert.equal(ctx.holidayOn("2027-01-02"), null);
+  assert.equal(ctx.holidayOn("2027-01-06"), null);
   assert.match(html, /const christmas=hol\?\.id==="christmas";/);
   // it is inside, in the tall panel beside the screen door, its bulbs on the windows' hours
   assert.match(html, /function pnXmasTree\(hx,hy,S,B,/);
@@ -1691,7 +1697,7 @@ test("the scenes dress for the holidays and take it all down when they pass", as
   assert.match(html, /const xmas=christmas\?pnXmasTree\(hx,hy,S,BH,\{lit:lightsOn,night:houseNight,/);
   assert.match(html, /data-decor="christmas-tree"/);
   // outside, from November 18 (Josh: "It's time to start decorating for Christmas"), on every place
-  assert.match(html, /\{id:"christmas",window:\["11-06","01-06"\],outside:"11-18"\}/);
+  assert.match(html, /\{id:"christmas",window:\["11-06","12-27"\],outside:"11-18"\},\{id:"newyear",window:\["12-28","01-01"\],eve:"12-31"\}\];/);
   assert.match(html, /const xmasOut=christmas&&inSeason\(today,\[hol\.outside,hol\.window\[1\]\]\);/);
   // the Griswolds' house: warm white, everywhere, lit all night, and it adds no animation
   assert.match(html, /const GRIS_WARM=\["#FFF3D2","#FFD27A"\]/);
@@ -2146,7 +2152,8 @@ test("Ghostface peeks out of the live oak for October, and never moves", async (
   const agents = await readFile(new URL("AGENTS.md", root), "utf8");
   const words = ["twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine",
     "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine",
-    "fifty", "fifty-one", "fifty-two", "fifty-three", "fifty-four", "fifty-five", "fifty-six", "fifty-seven", "fifty-eight", "fifty-nine"];
+    "fifty", "fifty-one", "fifty-two", "fifty-three", "fifty-four", "fifty-five", "fifty-six", "fifty-seven", "fifty-eight", "fifty-nine",
+    "sixty", "sixty-one", "sixty-two", "sixty-three", "sixty-four", "sixty-five", "sixty-six", "sixty-seven", "sixty-eight", "sixty-nine"];
   const said = agents.match(/`tools\/scene\.mjs` is for anything that moves\. (\S+) scenes/)[1].toLowerCase();
   assert.equal(29 + words.indexOf(said), (scene.match(/^  \{ name: "/gm) || []).length, `AGENTS.md says ${said} scenes`);
 });
@@ -2219,7 +2226,7 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   assert.match(html, /const witchPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!halloween\|\|sunAltDeg>=-6\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67,75,86\]\.includes\(code\)\)return null;\n    return flyPlan\(FLYERS\.witch,yTop,yLow,moonOk,tops\)\};/);
   // her flight is one she shares with Santa since December 12 2026 (flyPlan), and her own numbers in it are the
   // ones she always had: her speed, her lean, the room she keeps from a label, a treetop and a moon she leaves alone
-  assert.match(html, /return Object\.assign\(\{key,box,S,ex,reach,lab:\[up\+7,dn\+15\.6\],labX:reach\+3,topX:reach\+4,seat:3,over:dn\+4\.6,under:up\+2,speed:g=>30\+g\*\.8,lean:g=>2\+g\*\.2\},o\)\};/);
+  assert.match(html, /return Object\.assign\(\{key,box,S,ex,reach,lab:\[up\+7,dn\+15\.6\],labX:reach\+3,topX:reach\+4,top:6,seat:3,over:dn\+4\.6,under:up\+2,speed:g=>30\+g\*\.8,lean:g=>2\+g\*\.2\},o\)\};/);
   assert.match(html, /const FLYERS=\{witch:flyer\("witch",WITCH_BOX,WS,\{lab:\[21,19\],labX:22,topX:23,over:8,under:16\}\),/);
   // at both scenes: behind the far treeline on the coast and above the oak, the pines and the heron,
   // in front of the folds at the farm, and the moon only counts when it is in open sky
@@ -2230,7 +2237,7 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   assert.equal(html.split("batKeep(witch)").length, 4, "every place's bats keep off the still witch");
   assert.ok(html.includes("${witchFly(witch)}\n    <path d=\"${tl}\""), "the coast's witch flies behind the far treeline");
   assert.ok(html.includes("${hawk}${soarer}\n      ${witchFly(witch)}"), "the farm's witch flies in front of the folds");
-  assert.match(html, /&&tops\.every\(\(\[a,b,t\]\)=>under\(y0,y1,a,b,t-6\)\)/);
+  assert.match(html, /&&tops\.every\(\(\[a,b,t\]\)=>under\(y0,y1,a,b,t-F\.top\)\)/);
   // she rides the wind, taken in five-mile steps so the live paint does not move her: downwind,
   // quicker in a blow, leaning further over the handle
   assert.match(html, /const g=Math\.round\(clamp\(gust,0,45\)\/5\)\*5/);
@@ -2324,28 +2331,40 @@ test("the sunrise and sunset times step up together, clear of a moon that stands
   assert.match(agents, /\*\*The times step clear of the moon\.\*\*/);
 });
 
-test("Santa flies over every place on the December nights, on the witch's own flight", async () => {
+test("Santa flies over every place in December, by day and by night, on the witch's own flight", async () => {
   const [html, scene, rig, agents] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"),
     readFile(new URL("tools/rig.mjs", root), "utf8"), readFile(new URL("AGENTS.md", root), "utf8")]);
   // Josh, December 12 2026: "Also need Santa Flying around - now not later", then "santa in all scenes btw."
-  // He is out on the nights the outdoor Christmas is up (from November 18), once the sun is 3° under. Snow is his
-  // weather. A storm, thunder overhead, real rain, freezing rain and fog keep him in
-  assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!xmasOut\|\|sunAltDeg>=-3\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
-  assert.match(html, /santa:flyer\("santa",SANTA_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\)\};/);
+  // He is out while the outdoor Christmas is up (from November 18), by day as well as by night: the night alone was
+  // a call made for Josh, and asked, he said to add the day (December 13 2026). Snow is his weather. A storm,
+  // thunder overhead, real rain, freezing rain and fog keep him in
+  assert.doesNotMatch(html.slice(html.indexOf("const santaPlan=("), html.indexOf("const flyPlan=(")), /sunAltDeg/, "Santa has no hours");
+  assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\],escort=false\)=>\{\n    if\(!xmasOut\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(escort\?FLYERS\.escort:FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
+  assert.match(html, /santa:flyer\("santa",SANTA_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\),/);
   assert.match(html, /const SS=\.22,flyer=/);
   // at all three places, each planned in its own sky: over the ridge at the farm, behind the house and over its
   // roof at Porters Neck, over the oak, the palmettos, the bridge and the steeples at Beaufort
-  assert.ok(html.includes("      ${witchFly(witch)}${santaFly(santa)}\n"), "the farm's Santa flies where its witch does");
+  assert.ok(html.includes("      ${witchFly(witch)}${santaFly(santa)}${flyDraw(plane)}\n"), "the farm's Santa flies where its witch does");
   // Josh, December 13 2026: "the santa really should be behind the house, vs. in front. The small size makes him
   // look tiny." So he is on the sky's sheet, behind the house, over the ridge where the sky above it has room
   // for him, and in the witch's lower band, passing behind the roof, when it has not
   assert.ok(html.includes("const santaHigh=xmasOut?santaPlan(17,ridgeY-5.6,santaMoon,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]):null;"), "the house's Santa flies over the ridge");
   assert.ok(html.includes("const santa=santaHigh&&!santaHigh.ok?santaPlan(17,wLow,santaMoon,palmTops):santaHigh;"), "and behind the roof when the sky over it has no room");
-  assert.ok(html.includes('sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+santaFly(santa)};'), "the house's Santa is on the sky's sheet, behind the house");
+  assert.ok(html.includes('sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+nySky+santaFly(santa)+flyDraw(plane)};'), "the house's Santa is on the sky's sheet, behind the house");
   assert.ok(html.includes("+hawk+bats+witchFly(witch)+(nearRainL?"), "and no longer in front of it");
   assert.match(html, /return\{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box,ok\};/);
   assert.ok(html.includes("const santa=c.xmasOut?c.santaPlan(17,GY-70,"), "Beaufort's Santa");
+  // Josh, December 13 2026: "think santa can fly WITH the f-18s in Beaufort during the day?" By day under a sky the
+  // jets could be seen in, the pair leaves its own pass and flies with him, one high off the sleigh's shoulder and
+  // one low and trailing, crossing with him and not bobbing with him
+  assert.match(html, /const SANTA_ESCORT=\[\[-31,-14,"lead"\],\[-46,8\.5,"wingman"\]\],SANTA_ESCORT_BOX=\[-246,-94,177,64\];/);
+  assert.match(html, /escort:flyer\("santa",SANTA_ESCORT_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\),/);
+  assert.match(html, /return flyPlan\(escort\?FLYERS\.escort:FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
+  assert.match(html, /tops,jetUp\):null;\n  const escorted=!!santa&&jetUp,jetSolo=jetUp&&!escorted;/);
+  assert.match(html, /data-species="fa-18a-hornet" data-wing="\$\{w\}" data-escort="santa">\$\{look\("jet",\{\},santa\.d\*x,y,\{flip:-santa\.d\}\)\}/);
+  assert.match(html, /  if\(!jetSolo\)JET_RUN=null;else if\(!JET_RUN\)JET_RUN=\{t0:Date\.now\(\)\+2400\};\n  const jetAt=jetSolo\?/);
+  assert.match(html, /">\$\{art\}<\/g>\$\{wing\}<\/g>`;/);
   // he keeps the witch's clock (they are never out in the same month), so his first crossing is 2.4s after the
   // app opens, and he is a decoration the checkers count
   assert.match(html, /const tag=`data-decor="\$\{F\.key\}" data-fly="\$\{F\.key\}"/);
@@ -2353,7 +2372,8 @@ test("Santa flies over every place on the December nights, on the witch's own fl
   // the nose's glow and the sleigh's dust are light, twinkling as one group: opacity only
   const tw = html.match(/@keyframes santaTwinkle\{([^\n]*)\}/)[1];
   for (const prop of tw.match(/[a-z-]+(?=:)/g)) assert.equal(prop, "opacity", `santaTwinkle animates ${prop}`);
-  assert.match(html, /\$\{santa\?santaGlow\(\):""\}<\/g>`;/);
+  // by day the nose's glow is under half of the night's
+  assert.match(html, /\$\{santa\?santaGlow\(\.45\+\.55\*nightK\):plane\?nyBannerWords\(NY\(\)\.words,d,pal\):""\}<\/g>`;/);
   // drawn from parts with the kit: the sleigh, the sack, Santa, the reins, four reindeer and Rudolph out front
   const kit = html.slice(html.indexOf("/* ── Storybook ink: the drawing kit"), html.indexOf("/* ── the scene: arc, sun / moon"));
   const ctx = vm.createContext({});
@@ -2378,13 +2398,122 @@ test("Santa flies over every place on the December nights, on the witch's own fl
   assert.doesNotMatch(prop, /class=|style=|Math\.random|animation/);
   // the checkers look at him: close up in the rig, and walked across at 320, 390 and 430 wherever he is out
   assert.match(rig, /santa: \["santa", \(c\) => c\.propSanta\(\)/);
-  for (const name of ["60-house-christmas-night", "63-ridge-christmas-night", "64-house-christmas-eve-moon", "65-ridge-christmas-eve-moon", "66-ridge-christmas-snow-night"])
+  // by day too, since December 13 2026
+  for (const name of ["60-house-christmas-night", "61-house-christmas-day", "62-ridge-christmas-day", "63-ridge-christmas-night", "64-house-christmas-eve-moon", "65-ridge-christmas-eve-moon", "66-ridge-christmas-snow-night"])
     assert.match(scene, new RegExp(`name: "${name}"[^\\n]*"santa"\\][^\\n]*santa: true`));
-  for (const name of ["61-house-christmas-day", "62-ridge-christmas-day", "67-house-christmas-rain-night", "27-house-halloween-night"])
+  for (const name of ["67-house-christmas-rain-night", "27-house-halloween-night", "68-house-new-year-day", "74-house-january-2"])
     assert.doesNotMatch(scene, new RegExp(`name: "${name}"[^\\n]*santa`));
   assert.match(scene, /const santa = await walkWitch\(page, "santa"\);\n    if \(!!santa !== !!cs\.santa\)/);
   assert.match(scene, /if \(cs\.santa\) for \(const width of \[320, 390, \.\.\.\(cs\.witchWidths \|\| \[\]\)\]\.filter\(\(w\) => w !== PHONE_WIDTH\)\)/);
-  assert.match(agents, /\*\*Santa flies over every place on the December nights\.\*\*/);
+  assert.match(agents, /\*\*Santa flies over every place in December, by day and by night\.\*\*/);
+});
+
+test("New Year's sky: a banner plane by day, the year in sparkles and fireworks after dark, December 28 to January 1", async () => {
+  const [html, agents, scene, rig] = await Promise.all([readFile(new URL("index.html", root), "utf8"), readFile(new URL("AGENTS.md", root), "utf8"),
+    readFile(new URL("tools/scene.mjs", root), "utf8"), readFile(new URL("tools/rig.mjs", root), "utf8")]);
+  // Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years message in the sky from
+  // then until Jan 1st, coming down on the second. be creative and make it fun and beautiful."
+  const kit = html.slice(html.indexOf("/* ── Storybook ink: the drawing kit"), html.indexOf("/* ── the scene: arc, sun / moon"));
+  const ctx = vm.createContext({});
+  vm.runInContext([html.match(/function mulberry\(a\)\{[\s\S]*?\}\}/)[0], html.match(/const mdOf=[^\n]*\nconst inSeason=[^\n]*/)[0],
+    html.match(/const HOLIDAYS=[^\n]*\nconst holidayOn=[^\n]*/)[0],
+    html.slice(html.indexOf("const newYearOf="), html.indexOf("?2:1):0}}") + 9), kit,
+    "Object.assign(globalThis,{newYearSky,newYearOf,newYearWords,propNYPlane,NYPLANE_BOX,nyBannerWords,nyYearArt,nyYearW,nyBurstArt,NY_DIGITS,pathBox,INK,flatParts:typeof flatParts==='function'?flatParts:null});"].join("\n"), ctx);
+  // the message is about the year that is coming, and on New Year's Day the year it is
+  assert.equal(ctx.newYearOf("2026-12-28"), 2027);
+  assert.equal(ctx.newYearOf("2027-01-01"), 2027);
+  assert.equal(ctx.newYearWords("2026-12-31"), "HAPPY NEW YEAR");
+  assert.equal(ctx.newYearWords("2027-01-01"), "HELLO 2027");
+  const sky = (today, hour, alt, o = {}) => ctx.newYearSky({ today, hour, alt, storm: false, fog: false, thunder: 0, rainK: 0, code: 1, gust: 10, ...o });
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  // outside its days there is nothing: Christmas's last day, and the morning of January 2
+  assert.equal(sky("2026-12-27", 20, -30), null);
+  assert.equal(sky("2027-01-02", 9, 20), null);
+  // by day the plane, and through dusk until the sky is dark (the sun 6° under)
+  assert.deepEqual(plain(sky("2026-12-28", 9, 14)), { year: 2027, words: "HAPPY NEW YEAR", plane: true, lights: false, fireworks: 0 });
+  assert.equal(sky("2026-12-29", 17, -5).plane, true);
+  // after dark the year in lights and the evening's fireworks, to midnight
+  assert.deepEqual(plain(sky("2026-12-29", 19, -30)), { year: 2027, words: "HAPPY NEW YEAR", plane: false, lights: true, fireworks: 1 });
+  assert.deepEqual(plain(sky("2026-12-30", 3, -40)), { year: 2027, words: "HAPPY NEW YEAR", plane: false, lights: true, fireworks: 0 }, "the small hours keep the year and rest the fireworks");
+  // New Year's Eve from dusk is the big show, and it runs to one on New Year's morning
+  assert.equal(sky("2026-12-31", 18, -12).fireworks, 2);
+  assert.equal(sky("2026-12-31", 23, -50).fireworks, 2);
+  assert.equal(sky("2027-01-01", 0, -55).fireworks, 2);
+  assert.equal(sky("2027-01-01", 1, -55).fireworks, 0);
+  assert.deepEqual(plain(sky("2027-01-01", 19, -30)), { year: 2027, words: "HELLO 2027", plane: false, lights: true, fireworks: 1 });
+  // the weather still runs it: a storm, thunder overhead, real rain, freezing rain, heavy snow and fog put it all away
+  for (const o of [{ storm: true }, { fog: true }, { thunder: 2 }, { rainK: .65 }, { code: 66 }, { code: 75 }, { code: 86 }]) {
+    assert.deepEqual(plain(sky("2026-12-31", 21, -40, o)), { year: 2027, words: "HAPPY NEW YEAR", plane: false, lights: false, fireworks: 0 }, JSON.stringify(o));
+    assert.equal(sky("2026-12-31", 11, 25, o).plane, false, JSON.stringify(o));
+  }
+  // light rain and light snow do not; a gale grounds the plane and the fireworks and leaves the year
+  assert.equal(sky("2026-12-31", 21, -40, { rainK: .45, code: 61 }).fireworks, 2);
+  assert.equal(sky("2026-12-31", 21, -40, { code: 71 }).fireworks, 2);
+  assert.deepEqual(plain(sky("2026-12-31", 21, -40, { gust: 35 })), { year: 2027, words: "HAPPY NEW YEAR", plane: false, lights: true, fireworks: 0 });
+  assert.equal(sky("2026-12-31", 11, 25, { gust: 35 }).plane, false);
+  // the plane is drawn from parts with the kit: the banner on its joint, the tow, the gear, the wings, the pilot
+  const units = ctx.propNYPlane(), parts = units.flatMap((u) => u.parts || u.layers.flatMap((l) => l.parts));
+  assert.equal(units[0].open, '<g class="witch-cape">', "the cloth turns about its spreader bar, on the cape's joint");
+  assert.deepEqual(Array.from(units[0].pivot), [129, 0]);
+  for (const role of ["fus", "cowl", "wing", "wingFar", "gold", "strut", "wheel", "hub", "pit", "skin", "cap", "goggle", "scarf", "cloth", "trim", "rope", "bar"]) {
+    assert.ok(parts.some((q) => q.role === role), `the plane has a ${role}`);
+    assert.ok(ctx.INK.plane[role], `INK.plane.${role}`);
+  }
+  for (const role of ["letters", "star", "ink", "shade", "lit"]) assert.ok(ctx.INK.plane[role], `INK.plane.${role}`);
+  // its box holds every part, so the flight keeps the whole train off the frame's edge before it comes in
+  const [bx, by, bw, bh] = ctx.pathBox(parts.map((q) => q.d)), B = ctx.NYPLANE_BOX;
+  assert.ok(bx >= B[0] && by >= B[1] && bx + bw <= B[2] && by + bh <= B[3], `the plane's parts ${[bx, by, bx + bw, by + bh].map((v) => v.toFixed(1))} fit its box ${B}`);
+  // the words are type between two stars, pinned to the cloth, and turned back the right way flying right to left
+  const pal = { letters: "#B3262A", star: "#E8AE3C", ink: "#2A1B22" };
+  const right = ctx.nyBannerWords("HAPPY NEW YEAR", 1, pal), left = ctx.nyBannerWords("HAPPY NEW YEAR", -1, pal);
+  assert.match(right, />HAPPY NEW YEAR<\/text>/);
+  assert.match(right, /textLength="326" lengthAdjust="spacingAndGlyphs"/);
+  assert.doesNotMatch(right, /scale\(-1 1\)/);
+  assert.match(left, /<g transform="translate\(-144 0\) scale\(-1 1\)"><text x="-72"/);
+  assert.match(right, /^<g transform="translate\(129 0\)"><g class="witch-cape">/, "the words flutter with the cloth, on the same joint");
+  assert.ok(+ctx.nyBannerWords("HELLO 2027", 1, pal).match(/textLength="([\d.]+)"/)[1] < 326, "shorter words are not stretched to the long ones' width");
+  // the year is written in sparks: every numeral there is, three sets that twinkle apart, the same on every paint
+  assert.deepEqual(Object.keys(ctx.NY_DIGITS), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  for (const st of Object.values(ctx.NY_DIGITS).flat()) for (const [x, y] of st) assert.ok(x >= 0 && x <= 4 && y >= 0 && y <= 6, "a numeral keeps to its 4 by 6 grid");
+  const tw = (i) => `animation-delay:-${i}s`, art = ctx.nyYearArt(2027, 160, 30, 3, tw);
+  assert.equal(art, ctx.nyYearArt(2027, 160, 30, 3, tw), "seeded");
+  assert.match(art, /^<g data-decor="new-year-lights" data-year="2027" data-box="/);
+  assert.equal(art.split('class="santa-twinkle"').length - 1, 3);
+  const box = art.match(/data-box="([^"]+)"/)[1].split(" ").map(Number);
+  assert.ok(Math.abs((box[2] - box[0]) - ctx.nyYearW(2027, 3)) < .11 && Math.abs((box[3] - box[1]) - 18) < .11);
+  assert.ok(ctx.nyYearArt(2030, 160, 30, 3, tw).length > 2000 && ctx.nyYearArt(1984, 160, 30, 3, tw).length > 2000, "any year can be written");
+  // three kinds of shell, each a handful of nodes (dots are one path), seeded
+  for (let i = 0; i < 6; i++) {
+    const b = ctx.nyBurstArt(i, 16);
+    assert.equal(b, ctx.nyBurstArt(i, 16));
+    assert.ok((b.match(/<(path|circle)/g) || []).length <= 7, `shell ${i} is ${(b.match(/<(path|circle)/g) || []).length} nodes`);
+    assert.doesNotMatch(b, /filter|gradient|NaN/);
+  }
+  assert.notEqual(ctx.nyBurstArt(0, 16), ctx.nyBurstArt(1, 16));
+  // the fireworks move by transform and opacity alone, and a burst drawn still is drawn open
+  for (const name of ["nyRise", "nyBurst"]) {
+    const body = html.match(new RegExp(`@keyframes ${name}\\{([^\\n]*)\\}`))[1];
+    for (const prop of body.match(/[a-z-]+(?=:)/g)) assert.ok(["transform", "opacity", "animation-timing-function"].includes(prop), `${name} animates ${prop}`);
+  }
+  assert.match(html, /:is\(#sceneSvg,\.scene-layer\) \.ny-burst\{opacity:\.9;animation:nyBurst 8s linear infinite\}/);
+  assert.match(html, /:is\(#sceneSvg,\.scene-layer\) \.ny-rise\{opacity:0;animation:nyRise 8s linear infinite\}/);
+  // the plane flies the shared flight and never routes itself across a day moon; the show keeps off the times,
+  // the moon and the year, four shells on an ordinary night and six on the big one, each on the wall clock
+  assert.match(html, /plane:flyer\("plane",NYPLANE_BOX,\.2,\{top:8\.7,speed:g=>36\+g\*\.5,lean:g=>\.4\+g\*\.04\}\)\};/);
+  assert.match(html, /const planePlan=\(yTop,yLow,tops=\[\]\)=>NY\(\)&&NY\(\)\.plane\?flyPlan\(FLYERS\.plane,yTop,yLow,\(\)=>false,tops\):null;/);
+  assert.match(html, /\.slice\(0,grand\?6:4\);/);
+  assert.match(html, /animation-delay:-\$\{\(\(Date\.now\(\)\/1000\+off\)%P\)\.toFixed\(2\)\}s/);
+  assert.match(html, /const t=PRM\?"":`animation-duration:/);
+  // at all three places: behind the far ridge at the farm, behind the house, over the far shore at Beaufort
+  assert.ok(html.includes("      ${moonBody}\n      ${nySky}\n      ${ridgeFolds.slice(0,2).join(\"\")}"), "the farm's fireworks come up from behind the far ridge");
+  assert.ok(html.includes("      ${witchFly(witch)}${santaFly(santa)}${flyDraw(plane)}\n"), "the farm's plane flies where its Santa does");
+  assert.ok(html.includes("const plane=planeHigh&&!planeHigh.ok?planePlan(17,wLow,palmTops):planeHigh;"), "the house's plane flies over the ridge, or behind the roof");
+  assert.ok(html.includes("    ${nySky}${c.witchFly(witch)}${c.santaFly(santa,wing)}${c.flyDraw(plane)}\n"), "Beaufort's on the sky's sheet");
+  // the checkers know it, and the guidance records it
+  assert.match(scene, /newYear:/);
+  assert.match(rig, /propNYPlane/);
+  assert.match(agents, /bring Christmas down on the 28th/);
+  assert.match(agents, /HAPPY NEW YEAR/);
 });
 
 test("Halloween's cobweb is strung across the corner of the app itself, clear of every word, and takes no tap", async () => {
@@ -3495,7 +3624,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.doesNotMatch(html, /staying mostly dry|blue bars show rain chance/);
   // The nowcast names what is falling. It said "Rain" through snow and freezing rain at the farm.
   assert.match(html, /const kind=isIce\(w\)\?"Freezing rain":isSnow\(w\)\?"Snow":"Rain";/);
-  assert.match(html, /renderNowcast\(d\.nowcast,c\.weather_code,h\)/);
+  assert.match(html, /renderNowcast\(d\.nowcast,c\.weather_code,h,now\)/);
   assert.doesNotMatch(html, /"Rain now, ending ~"/);
   {
     // and run: what is falling now is the current code, what starts later is its own hour's code
@@ -3611,7 +3740,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     assert.equal(tell({ time: "2026-10-25T06:38", temperature_2m: 56, weather_code: 0 }, { ...sunny, gust: (i) => (i >= 3 ? 31 : 26) }, undefined, oct25), "Sunny today. Windy by 9 a.m.");
     // a windy day whose sky is not all known says only the wind
     assert.equal(tell({ time: "2026-10-25T06:38", temperature_2m: 56, weather_code: 0 }, { code: (i) => (i === 6 ? NaN : 0), gust: (i) => (i >= 3 ? 31 : 26) }, undefined, oct25), "Windy by 9 a.m.");
-    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i === 8 ? 27 : i >= 17 ? 30 : 16), pop: (i) => (i === 16 ? 60 : i === 6 ? 30 : 5) }, undefined, oct23(90)), "Warm today. Showers possible around 9 p.m.");
+    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i === 8 ? 27 : i >= 17 ? 30 : 16), pop: (i) => (i === 16 ? 60 : i === 6 ? 30 : 5) }, undefined, oct23(90)), "Warm today. Showers possible around 9 p.m., then windy by 10 p.m.");
     assert.equal(tell({ ...dawn, time: "2026-10-23T17:10", temperature_2m: 66 }, { ...sunny, gust: (i) => (i >= 5 ? 30 : 16) }, undefined, oct23(68)), "Cool this evening. Windy by 10 p.m.");
   }
   // One night is one night: after dark the small hours before morning are tonight's, and only
@@ -3624,6 +3753,78 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 10 ? 45 : 5) }, undefined, octDy), "Showers possible around 7 a.m.");
   assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 11 ? 45 : 5) }, undefined, octDy), "Showers possible around 8 a.m. tomorrow.");
   assert.equal(tell({ time: "2026-08-02T19:15", temperature_2m: 76, weather_code: 63 }, { pop: (i) => (i < 7 ? 80 : 10) }), "Raining now. Should let up around 2 a.m.");
+  // Wind with the rain or after it is said too (Josh, December 13 2026, "naming wind that comes after rain").
+  // Beaufort that morning had gusts to 37 behind its showers and the headline named only the showers.
+  {
+    const at = (time, code = 3) => ({ time, temperature_2m: 72, weather_code: code });
+    const P = (o) => (i) => o[i] ?? 5, G = (o) => (i) => o[i] ?? 10;
+    // rain, then wind: one sentence, the wind after the rain
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 13: 37, 14: 35 }) }), "Warm today. Showers possible around 4 p.m., then windy by 9 p.m.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 80 }), gust: G({ 13: 37 }) }), "Warm today. Rain likely around 4 p.m., then windy by 9 p.m.");
+    // wind, then rain, the way thunder already read; and the two in one hour
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 3: 30 }) }), "Warm today. Windy by 11 a.m., then showers possible around 4 p.m.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 0: 30 }) }), "Warm today. Windy now, then showers possible around 4 p.m.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 8: 30 }) }), "Warm today. Showers possible around 4 p.m., and windy.");
+    // rain any time now keeps its words, and the wind follows
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 0: 80, 1: 80 }), gust: G({ 5: 30 }) }), "Warm today. Rain likely any time now. Windy by 1 p.m.");
+    // "tomorrow" is said once for the pair
+    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 12: 45 }), gust: G({ 16: 33 }) }), "Showers possible around 9 a.m., then windy by 1 p.m. tomorrow.");
+    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 4: 45 }), gust: G({ 16: 33 }) }), "Showers possible around 1 a.m., then windy by 1 p.m. tomorrow.");
+    // raining now: wind now is the first words, wind to come takes the rain gear's place or follows the let-up
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: () => 80, gust: G({ 0: 31 }) }), "Raining and windy now. Keep the rain gear close.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: () => 80, gust: G({ 6: 31 }) }), "Raining now. Windy by 2 p.m.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 4 ? 80 : 10), gust: G({ 8: 31 }) }), "Raining now. Should let up around noon, then windy by 4 p.m.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 6 ? 80 : 10), gust: G({ 2: 31 }) }), "Raining now. Windy by 10 a.m. Should let up around 2 p.m.");
+    // snow on the roads keeps its own line, and thunder its own
+    assert.equal(tell(at("2026-08-02T08:15", 73), { pop: () => 80, gust: G({ 6: 31 }) }), "Snowing now. Give yourself extra time on the roads.");
+    // a stray shower never hides a gale
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 4: 30 }), gust: G({ 6: 33 }) }), "Warm today. Windy by 2 p.m. Maybe a stray shower.");
+    // and the wind is handed to the cards as said, from its first hour
+    const told = JSON.parse(JSON.stringify(ctx.dayStory({ relative_humidity_2m: 50, apparent_temperature: 72, ...at("2026-08-02T08:15") }, dy, hours("2026-08-02T08:15", { pop: P({ 8: 45 }), gust: G({ 13: 37 }) })).told));
+    assert.deepEqual(told, [{ kind: "Rain", time: "2026-08-02T16:00" }, { kind: "Windy", time: "2026-08-02T21:00" }]);
+  }
+  // Rain the strip under the headline is showing is the headline's to say first (Josh, December 13 2026). At
+  // Beaufort that morning the strip read "Rain ~7:30a–8:15a" under "Showers possible around 4 p.m."
+  {
+    const lifted = html.slice(html.indexOf("function nowcastRead("), html.indexOf("/* ── the storm card"));
+    vm.runInContext(lifted + "\nglobalThis.nowcastRead=nowcastRead;", ctx);
+    const mins = (from, wet) => { const t0 = new Date(from + ":00Z").getTime();
+      return { time: Array.from({ length: 12 }, (_, i) => new Date(t0 + i * 9e5).toISOString().slice(0, 16)), precipitation: Array.from({ length: 12 }, (_, i) => (wet.includes(i) ? .4 : 0)) }; };
+    const say = (time, wet, o = {}, code = 3, from = time.slice(0, 14) + "15") => {
+      const h = hours(time, o), c = { relative_humidity_2m: 50, apparent_temperature: 72, time, temperature_2m: 72, weather_code: code };
+      return ctx.dayStory(c, dy, h, new Date(time), ctx.nowcastRead(mins(from, wet), code, h, new Date(time)));
+    };
+    const P = (o) => (i) => o[i] ?? 5;
+    // a short one is a shower, and the afternoon's are "more"
+    assert.equal(say("2026-08-02T07:15", [1, 2, 3], { pop: P({ 9: 45 }) }).html, "Warm today. A shower soon. More showers possible around 4 p.m.");
+    assert.equal(say("2026-08-02T07:15", [1, 2, 3, 4, 5], { pop: P({ 9: 80 }) }).html, "Warm today. Rain soon. More rain likely around 4 p.m.");
+    // one that runs on into the wet stretch is that rain, said once
+    assert.equal(say("2026-08-02T07:15", [3, 4, 5, 6, 7, 8, 9], { pop: P({ 2: 60, 3: 60 }) }).html, "Warm today. Rain soon.");
+    // this hour's odds already say "any time", and the strip agrees with them
+    assert.equal(say("2026-08-02T07:15", [1, 2], { pop: P({ 0: 60, 1: 60 }) }).html, "Warm today. Showers could pop up any time.");
+    // on a day the hourly run calls dry, the day is said and then the shower
+    assert.equal(say("2026-08-02T13:00", [2, 3], { code: () => 3 }, 3, "2026-08-02T13:00").html, "Cloudy this afternoon. A shower soon.");
+    // falling in the strip's first quarter hour with a dry sky reported: any time now
+    assert.equal(say("2026-08-02T13:00", [0, 1], { code: () => 3 }, 3, "2026-08-02T13:00").html, "Cloudy this afternoon. A shower any time now.");
+    // it takes the place of a "maybe" and of "dry through", and goes before the wind
+    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 4: 30 }) }).html, "Warm today. A shower soon.");
+    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 4: 30 }), gust: (i) => (i === 6 ? 33 : 10) }).html, "Warm today. A shower soon. Windy by 2 p.m.");
+    assert.equal(say("2026-08-02T01:15", [2, 3], {}, 1).html, "A shower soon.");
+    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 9: 45 }), gust: (i) => (i === 13 ? 37 : 10) }).html, "Warm today. A shower soon. More showers possible around 5 p.m., then windy by 9 p.m.");
+    // snow keeps its name
+    assert.equal(say("2026-08-02T08:15", [2, 3, 4, 5, 6], { code: () => 73, pop: P({ 9: 45 }) }, 3).html, "Warm today. Snow soon. More snow possible around 5 p.m.");
+    // raining now and thunder now have their own words, and the strip adds nothing
+    assert.equal(say("2026-08-02T08:15", [0, 1, 2], { pop: () => 80 }, 63).html, "Raining now. Keep the rain gear close.");
+    // it is handed to the cards as said
+    assert.deepEqual(JSON.parse(JSON.stringify(say("2026-08-02T07:15", [1, 2, 3], { pop: P({ 9: 45 }) }).told)), [{ kind: "Rain", time: "2026-08-02T16:00" }, { kind: "Rain", time: "2026-08-02T07:00" }]);
+    // the strip reads against the wall clock: a cache opened late drops the quarter hours that have passed
+    const late = mins("2026-08-02T07:15", [1, 2, 3]);
+    assert.equal(ctx.nowcastRead(late, 3, hours("2026-08-02T07:15"), new Date("2026-08-02T07:20")).first, 1);
+    assert.equal(ctx.nowcastRead(late, 3, hours("2026-08-02T07:15"), new Date("2026-08-02T07:50")).first, 0);
+    assert.equal(ctx.nowcastRead(late, 3, hours("2026-08-02T07:15"), new Date("2026-08-02T08:20")), null, "a shower that is over is not shown");
+    assert.equal(ctx.nowcastRead(late, 3, hours("2026-08-02T07:15")).first, 1, "with no clock given it reads from its own start");
+    assert.equal(ctx.nowcastRead(null, 3, null), null);
+  }
   // after midnight the midnight at the far end of the run is the one that ends today, so it is
   // plain "midnight": "midnight tomorrow" reads as the end of tomorrow, a day late
   assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }, { pop: (i) => (i === 23 ? 45 : 5) }), "Showers possible around midnight.");
@@ -5626,7 +5827,7 @@ test("the storm card reads in its own lane after the paint, at both places", asy
   // the strip says no end for a tropical watch or warning, and the card's model is painted with it
   assert.match(html, /const until=\(a\.vtec\|\|\[\]\)\.some\(v=>\/\\\.\(\?:HU\|TR\|SS\)\\\.\[WA\]\\\.\/\.test\(v\)\)\?null:a\.ends\|\|a\.expires;/);
   // (with the view held: the storm statement leaving the strip as the card comes in is the header changing height)
-  assert.match(html, /  keepView\(\(\)=>paintStorm\(d,sm\)\);\n  renderNowcast\(d\.nowcast,c\.weather_code,h\);/);
+  assert.match(html, /  keepView\(\(\)=>paintStorm\(d,sm\)\);\n  renderNowcast\(d\.nowcast,c\.weather_code,h,now\);/);
   // the card lands with the header, before the hours under it are drawn
   const rd = html.slice(html.indexOf("function render(d,"), html.indexOf("/* The line boxes of the type in the header"));
   assert.ok(rd.indexOf("paintStormCard(sm,d);") > rd.indexOf('document.getElementById("chips").innerHTML=') && rd.indexOf("paintStormCard(sm,d);") < rd.indexOf("/* hourly */"));
@@ -6169,8 +6370,8 @@ test("Beaufort is the third place: its readings, its scene in layers, its birds 
   // always two, in a pair, like real life." So it is a pair in one group (one animation), the wingman back off the
   // leader's wing, sixteen seconds across in every forty-eight, and the first pass 2.4s after the app opens
   assert.match(lc, /const jetUp=!PRM&&sunAltDeg>5&&!wet&&!storm&&!fog&&cloud<85&&\(c\.thunder\|0\)<1;/);
-  assert.match(lc, /if\(!jetUp\)JET_RUN=null;else if\(!JET_RUN\)JET_RUN=\{t0:Date\.now\(\)\+2400\};/);
-  assert.match(lc, /<g class="bft-flyover" style="--j1:\$\{f1\(W\+84\)\}px;animation-delay:-\$\{jetAt\.toFixed\(2\)\}s"><g data-species="fa-18a-hornet" data-wing="lead">\$\{look\("jet",\{\},-30,GY-126,\{flip:-1\}\)\}<\/g><g data-species="fa-18a-hornet" data-wing="wingman">\$\{look\("jet",\{\},-30\+JET_WING\[0\],GY-126\+JET_WING\[1\],\{flip:-1\}\)\}<\/g><\/g>/);
+  assert.match(lc, /if\(!jetSolo\)JET_RUN=null;else if\(!JET_RUN\)JET_RUN=\{t0:Date\.now\(\)\+2400\};/);
+  assert.match(lc, /<g class="bft-flyover" style="--j1:\$\{f1\(W\+84\)\}px;animation-delay:-\$\{jetAt\.toFixed\(2\)\}s"><g data-species="fa-18a-hornet" data-wing="lead">\$\{look\("jet",\{\},-30,jetY,\{flip:-1\}\)\}<\/g><g data-species="fa-18a-hornet" data-wing="wingman">\$\{look\("jet",\{\},-30\+JET_WING\[0\],jetY\+JET_WING\[1\],\{flip:-1\}\)\}<\/g><\/g>/);
   assert.match(html, /const JET_CYCLE=48,JET_WING=\[-21,7\.5\];/);
   assert.match(html, /\.scene-layer \.bft-flyover\{animation:bftFlyover 48s linear infinite;opacity:0\}\n@keyframes bftFlyover\{0%\{transform:translateX\(0\);opacity:1\}33\.33%\{transform:translateX\(var\(--j1,420px\)\);opacity:1\}33\.34%,100%\{transform:translateX\(var\(--j1,420px\)\);opacity:0\}\}/);
   assert.match(html, /JET_RUN\.t0=Date\.now\(\)\+2400;/);
@@ -6182,9 +6383,9 @@ test("Beaufort is the third place: its readings, its scene in layers, its birds 
   assert.match(skyScene, /in the pass, and it is always a pair/);
   assert.match(skyScene, /so the first pass is not 2\.4s after opening/);
   // and Santa over the river from November 18, planned the way the witch is, above the same things
-  assert.match(lc, /const tops=\(hw\|\|c\.xmasOut\)&&sunAltDeg< -\.83\?/);
+  assert.match(lc, /const tops=hw&&sunAltDeg< -\.83\|\|c\.xmasOut\|\|c\.newYear\?/);
   assert.match(lc, /const santa=c\.xmasOut\?c\.santaPlan\(17,GY-70,/);
-  assert.match(lc, /\$\{c\.witchFly\(witch\)\}\$\{c\.santaFly\(santa\)\}/);
+  assert.match(lc, /\$\{c\.witchFly\(witch\)\}\$\{c\.santaFly\(santa,wing\)\}/);
 
   // the sun behind the oak (Josh, October 16 2026: "when the sun is behind the oak tree, like it is now, that tree
   // should really glow like it would in real life"). bftBacklight is a product of honest parts, never a switch

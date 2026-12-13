@@ -450,6 +450,13 @@ html[data-theme=dark] .grain{mix-blend-mode:overlay;opacity:.09}
 /* Rudolph's nose and the dust off Santa's runners twinkle as one */
 :is(#sceneSvg,.scene-layer) .santa-twinkle{animation:santaTwinkle 1.7s ease-in-out infinite alternate}
 @keyframes santaTwinkle{from{opacity:1}to{opacity:.55}}
+/* New Year's fireworks: a shell climbs, opens and drifts off on the wind, one clock for the climb and the burst.
+   Still, a burst is drawn open, so reduced motion shows the show held at its best moment */
+:is(#sceneSvg,.scene-layer) :is(.ny-rise,.ny-burst){transform-box:view-box;transform-origin:0 0}
+:is(#sceneSvg,.scene-layer) .ny-rise{opacity:0;animation:nyRise 8s linear infinite}
+:is(#sceneSvg,.scene-layer) .ny-burst{opacity:.9;animation:nyBurst 8s linear infinite}
+@keyframes nyRise{0%{transform:translateY(var(--nh,60px));opacity:0}1.5%{opacity:.85}13%{transform:translateY(3px);opacity:.8}15%,100%{transform:translateY(0);opacity:0}}
+@keyframes nyBurst{0%,14.6%{transform:scale(.05);opacity:0}15.4%{transform:scale(.16);opacity:1;animation-timing-function:cubic-bezier(.08,.72,.3,1)}27%{transform:translate(calc(var(--nd,0px) * .3),.8px) scale(.9);opacity:1}42%{transform:translate(calc(var(--nd,0px) * .62),2.6px) scale(1);opacity:.82}64%,100%{transform:translate(var(--nd,0px),7.5px) scale(1.07);opacity:0}}
 /* More Halloween (October only). The black cat's tail is its own joint at the root and flicks now and
    then: a long sit, then two quick flicks and a settle. The cheesecloth ghost hangs from its knot and
    swings as far as the gusts say, inside the hardwood's own sway. The eyes in the dark open, look,
@@ -1363,9 +1370,25 @@ const inSeason=(d,r)=>{if(!r)return false;const md=mdOf(d);return r[0]<=r[1]?md>
    the place's own clock has to be past noon), and stays in when it rains: a drizzle does not keep a kid in,
    rain and anything heavier does, and so do snow, ice and a storm. */
 /* Christmas: the tree went up at the house on November 6 2026 (Josh: "it's up, so add it now") */
-const HOLIDAYS=[{id:"halloween",window:["10-01","10-31"],carved:"10-24",trickOrTreat:"10-31"},{id:"christmas",window:["11-06","01-06"],outside:"11-18"}];
+const HOLIDAYS=[{id:"halloween",window:["10-01","10-31"],carved:"10-24",trickOrTreat:"10-31"},{id:"christmas",window:["11-06","12-27"],outside:"11-18"},{id:"newyear",window:["12-28","01-01"],eve:"12-31"}];
 const holidayOn=d=>HOLIDAYS.find(h=>inSeason(d,h.window))||null;
 const trickOrTreating=(hol,d,sunAlt,code,hour)=>!!hol?.trickOrTreat&&mdOf(d)===hol.trickOrTreat&&hour>=12&&sunAlt< -.83&&(!isWet(code)||[51,53,55].includes(code));
+/* New Year (Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years message in the
+   sky from then until Jan 1st, coming down on the second. be creative and make it fun and beautiful."). The message
+   is about the year that is coming: next year's through December, this year's on January 1. By day a little biplane
+   tows it across the sky on a banner. After dark the year stands in the sky in gold sparkles, and fireworks go up
+   round it through the evening, to midnight, and to one on New Year's morning; New Year's Eve from dusk is the big
+   show. A storm, thunder overhead, anything heavier than light rain, freezing rain, heavy snow and fog put all of
+   it away, and a gale (gusts from 35) grounds the plane and the fireworks. Pure, and test.mjs runs them. */
+const newYearOf=d=>+d.slice(0,4)+(d.slice(5,7)==="12"?1:0);
+const newYearWords=d=>mdOf(d)==="01-01"?"HELLO "+newYearOf(d):"HAPPY NEW YEAR";
+function newYearSky(o){
+  const hol=holidayOn(o.today);if(!hol||hol.id!=="newyear")return null;
+  const md=mdOf(o.today),hr=+o.hour,dark=+o.alt< -6,gale=+o.gust>=35;
+  const rough=!!o.storm||!!o.fog||+o.thunder>1||+o.rainK>=.65||[66,67,75,86].includes(+o.code);
+  const morning=md==="01-01"&&hr<1,evening=hr>=12;
+  return{year:newYearOf(o.today),words:newYearWords(o.today),plane:!dark&&!rough&&!gale,lights:dark&&!rough,
+    fireworks:dark&&!rough&&!gale&&(evening||morning)?(md===hol.eve&&evening||morning?2:1):0}}
 /* Halloween's moon, Josh's pick (October 3 2026: "a creepy blood moon ... or harvest moon"). For
    the October window the scene's moon is "blood", the rust red of a moon in the earth's shadow,
    or "harvest", the big orange moon low over the field. Either way it keeps its real place and its
@@ -3007,12 +3030,94 @@ const propSanta=()=>{
 /* his extent in his own units about the middle of the team (0 0), the dust behind the sleigh included, so the scene
    can keep the whole team off the frame's edge before it comes in */
 const SANTA_BOX=[-188,-53,177,16];
+/* At Beaufort by day the pair of Hornets flies with him (Josh, December 13 2026: "think santa can fly WITH the
+   f-18s in Beaufort during the day?"): one high off the sleigh's shoulder and one low and trailing, in scene units
+   from the middle of the team for a team flying toward +x, and the box that holds all three, in Santa's own units */
+const SANTA_ESCORT=[[-31,-14,"lead"],[-46,8.5,"wingman"]],SANTA_ESCORT_BOX=[-246,-94,177,64];
 /* what is light and not ink: the glow round Rudolph's nose and the dust off the sleigh's runners, in the team's own
    units. Seeded, so the dust is the same dust on every paint */
 const santaGlow=(k=1)=>{const[rx,ry]=SANTA_DEER[SANTA_DEER.length-1],nx=rx+31.2,ny=ry-15,r=mulberry(1225),dust=[];
   for(let i=0;i<9;i++){const u=i/8;dust.push(`<circle cx="${f1(-160-u*24-r()*3)}" cy="${f1(6-u*9+(r()-.5)*9)}" r="${f1(1.9-u*1.1)}" fill="${i%3?"#FFE9A8":"#FFFFFF"}" opacity="${f1((1-u*.7)*100)/100}"/>`)}
   return `<g class="santa-twinkle"><circle cx="${f1(nx)}" cy="${f1(ny)}" r="13" fill="#FF3B2E" opacity="${f1(.34*k*100)/100}"/><circle cx="${f1(nx)}" cy="${f1(ny)}" r="6.5" fill="#FF5A44" opacity="${f1(.55*k*100)/100}"/>`
     +`<circle cx="${f1(nx)}" cy="${f1(ny)}" r="2.6" fill="#FFD8C8"/>${dust.join("")}</g>`};
+/* New Year's biplane and its banner (propNYPlane), the day's message in the sky. Side on and flying toward +x, at
+   five units to the screen pixel like the witch and Santa, with x=0 the middle of the whole train so the flight
+   keeps all of it off the frame's edge. What has to survive on a phone is a little red biplane (two cream wings,
+   a wheel, the pilot's head and a white scarf streaming back) and a long cream banner behind it on a bridle, cut to
+   a swallow tail, with the words in red between two gold stars. The cloth turns a little about its spreader bar
+   (the witch's cape joint), so it flutters in the air it is towed through. The words are type, laid on by
+   nyBannerWords, turned back the right way round when the plane flies right to left. */
+const NYPLANE_BOX=[-304,-36,306,36];
+const propNYPlane=()=>{const n={noSil:true};
+  const wave=(x0,x1,y,a,ph,k=9)=>Array.from({length:k},(_,i)=>{const u=i/(k-1);return[x0+(x1-x0)*u,y+a*Math.sin((x0+(x1-x0)*u)/52+ph)]});
+  const cloth=[pBlob([...wave(128,-272,-27,2.2,.4),[-300,-30],[-283,0],[-300,30],...wave(-272,128,27,2.2,1.7)],"cloth"),
+    pTaper(wave(121,-268,-21.6,2.2,.4).map(q=>[...q,1.3]),"trim",{},n),pTaper(wave(-268,121,21.6,2.2,1.7).map(q=>[...q,1.3]),"trim",{},n)];
+  const tow=[pTaper([[196,-1,.8],[160,-1.5,.8],[130,-24,.7]],"rope",{},n),pTaper([[160,-1.5,.8],[130,24,.7]],"rope",{},n),pTaper([[129,-30,1.7],[129,30,1.7]],"bar")];
+  const gear=[pTaper([[266,8,1.7],[259,20,1.3]],"strut"),pTaper([[250,8,1.7],[257,20,1.3]],"strut"),pDot(258,22.5,5.4,"wheel"),pDot(258,22.5,1.9,"hub",n),pTaper([[206,4,1.3],[200,11,.8]],"strut")];
+  const farWing=[pTaper([[248,-21.5,3],[264,-23,3.4],[283,-22,3]],"wingFar"),pTaper([[246,10.5,2.8],[262,11.5,3.2],[277,11,2.8]],"wingFar")];
+  const fus=[pBlob([[297,-1.5],[293,-9],[279,-11.5],[258,-11],[238,-9],[216,-5.5],[199,-3],[195,0],[199,3.2],[216,6.4],[240,9.6],[262,11],[280,10.4],[293,7],[297,1.5]],"fus"),
+    pBlob([[297,-1.5],[293,-9],[282,-11.2],[280,0],[282,10.2],[293,7],[297,1.5]],"cowl"),
+    pBlob([[213,-4.6],[206,-19],[198,-22],[193.6,-17],[196,-3]],"fus"),
+    pTaper([[216,-1.2,2.2],[200,-1.8,2.6],[190,-2.2,1.1]],"cowl"),
+    pTaper([[277,.4,1.5],[244,.8,1.3],[206,0,.7]],"gold",{},n),
+    pBlob([[252,-11.4],[249,-14.5],[240,-14.8],[236,-10.6]],"pit",n)];
+  const pilot=[pTaper([[241,-13,2.3],[228,-18.5,1.8],[216,-15,1],[208,-18,.3]],"scarf"),pDot(244.5,-15.5,4.4,"skin"),
+    pBlob([[240,-15.5],[241,-20],[245,-21],[248.6,-19.4],[249,-16.5],[246,-17.6],[242,-17]],"cap"),pDot(247.2,-15.8,1.5,"goggle",n)];
+  const wings=[pTaper([[243,-24,3.3],[262,-25.6,4],[281,-24.4,3.3]],"wing"),pTaper([[241,8.4,3.1],[258,9.6,3.7],[275,9,3.1]],"wing"),
+    pTaper([[249,-22,1.1],[247,7.4,1.1]],"strut",{},n),pTaper([[274,-22.4,1.1],[270,7.6,1.1]],"strut",{},n),pTaper([[249,-21.5,.6],[270,7,.6]],"strut",{},n)];
+  return[{open:`<g class="witch-cape">`,pivot:[129,0],layers:[{parts:cloth}]},{parts:tow},{parts:gear},{parts:farWing},{parts:fus},{parts:pilot},{parts:wings},{parts:[pDot(298.6,0,2.6,"gold")]}]};
+const nyStar=(x,y,R,q=.24)=>`M ${f1(x)} ${f1(y-R)} L ${f1(x+R*q)} ${f1(y-R*q)} L ${f1(x+R)} ${f1(y)} L ${f1(x+R*q)} ${f1(y+R*q)} L ${f1(x)} ${f1(y+R)} L ${f1(x-R*q)} ${f1(y+R*q)} L ${f1(x-R)} ${f1(y)} L ${f1(x-R*q)} ${f1(y-R*q)} Z`;
+/* the banner's words and its two stars, and the propeller's blur, in the plane's own units. d is the way it flies:
+   flying right to left the whole drawing is mirrored, so the words are mirrored back about the cloth's middle.
+   textLength pins the words to the cloth whichever face has loaded */
+const nyBannerWords=(words,d,pal)=>{const cx=-72,len=Math.min(326,words.length*25.5),sx=len/2+17;
+  const inner=`<g${d<0?` transform="translate(${2*cx} 0) scale(-1 1)"`:""}><text x="${cx}" y="15.4" text-anchor="middle" textLength="${len}" lengthAdjust="spacingAndGlyphs" style="font:800 44px var(--disp);letter-spacing:0" fill="${pal.letters}">${words}</text>`
+    +`<path d="${nyStar(cx-sx,0,9.5)} ${nyStar(cx+sx,0,9.5)}" fill="${pal.star}" stroke="${pal.ink}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+  return joint(129,0,`<g class="witch-cape">`,inner)+`<ellipse cx="300.6" cy="0" rx="2.3" ry="17.5" fill="#FFFFFF" opacity=".34"/><ellipse cx="300.6" cy="0" rx="1" ry="17.5" fill="#FFFFFF" opacity=".3"/>`};
+/* The year in sparkles, the night's message: each numeral a stroke of small gold sparks with a glint at its ends,
+   on a faint gold trace, in three sets that twinkle apart. The numerals are strokes on a 4 by 6 grid, every one of
+   the ten so any year can be written. Seeded, so it is the same writing on every paint. */
+const NY_DIGITS=(()=>{const six=[[3.6,.5],[2.4,0],[1.2,.5],[.3,1.8],[0,3.6],[.4,5.2],[1.6,6],[2.8,5.8],[3.8,4.9],[3.9,3.8],[3.1,2.9],[1.9,2.7],[.8,3.1],[.1,4]];
+  return{0:[[[2,0],[3.4,.5],[4,2],[4,4],[3.4,5.5],[2,6],[.6,5.5],[0,4],[0,2],[.6,.5],[2,0]]],1:[[[.8,1.4],[2.2,0],[2.2,6]],[[.8,6],[3.6,6]]],
+    2:[[[.1,1.5],[.8,.4],[2,0],[3.3,.4],[3.9,1.5],[3.5,2.8],[0,6],[4,6]]],
+    3:[[[.2,.9],[1.2,.1],[2.4,0],[3.6,.6],[3.8,1.7],[3,2.7],[1.8,3],[3.2,3.3],[4,4.4],[3.6,5.5],[2.3,6],[1,5.8],[.1,5]]],
+    4:[[[3.1,6],[3.1,0],[0,4.2],[4,4.2]]],5:[[[3.8,0],[.6,0],[.3,2.7],[1.6,2.3],[2.9,2.5],[3.9,3.5],[3.9,4.7],[3,5.7],[1.8,6],[.7,5.7],[.1,5]]],
+    6:[six],7:[[[0,0],[4,0],[1.4,6]]],
+    8:[[[2,2.9],[3.4,2.3],[3.7,1.2],[3,.3],[2,0],[1,.3],[.3,1.2],[.6,2.3],[2,2.9],[3.6,3.7],[4,4.8],[3.3,5.7],[2,6],[.7,5.7],[0,4.8],[.4,3.7],[2,2.9]]],
+    9:[six.map(([x,y])=>[4-x,6-y])]}})();
+const NY_GAP=1.5,nyYearW=(year,s)=>{const k=String(year).length;return(k*4+(k-1)*NY_GAP)*s};
+function nyYearArt(year,cx,cy,s,tw){
+  const w=nyYearW(year,s),R=mulberry(2027),sets=[[],[],[]],glints=[],lines=[],step=Math.max(.95,.4*s),z=Math.sqrt(s/2.6);let k=0;
+  String(year).split("").forEach((ch,j)=>{const ox=cx-w/2+j*(4+NY_GAP)*s,oy=cy-3*s;
+    for(const st of NY_DIGITS[ch]||[]){const P=st.map(([x,y])=>[ox+x*s,oy+y*s]);
+      lines.push("M "+P.map(q=>f1(q[0])+" "+f1(q[1])).join(" L "));
+      let need=0;
+      for(let i=0;i<P.length-1;i++){const[ax,ay]=P[i],[bx,by]=P[i+1],L=Math.hypot(bx-ax,by-ay);let t=need;
+        for(;t<=L;t+=step){const u=t/L;sets[k++%3].push([ax+(bx-ax)*u+(R()-.5)*.34,ay+(by-ay)*u+(R()-.5)*.34,(.32+R()*.3)*z])}
+        need=t-L}
+      glints.push(P[0],P[P.length-1])}});
+  const dots=pts=>pts.map(([x,y,r])=>`M ${f1(x-r)} ${f1(y)} a ${f1(r)} ${f1(r)} 0 1 0 ${f1(2*r)} 0 a ${f1(r)} ${f1(r)} 0 1 0 ${f1(-2*r)} 0`).join(" ");
+  const d=lines.join(" "),cap=`fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<g data-decor="new-year-lights" data-year="${year}" data-box="${[cx-w/2,cy-3*s,cx+w/2,cy+3*s].map(f1).join(" ")}">`
+    +`<path d="${d}" ${cap} stroke="#FFB93E" stroke-width="${f1(3.1*z)}" opacity=".13"/><path d="${d}" ${cap} stroke="#FFE9B0" stroke-width="${f1(.5*z)}" opacity=".42"/>`
+    +sets.map((pts,i)=>`<g class="santa-twinkle" style="animation-duration:${(1.3+i*.45).toFixed(2)}s;${tw(i)}"><path d="${dots(pts)}" fill="${["#FFF7DC","#FFD86C","#FFEAAE"][i]}"/>`
+      +(i?"":`<path d="${glints.map(([x,y])=>nyStar(x,y,1.7*z,.2)).join(" ")}" fill="#FFFDF2"/>`)+`</g>`).join("")+`</g>`}
+/* One shell, open, about 0 0: a chrysanthemum of spokes, a peony of rings or a gold willow that droops, in two
+   tones over two flat rings of its own light. Its colour and its kind come off its place in the show */
+const NY_COLS=[["#FFD76A","#FFF3C4"],["#FFA64F","#FFE4BE"],["#A6E886","#ECFFDC"],["#BBA2FF","#EEE6FF"],["#7FE3E0","#E4FFFB"],["#FF7F92","#FFD3DA"]];
+function nyBurstArt(i,r){
+  const R=mulberry(7001+i*193),kind=i%3,[c1,c2]=kind===2?NY_COLS[0]:NY_COLS[(i*5+3)%6],pt=(a,k)=>[Math.cos(a)*r*k,Math.sin(a)*r*k];
+  const dots=pts=>pts.map(([x,y,q])=>`M ${f1(x-q)} ${f1(y)} a ${f1(q)} ${f1(q)} 0 1 0 ${f1(2*q)} 0 a ${f1(q)} ${f1(q)} 0 1 0 ${f1(-2*q)} 0`).join(" ");
+  let lines="",a1=[],a2=[];
+  if(kind===0){const n=16;for(let j=0;j<n;j++){const a=j/n*Math.PI*2+(R()-.5)*.16,k=.86+R()*.14,[x0,y0]=pt(a,.3),[x1,y1]=pt(a,k);
+      lines+=`M ${f1(x0)} ${f1(y0)} L ${f1(x1)} ${f1(y1)} `;a2.push([x1,y1,.62])}
+    for(let j=0;j<8;j++)a2.push([...pt(j/8*Math.PI*2+.2,.46),.48])}
+  else if(kind===1){for(const[n,k,q,set]of[[16,1,.66,a1],[11,.68,.56,a2],[7,.38,.48,a1]])for(let j=0;j<n;j++)set.push([...pt(j/n*Math.PI*2+k*2+(R()-.5)*.1,k*(.95+R()*.08)),q])}
+  else{const n=13;for(let j=0;j<n;j++){const a=-Math.PI/2+(j-(n-1)/2)/((n-1)/2)*Math.PI*.82+(R()-.5)*.08,[x0,y0]=pt(a,.16),[mx,my]=pt(a,.8),[x1,y1]=pt(a,.96),dp=r*(.3+R()*.16);
+      lines+=`M ${f1(x0)} ${f1(y0)} Q ${f1(mx)} ${f1(my-r*.08)} ${f1(x1)} ${f1(y1+dp)} `;a2.push([x1,y1+dp,.58])}}
+  return `<circle r="${f1(r*1.2)}" fill="${c1}" opacity=".045"/><circle r="${f1(r*.8)}" fill="${c1}" opacity=".06"/><circle r="${f1(r*.42)}" fill="${c1}" opacity=".08"/>`
+    +(lines?`<path d="${lines}" fill="none" stroke="${c1}" stroke-width=".62" stroke-linecap="round"/>`:"")
+    +(a1.length?`<path d="${dots(a1)}" fill="${c1}"/>`:"")+(a2.length?`<path d="${dots(a2)}" fill="${c2}"/>`:"")+`<circle r="${f1(r*.13)}" fill="#FFFFFF" opacity=".92"/>`}
 /* The spider in Halloween's cobweb is a black widow, the cobweb weaver of both places (the southern
    one on the coast, the northern one at the farm), hanging head down on her dragline belly to us, the
    way she hangs in her web: a round glossy abdomen with the red hourglass on it, a small head, and
@@ -3853,6 +3958,8 @@ const INK={
      her edge (litOp is high for that). Only close up do the colours inside the silhouette tell:
      the green of her face, the plum of the cape's lining and the hat band, the straw and the
      cord, the grin, and her eye and the cat's, which keep their shine at night */
+  plane:{fus:"#C4322C",cowl:"#F3E9D2",wing:"#F6EEDB",wingFar:"#D8CCB2",gold:"#E2B24A",strut:"#3B2A2A",wheel:"#2B2226",hub:"#D8CCB4",pit:"#2A1D1F",skin:"#EDBE9C",cap:"#6B4630",goggle:"#DDE9EE",scarf:"#FBF6EA",
+    cloth:"#FBF3DF",trim:"#C4322C",rope:"#4A3A34",bar:"#5A4332",letters:"#B3262A",star:"#E8AE3C",eye:"#17110F",ink:"#2A1B22",shade:"#3A2350",lit:"#FFE6B0",litOp:0.9},
   santa:{sled:"#B32A26",sledDk:"#7E1B1E",gold:"#E2B24A",sack:"#4E7A3C",sackDk:"#35562A",coat:"#CE2B2B",fur:"#F6F1E6",band:"#1D1A1F",skin:"#EDBE9C",cheek:"#E58C7A",mitten:"#23331F",
     hide:"#8A6442",hideFar:"#6B4C32",mark:"#E9DCC2",scut:"#F4EEE0",antler:"#D9C39A",harness:"#B32A26",rein:"#5A3E2A",nose:"#2A1D1A",noseRed:"#E8281E",eye:"#17110F",ink:"#2A1B22",shade:"#3A2350",lit:"#FFE6B0",litOp:0.9},
   witch:{robe:"#25202E",cape:"#2E2142",lining:"#74305F",hat:"#231C30",band:"#6E3E86",skin:"#4A6440",skinFar:"#3A5034",hair:"#3A3F4C",fold:"#2F2A3A",mark:"#EFE3B8",detail:"#4E3E22",
@@ -10009,18 +10116,49 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
      middle passes under the moon's (seat), how far over and under a moon it leaves alone (over, under), how fast it
      goes and how far it leans into its going. The witch's numbers are the ones she always had */
   const SS=.22,flyer=(key,box,S,o)=>{const ex=[box[0]*S,box[2]*S],reach=Math.max(-ex[0],ex[1]),up=-box[1]*S,dn=box[3]*S;
-    return Object.assign({key,box,S,ex,reach,lab:[up+7,dn+15.6],labX:reach+3,topX:reach+4,seat:3,over:dn+4.6,under:up+2,speed:g=>30+g*.8,lean:g=>2+g*.2},o)};
+    return Object.assign({key,box,S,ex,reach,lab:[up+7,dn+15.6],labX:reach+3,topX:reach+4,top:6,seat:3,over:dn+4.6,under:up+2,speed:g=>30+g*.8,lean:g=>2+g*.2},o)};
   const FLYERS={witch:flyer("witch",WITCH_BOX,WS,{lab:[21,19],labX:22,topX:23,over:8,under:16}),
-    santa:flyer("santa",SANTA_BOX,SS,{speed:g=>34+g*.7,lean:g=>.5+g*.06})};
+    santa:flyer("santa",SANTA_BOX,SS,{speed:g=>34+g*.7,lean:g=>.5+g*.06}),
+    /* Santa with Beaufort's pair of Hornets on his wings (SANTA_ESCORT): the same flight, with room for the three */
+    escort:flyer("santa",SANTA_ESCORT_BOX,SS,{speed:g=>34+g*.7,lean:g=>.5+g*.06}),
+    plane:flyer("plane",NYPLANE_BOX,.2,{top:8.7,speed:g=>36+g*.5,lean:g=>.4+g*.04})};
+  /* New Year's sky for this place and hour (newYearSky), read when a scene first asks for it */
+  let nyRead;const NY=()=>nyRead!==undefined?nyRead:(nyRead=hol?.id==="newyear"?newYearSky({today,hour:localHour,alt:sunAltDeg,storm,fog,thunder:THUNDER,rainK,code,gust}):null);
+  /* the banner plane flies the shared flight by day: on the wind, clear of the sunrise and sunset times and of what
+     stands up into its sky, and it never routes itself across a day moon */
+  const planePlan=(yTop,yLow,tops=[])=>NY()&&NY().plane?flyPlan(FLYERS.plane,yTop,yLow,()=>false,tops):null;
+  /* The night's show. spots are where the year may stand, [cx, cy, size], the first that is clear of the sunrise
+     and sunset times, the moon and what stands in front of the sky (tops) taking it; shells are where fireworks may
+     open, [x, y, radius], in the order they are wanted, each left out when it would open on a time, the moon or the
+     year (one that opens partly behind a tree is behind the tree); foot(x) is where a shell climbs from. Four shells on an ordinary night and six on the big one, each on its
+     own seeded clock off the wall clock, drifting downwind as far as the gusts say */
+  const nyNight=(spots,shells,foot,tops=[])=>{
+    const N=NY();if(!N||!N.lights)return"";
+    const lab=(x,y,rx,ry)=>timeBoxes.some(([a0,b0,a1,b1])=>x+rx>a0-2&&x-rx<a1+2&&y+ry>b0-2&&y-ry<b1+2);
+    const mn=(x,y,rx,ry)=>!!moonXY&&Math.abs(moonXY[0]-x)<rx+moonR+3&&Math.abs(moonXY[1]-y)<ry+moonR+3;
+    const over=(x,y,rx,ry)=>tops.every(([a,b,t])=>x+rx<a||x-rx>b||y+ry<t);
+    let out="",yb=null;
+    const spot=spots.find(([cx,cy,z])=>{const w=nyYearW(N.year,z)/2+2,h=3*z+2;return cx-w>3&&cx+w<W-3&&cy-h>3&&!lab(cx,cy,w,h)&&!mn(cx,cy,w,h)&&over(cx,cy,w,h)});
+    if(spot){const[cx,cy,z]=spot;yb=[cx,cy,nyYearW(N.year,z)/2+3,3*z+3];out+=nyYearArt(N.year,cx,cy,z,i=>PRM?"":`animation-delay:-${(i*.7).toFixed(1)}s`)}
+    if(N.fireworks){const grand=N.fireworks>1,dr=downwind*clamp(gust*.22,0,7);
+      const ok=shells.filter(([x,y,r])=>x-r>-3&&x+r<W+3&&y-r>-2&&!lab(x,y,r*.75,r*.75)&&!mn(x,y,r*.6,r*.6)
+        &&!(yb&&Math.abs(x-yb[0])<yb[2]+r*.9&&Math.abs(y-yb[1])<yb[3]+r*.8)).slice(0,grand?6:4);
+      out+=`<g data-decor="fireworks" data-n="${ok.length}"${grand?` data-grand="1"`:""}>`+ok.map(([x,y,r],i)=>{const R=mulberry(9100+i*71),P=(grand?5.2:7.2)+R()*(grand?2.2:3.4),off=R()*P;
+        const t=PRM?"":`animation-duration:${P.toFixed(2)}s;animation-delay:-${((Date.now()/1000+off)%P).toFixed(2)}s`,c2=(i%3===2?NY_COLS[0]:NY_COLS[(i*5+3)%6])[1];
+        return `<g transform="translate(${f1(x)} ${f1(y)})"><g class="ny-rise" style="--nh:${f1(Math.max(12,foot(x)-y))}px;${t}"><path d="M 0 0 L 0 6.5" fill="none" stroke="${c2}" stroke-width=".6" stroke-linecap="round" opacity=".85"/><circle r=".75" fill="#FFFFFF"/></g>`
+          +`<g class="ny-burst" style="--nd:${f1(dr)}px;${t}">${nyBurstArt(i,r*(grand?1.12:1))}</g></g>`}).join("")+`</g>`}
+    return out};
   const witchPlan=(yTop,yLow,moonOk,tops=[])=>{
     if(!halloween||sunAltDeg>=-6||storm||fog||THUNDER>1||rainK>=.65||[66,67,75,86].includes(code))return null;
     return flyPlan(FLYERS.witch,yTop,yLow,moonOk,tops)};
-  /* Santa is out on the nights the outdoor Christmas is up (xmasOut, from November 18), once the sun is 3° under,
-     so from a little after sunset to a little before sunrise. Snow is his weather, so he flies in any of it. A
-     storm, thunder overhead, anything heavier than light rain, freezing rain and fog keep him in */
-  const santaPlan=(yTop,yLow,moonOk,tops=[])=>{
-    if(!xmasOut||sunAltDeg>=-3||storm||fog||THUNDER>1||rainK>=.65||[66,67].includes(code))return null;
-    return flyPlan(FLYERS.santa,yTop,yLow,moonOk,tops)};
+  /* Santa is out while the outdoor Christmas is up (xmasOut, from November 18 until it all comes down the morning
+     of December 28), by day as well as by night: he was the night's alone at first, which was a call made for Josh
+     and not by him, and when Josh was asked he said to add the day (December 13 2026). Snow is his weather, so he
+     flies in any of it. A storm, thunder overhead, anything heavier than light rain, freezing rain and fog keep
+     him in. By day he passes in front of the sun the way the gulls do */
+  const santaPlan=(yTop,yLow,moonOk,tops=[],escort=false)=>{
+    if(!xmasOut||storm||fog||THUNDER>1||rainK>=.65||[66,67].includes(code))return null;
+    return flyPlan(escort?FLYERS.escort:FLYERS.santa,yTop,yLow,moonOk,tops)};
   const flyPlan=(F,yTop,yLow,moonOk,tops=[])=>{
     const g=Math.round(clamp(gust,0,45)/5)*5,edge=F.reach+10,now=Date.now();
     /* her cycle: the crossing is the first 22% of it, at 30px a second in a calm and up to about 66
@@ -10043,7 +10181,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
     const labs=pnArc&&skyLabs?[skyLabs.set.box,skyLabs.rise.box].map(b=>[b[0],b[2],(b[1]+b[3])/2]):[.17,.83].map(f=>{const lx=labX(f),ly=labY(f);return labA(f)==="end"?[lx-30,lx,ly]:[lx,lx+30,ly]});
     const under=(y0,y1,a,b,top)=>[a-F.topX,b+F.topX].every(x=>yAt(y0,y1,x)<top);
     const clear=(y0,y1)=>labs.every(([a,b,ly])=>{const ya=yAt(y0,y1,a-F.labX),yb=yAt(y0,y1,b+F.labX);return Math.min(ya,yb)>ly+F.lab[0]||Math.max(ya,yb)<ly-F.lab[1]})
-      &&tops.every(([a,b,t])=>under(y0,y1,a,b,t-6));
+      &&tops.every(([a,b,t])=>under(y0,y1,a,b,t-F.top));
     let y0,y1,moon=null,ok=true;
     if(moonXY&&moonOk(...moonXY)){
       const[mx,my]=[moonXY[0],moonXY[1]+F.seat],near=Math.abs(mx-x0),far=Math.abs(x1-mx);
@@ -10060,7 +10198,9 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       const offMoon=(a,b)=>{if(!moonXY)return true;const[mx,my]=moonXY,reach=F.reach;
         const ys=[mx-moonR-reach,mx,mx+moonR+reach].map(x=>yAt(a,b,x));return ys.every(y=>y<my-moonR-F.over)||ys.every(y=>y>my+moonR+F.under)};
       const line=([dy,c])=>[clamp(yMid+dy+c*W/2,yTop,yLow),clamp(yMid+dy-c*W/2,yTop,yLow)];
-      const ls=[[0,.07],[-8,.07],[8,.07],[-14,.05],[14,.05],[0,.02],[-20,.03],[-26,.02],[-32,.02],[-38,0]].map(line);
+      /* the last three are level lines through a thin band: the sky between the house's times and its ridge has
+         room for the banner plane only on the level */
+      const ls=[[0,.07],[-8,.07],[8,.07],[-14,.05],[14,.05],[0,.02],[-20,.03],[-26,.02],[-32,.02],[-38,0],[3,.01],[3,0],[5,0]].map(line);
       const pick=ls.find(([a,b])=>clear(a,b)&&offMoon(a,b))||ls.find(([a,b])=>clear(a,b));
       ok=!!pick;[y0,y1]=pick||ls[7];
     }
@@ -10082,31 +10222,33 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       if(moonXY&&moonOk(...moonXY)){const[mx,my]=moonXY,gap=moonR+5;
         const ahead=mx+d*(gap-F.ex[0]),behind=mx-d*(gap+F.ex[1]);
         spots.push([ahead,my+F.seat],[behind,my+F.seat])}
-      for(const y of[yMid-4,yTop+14,yMid+8])for(const f of[.62,.38,.75,.25,.5])spots.push([W*(d>0?f:1-f),y]);
+      for(const y of[yMid-4,yTop+14,yMid+8,yMid+3])for(const f of[.62,.38,.75,.25,.5])spots.push([W*(d>0?f:1-f),y]);
       rest=spots.find(ok)||[W*(d>0?.62:.38),yMid-4];
       box=boxAt(...rest).map((v,i)=>v+(i<2?-2:2));
     }
     return{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box,ok};
   };
-  const witchFly=p=>flyDraw(p),santaFly=p=>flyDraw(p);
-  const flyDraw=p=>{
+  const witchFly=p=>flyDraw(p),santaFly=(p,wing)=>flyDraw(p,wing);
+  /* wing is what flies with the flyer and is not part of its drawing (Santa's escort at Beaufort): it crosses
+     with it and does not bob with it */
+  const flyDraw=(p,wing="")=>{
     if(!p)return"";
-    const{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest}=p,santa=F.key==="santa",WS=F.S;
+    const{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest}=p,santa=F.key==="santa",plane=F.key==="plane",WS=F.S;
     /* the night takes her colours down toward black rather than toward the sky's blue, which
        would lift her into the sky she has to stand out of; her eye and the cat's keep their shine.
        She is lit from where the moon really is, seen from just before she reaches it, so crossing
        the disc her lit edge is the moon's side of her. Santa keeps more of his colour, because his
        red and white are what say who he is, and Rudolph's nose and the sleigh's dust are light, so
        the night does not take them at all */
-    const INKF=INK[F.key],pal={};for(const[r,v]of Object.entries(INKF))pal[r]=typeof v==="string"&&v[0]==="#"?mix(v,"#090B14",nightK*(santa?.28:.45)):v;
-    Object.assign(pal,{eye:INKF.eye,ink:lineC,shade:shadeC,shadeOp:.3,lit:moonXY?litC:"#9DB0CE",litOp:moonXY?.85*Math.max(litK,.6):.5});
+    const INKF=INK[F.key],pal={};for(const[r,v]of Object.entries(INKF))pal[r]=typeof v==="string"&&v[0]==="#"?mix(v,"#090B14",nightK*(santa||plane?.28:.45)):v;
+    Object.assign(pal,{eye:INKF.eye,ink:lineC,shade:shadeC,shadeOp:.3,lit:sunXY||moonXY?litC:"#9DB0CE",litOp:sunXY||moonXY?.85*Math.max(litK,.6):.5});
     const lx=moon?moon[0]-d*25:W/2,ly=moon?yAt(y0,y1,lx):yMid;
-    const art=`<g transform="rotate(${tilt.toFixed(1)}) scale(${(d*WS).toFixed(3)} ${WS})">${inkRig(santa?propSanta():propWitch(),pal,{s:WS,flip:d,line:.75,heavy:.35,shade:.6,lit:.45,light:lightAt(lx,ly)})}${santa?santaGlow():""}</g>`;
+    const art=`<g transform="rotate(${tilt.toFixed(1)}) scale(${(d*WS).toFixed(3)} ${WS})">${inkRig(plane?propNYPlane():santa?propSanta():propWitch(),pal,{s:WS,flip:d,line:.75,heavy:.35,shade:.6,lit:.45,light:lightAt(lx,ly)})}${santa?santaGlow(.45+.55*nightK):plane?nyBannerWords(NY().words,d,pal):""}</g>`;
     const tag=`data-decor="${F.key}" data-fly="${F.key}"${moon?` data-across="${f1(moon[0])} ${f1(moon[1]-F.seat)}"`:""}`;
     if(PRM)return `<g class="${F.key}" ${tag} transform="translate(${f1(rest[0])} ${f1(rest[1])})">${art}</g>`;
     const at=(((now-WITCH_RUN.t0)/1e3)%C+C)%C;
     return `<g class="${F.key} witch-cross" ${tag} style="--wd:${C.toFixed(2)}s;animation-delay:-${at.toFixed(2)}s;--wx0:${f1(x0)}px;--wy0:${f1(y0)}px;--wx1:${f1(x1)}px;--wy1:${f1(y1)}px">`
-      +`<g class="witch-bob" style="--wbd:${clamp(3.2-g*.05,1.4,3.2).toFixed(2)}s;--wba:${(.8+g*.05).toFixed(2)}px;--wbr:${((santa?.5:1)+g*(santa?.03:.07)).toFixed(2)}deg;--wcd:${clamp(1.15-g*.016,.42,1.15).toFixed(2)}s;--wc:${(2+g*.16).toFixed(1)}deg">${art}</g></g>`;
+      +`<g class="witch-bob" style="--wbd:${clamp(3.2-g*.05,1.4,3.2).toFixed(2)}s;--wba:${(.8+g*.05).toFixed(2)}px;--wbr:${((santa?.5:1)+g*(santa?.03:.07)).toFixed(2)}deg;--wcd:${(plane?clamp(1.7-g*.02,.8,1.7):clamp(1.15-g*.016,.42,1.15)).toFixed(2)}s;--wc:${(plane?.7+g*.035:2+g*.16).toFixed(1)}deg">${art}</g>${wing}</g>`;
   };
   const BANDS=6, wr=mulberry(60731);
   /* seeded, so a clump keeps its own amplitude and its own slop in the wave across renders */
@@ -10811,6 +10953,11 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
     const witch=witchPlan(17,base-rTop-11,(x,y)=>y<crestY(0,x)-13);
     const santa=santaPlan(17,base-rTop-11,(x,y)=>y<crestY(0,x)-13);
     const bats=batColony(8,(x0,x1)=>{let m=1e9;for(let x=x0;x<=x1+3;x+=6)m=Math.min(m,crestY(0,Math.min(x,x1)));return m-4},batKeep(witch));
+    /* New Year at the farm: the banner plane on Santa's band by day; after dark the year over the far ridge and the
+       fireworks coming up from behind it, so they are drawn behind the folds */
+    const plane=planePlan(17,base-rTop-11);
+    const nyTop=x=>crestY(0,x),nySky=nyNight([[W*.5,nyTop(W*.5)-27,3.2],[W*.3,nyTop(W*.3)-27,3.2],[W*.7,nyTop(W*.7)-27,3.2],[W*.5,nyTop(W*.5)-48,3.2],[W*.5,nyTop(W*.5)-27,2.6]],
+      [[.15,34,19],[.85,32,19],[.34,58,18],[.67,56,18],[.5,66,17],[.05,22,14],[.95,22,14],[.25,24,15],[.76,24,15],[.22,74,15],[.8,72,15],[.42,84,14],[.6,84,14]].map(([f,up,r])=>[W*f,nyTop(W*f)-up,r]),x=>nyTop(x)+6);
     const owl=!wet&&!storm&&dark&&!showFlies?owlAt(rightTreeX-15,base-16,.74,1):"";
     /* Eyes in the dark at the edge of the woods behind the homestead: a gold pair up the fold between the barn
        and the house, over the chicken coop, and a green pair at the woods' edge right of the garage, past the cat on
@@ -10920,6 +11067,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       ${/* the moon rises and sets behind the mountains; the sun, as a clock, rides in front of
            the two far folds and sets behind the near ones; clouds pass in front of both */""}
       ${moonBody}
+      ${nySky}
       ${ridgeFolds.slice(0,2).join("")}
       ${sunBody}
       ${sceneClouds}
@@ -10927,7 +11075,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       ${ridgeFolds.slice(2).join("")}
       ${fog?`<rect x="0" y="${(base-rTop*.72).toFixed(1)}" width="${W}" height="${(rTop*.72+8).toFixed(1)}" fill="url(#fogveil)"/>`:""}
       ${hawk}${soarer}
-      ${witchFly(witch)}${santaFly(santa)}
+      ${witchFly(witch)}${santaFly(santa)}${flyDraw(plane)}
       ${pond}
       ${farmEyes}
       ${farmField}
@@ -10959,7 +11107,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       skyS,goldK,rising,nightK,gloom,tone,hazeC,air,lineC,inkAir,shadeC,texOn,paperK,arc,goldArc,sunBody,moonBody,sunTimes,houseSun,
       glintX,glintCol,glintOp,sunXY,moonXY,moonR,veil,lightAt,litC,litK,shadeK,inkPal,castShadow,flatParts,phase,
       chopK,wDur,windFrom,downwind,BANDS,bandAmp,waveDelay,bandOf,specular,rainK,cloudShadows,ringAt,flightBird,showFlies,flyCount,crabAt,thunder:THUNDER,
-      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,deerAt,carved,candles,warned,christmas,xmasOut});
+      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,deerAt,carved,candles,warned,christmas,xmasOut});
     andThen(commit({sunAlt:sp.alt*180/Math.PI,moon:mph,moonUp:mp.alt>-.05}));return;
   }
   if(LOC.scene==="lowcountry"){
@@ -10967,7 +11115,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       skyS,goldK,rising,nightK,gloom,tone,hazeC,air,lineC,inkAir,shadeC,texOn,paperK,arc,goldArc,sunBody,moonBody,sunTimes,
       glintX,glintCol,glintOp,sunXY,moonXY,moonR,veil,lightAt,litC,litK,shadeK,inkPal,castShadow,flatParts,phase,
       chopK,wDur,windFrom,downwind,BANDS,bandAmp,waveDelay,bandOf,specular,rainK,cloudShadows,ringAt,flightBird,showFlies,flyCount,crabAt,thunder:THUNDER,
-      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,xmasOut});
+      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,newYear:hol?.id==="newyear",pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,xmasOut});
     andThen(commit({sunAlt:sp.alt*180/Math.PI,moon:mph,moonUp:mp.alt>-.05}));return;
   }
 
@@ -11702,7 +11850,7 @@ function pnPondScene(c){
   const{W,H,GY,sunAltDeg,localHour,localMin,month,cloud,wind,gust,code,wet,snowing,storm,fog,temp,dark,
     skyS,goldK,rising,nightK,gloom,tone,air,lineC,inkAir,shadeC,texOn,paperK,arc,goldArc,sunBody,moonBody,sunTimes,houseSun="",
     sunXY,moonXY,veil,lightAt,litC,litK,shadeK,inkPal,castShadow,flatParts,phase,chopK,windFrom,downwind,rainK,
-    halloween,carved,candles,trickOrTreat,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,pumpkinAt,hallowDefs,candleDefs,moonR,warned=false,christmas=false,xmasOut=false}=c;
+    halloween,carved,candles,trickOrTreat,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,hallowDefs,candleDefs,moonR,warned=false,christmas=false,xmasOut=false}=c;
   let turtleBits="";
   const ox=(W-320)/2,oy=H-194,X=x=>x+ox,Y=y=>y+oy;
   /* the house's scale: about three fifths of the frame's width at 390 */
@@ -12275,6 +12423,13 @@ function pnPondScene(c){
   const ridgeY=hy+u(BH.ridge),santaMoon=(x,y)=>y<wLow&&palmTops.every(([a,b,t])=>x+moonR<a||x-moonR>b||y+moonR<t);
   const santaHigh=xmasOut?santaPlan(17,ridgeY-5.6,santaMoon,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]):null;
   const santa=santaHigh&&!santaHigh.ok?santaPlan(17,wLow,santaMoon,palmTops):santaHigh;
+  /* New Year at the house, all of it behind the house on the sky's sheet, as Santa is: the banner plane over the
+     ridge by day (the witch's lower band, behind the roof, when the sky above it has no room), and after dark the
+     year over the roof with the fireworks opening round it from behind the house */
+  const planeHigh=planePlan(17,ridgeY-5.6,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]);
+  const plane=planeHigh&&!planeHigh.ok?planePlan(17,wLow,palmTops):planeHigh;
+  const nySky=nyNight([[hx,ridgeY-18,2.9],[hx-54,ridgeY-18,2.9],[hx+54,ridgeY-18,2.9],[hx,ridgeY-28,2.4]],
+    [[hx-116,ridgeY+12,18],[hx+116,ridgeY+12,18],[hx-66,ridgeY-18,15],[hx+66,ridgeY-18,15],[hx,ridgeY-22,15],[hx-134,ridgeY+44,14],[hx+134,ridgeY+44,14],[hx-98,ridgeY-20,13],[hx+98,ridgeY-20,13]],()=>hy-6);
   const bats=batN?batColony(8,(x0,x1)=>Math.min(GY-40,eaveY,...palmTops.filter(([a,b])=>x1>a&&x0<b).map(t=>t[2])),batKeep(witch??null),beat=>pnRigBat(beat)):"";
 
   /* a moon whose disc is behind the house is not drawn at all, so its haze cannot spill round the roof
@@ -12333,7 +12488,7 @@ function pnPondScene(c){
       ${tex?`<pattern id="paper" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${paperTex()}" width="160" height="160"/></pattern>`:""}
     </defs>
     ${grisGlow?grisGlow.sky:""}${houseSun}${skyOver?"":sunBody+moonShown+sideSky}`;
-  sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+santaFly(santa)};
+  sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+nySky+santaFly(santa)+flyDraw(plane)};
   const landPaint=()=>{sheet("sceneNear").innerHTML=`${lawn}${grisGlow?grisGlow.lawn:""}${farWood}${house}${xmas}${gris}${sunGlint}${patio}${sunGround}${boards}${fireLight}${chairsBack}${fireStill}${chairs}${tub}${tree}${swagMid}${peek}`;
   document.getElementById("sceneLift").innerHTML=grassLift+PALMS.map(palmLift).join("");
   sheet("sceneFront").innerHTML=fence+garland+reindeer+(guttering?"":pumpkins)+gateKid+(guttering?"":gateLanterns);
@@ -12770,11 +12925,8 @@ function lowcountryScene(c){
      forty-eight second cycle, and the first pass starts 2.4 seconds after the app is opened or comes back to the
      front (JET_RUN, the witch's own way), so whoever looks sees them. Until then one jet crossed for twenty seconds
      in every five minutes, off the wall clock, and was almost never on screen. By day under a sky you could see
-     them in: not at night, in rain, fog or thunder, under an overcast, or under reduced motion */
-  const jetUp=!PRM&&sunAltDeg>5&&!wet&&!storm&&!fog&&cloud<85&&(c.thunder|0)<1;
-  if(!jetUp)JET_RUN=null;else if(!JET_RUN)JET_RUN={t0:Date.now()+2400};
-  const jetAt=jetUp?(((Date.now()-JET_RUN.t0)/1e3)%JET_CYCLE+JET_CYCLE)%JET_CYCLE:0;
-  const jet=jetUp?`<g class="bft-flyover" style="--j1:${f1(W+84)}px;animation-delay:-${jetAt.toFixed(2)}s"><g data-species="fa-18a-hornet" data-wing="lead">${look("jet",{},-30,GY-126,{flip:-1})}</g><g data-species="fa-18a-hornet" data-wing="wingman">${look("jet",{},-30+JET_WING[0],GY-126+JET_WING[1],{flip:-1})}</g></g>`:"";
+     them in: not at night, in rain, fog or thunder, under an overcast, or under reduced motion (jetUp, worked out
+     above with Santa, because while he is out the pair flies with him and leaves this pass: jetSolo) */
 
   /* ── Halloween at Beaufort, on the same calendar as the other two places (October, on the place's own
      date, gone the morning of November 1). The moon is the scene's own, so it is already Halloween's. Over
@@ -12784,11 +12936,25 @@ function lowcountryScene(c){
      the rail; a skeleton at the boat's helm waiting to go fishing; and on Halloween night the
      trick-or-treater on the walkway. Eyes in the dark in the spartina */
   const hw=c.halloween;
-  const tops=(hw||c.xmasOut)&&sunAltDeg< -.83?[[oakX-92,oakX+100,oakY-96],...PALMS.map(([x,,h])=>[x-22,x+22,bankY-h-22]),[brX-30,brX+30,brY-24],
+  const tops=hw&&sunAltDeg< -.83||c.xmasOut||c.newYear?[[oakX-92,oakX+100,oakY-96],...PALMS.map(([x,,h])=>[x-22,x+22,bankY-h-22]),[brX-30,brX+30,brY-24],
     ...bftSky.steeples.map(st=>[st.x-5,st.x+5,st.y-36])]:[];
   const witch=hw?c.witchPlan(17,GY-70,(x,y)=>y<GY-34&&tops.every(([a2,b2,t])=>x+c.moonR<a2||x-c.moonR>b2||y+c.moonR<t),tops):null;
   /* and Santa over the river from November 18, the same way and above the same things */
-  const santa=c.xmasOut?c.santaPlan(17,GY-70,(x,y)=>y<GY-34&&tops.every(([a2,b2,t])=>x+c.moonR<a2||x-c.moonR>b2||y+c.moonR<t),tops):null;
+  /* by day under a sky the jets could be seen in (jetUp, below), the pair leaves its own pass and flies with him,
+     one on each wing: Josh, December 13 2026, "think santa can fly WITH the f-18s in Beaufort during the day?" */
+  const jetUp=!PRM&&sunAltDeg>5&&!wet&&!storm&&!fog&&cloud<85&&(c.thunder|0)<1;
+  const santa=c.xmasOut?c.santaPlan(17,GY-70,(x,y)=>y<GY-34&&tops.every(([a2,b2,t])=>x+c.moonR<a2||x-c.moonR>b2||y+c.moonR<t),tops,jetUp):null;
+  const escorted=!!santa&&jetUp,jetSolo=jetUp&&!escorted;
+  /* the plane and the pair of jets both set off as the app opens, so each has a lane: while the plane is out the
+     jets fly fourteen units higher (jetY), and the plane keeps under their lane */
+  const plane=c.newYear?c.planePlan(jetUp?GY-117.5:17,GY-70,tops):null,jetY=GY-126-(plane?14:0);
+  const wing=escorted?`<g transform="rotate(${santa.tilt.toFixed(1)})">${SANTA_ESCORT.map(([x,y,w])=>`<g data-species="fa-18a-hornet" data-wing="${w}" data-escort="santa">${look("jet",{},santa.d*x,y,{flip:-santa.d})}</g>`).join("")}</g>`:"";
+  if(!jetSolo)JET_RUN=null;else if(!JET_RUN)JET_RUN={t0:Date.now()+2400};
+  const jetAt=jetSolo?(((Date.now()-JET_RUN.t0)/1e3)%JET_CYCLE+JET_CYCLE)%JET_CYCLE:0;
+  const jet=jetSolo?`<g class="bft-flyover" style="--j1:${f1(W+84)}px;animation-delay:-${jetAt.toFixed(2)}s"><g data-species="fa-18a-hornet" data-wing="lead">${look("jet",{},-30,jetY,{flip:-1})}</g><g data-species="fa-18a-hornet" data-wing="wingman">${look("jet",{},-30+JET_WING[0],jetY+JET_WING[1],{flip:-1})}</g></g>`:"";
+  /* New Year over the river: the banner plane by day, and after dark the year and the fireworks over the far shore */
+  const nySky=c.newYear?c.nyNight([[W*.5,GY-98,3.2],[W*.44,GY-98,3.2],[W*.58,GY-100,3.2],[W*.5,GY-116,3],[W*.7,GY-106,2.7]],
+    [[.27,96,19],[.75,84,19],[.5,64,16],[.9,104,15],[.64,128,16],[.38,130,15],[.14,124,14],[.84,128,14],[.5,140,14],[.22,138,13]].map(([f,up,r])=>[W*f,GY-up,r]),()=>yFar-1,tops):"";
   const bats=hw&&c.batN?c.batColony(8,(x0,x1)=>Math.min(yFar-24,...tops.filter(([a2,b2])=>x1>a2&&x0<b2).map(t=>t[2])),c.batKeep(witch)):"";
   /* what stands still on the dock goes on the still layer in front of the oak (the pumpkins, a candle that
      is not guttering, the trick-or-treater), and only what moves goes on the moving one (the cat's tail, a
@@ -12965,7 +13131,7 @@ function lowcountryScene(c){
     </defs>
     ${sceneClouds}
     ${bats}
-    ${c.witchFly(witch)}${c.santaFly(santa)}
+    ${nySky}${c.witchFly(witch)}${c.santaFly(santa,wing)}${c.flyDraw(plane)}
     ${soarer}${jet}${bk?glint:""}`;
   mossL.innerHTML=`<g data-prop="moss">${oakMoss}</g>`;
   nearL.innerHTML=`
@@ -13171,32 +13337,46 @@ function toggleAlert(){
   /* the strip opening moves everything under it, so the cobweb is placed again */
   paintCobweb();
 }
-function renderNowcast(mins,code,h){
+function renderNowcast(mins,code,h,now){
   const el=document.getElementById("nowcast");
   /* hidden, the strip lets its bars go, so when it comes back they grow in once */
   const bars=document.getElementById("ncBars"),off=()=>{el.className="nowcast";bars.innerHTML=""};
-  if(!mins||!mins.time||!mins.precipitation){off();return}
-  const th=.1,p=mins.precipitation,n=Math.min(10,p.length);
-  let first=-1,last=-1;
-  for(let i=0;i<n;i++){if(p[i]>=th){if(first<0)first=i;last=i}}
-  if(first<0){off();return}
-  const st=new Date(mins.time[first]),en=last<n-1?new Date(new Date(mins.time[last]).getTime()+9e5):null;
-  /* it names what is falling: the strip said "Rain" through snow and freezing rain at the farm.
-     What is falling now is the current code; what starts later is the code for its own hour */
-  const hi=h&&h.time?h.time.findIndex(t=>t.slice(0,13)===mins.time[first].slice(0,13)):-1;
-  const w=first>0&&!isWet(code)&&hi>=0?Number(h.code?.[hi]):code;
-  const kind=isIce(w)?"Freezing rain":isSnow(w)?"Snow":"Rain";
+  const r=nowcastRead(mins,code,h,now);
+  if(!r){off();return}
+  const{first,st,en,kind,p,n,th}=r;
   let txt;
   if(first===0)txt=en?kind+" now, ending ~"+clock(en):kind+" now, for 2h+";
   else txt=en?kind+" ~"+clock(st)+"–"+clock(en):kind+" from ~"+clock(st);
   document.getElementById("ncText").textContent=txt;
-  const mx=Math.max(...p.slice(0,n),.5);
+  const mx=Math.max(...p,.5);
   /* The bars grow in once, when the strip comes up. A repaint (the live data landing a moment
      after the cache, a refresh, a resize, a foreground) sets their heights in place on the same
      nodes: written fresh each paint, every bar collapsed and grew again under the reader */
   if(bars.children.length!==n)bars.innerHTML=Array.from({length:n},(_,i)=>`<i style="animation-delay:${i*45}ms"></i>`).join("");
   [...bars.children].forEach((b,i)=>{b.style.height=Math.max(2,Math.round(p[i]/mx*22))+"px";b.style.opacity=p[i]>=th?".9":".25"});
   el.className="nowcast on";
+}
+/* What the rain-soon strip has to say, worked out once for the strip and for the headline over it (December
+   13 2026: at Beaufort the strip read "Rain ~7:30a–8:15a" under a headline that said only "Showers possible
+   around 4 p.m.", and Josh asked for the headline to agree). The next ten quarter hours of the 15-minute
+   run, the wet ones from a tenth of a millimetre. Read against the wall clock when it is given, so a cache
+   opened late drops the quarter hours that have passed and never shows a shower that is over. Pure, and
+   test.mjs runs it. null is no strip. */
+function nowcastRead(mins,code,h,now){
+  if(!mins||!mins.time||!mins.precipitation)return null;
+  let i0=0;
+  if(now!=null){const t=new Date(now).getTime();while(i0<mins.time.length&&new Date(mins.time[i0]).getTime()+9e5<=t)i0++}
+  const time=mins.time.slice(i0),th=.1,p=mins.precipitation.slice(i0,i0+10),n=p.length;
+  let first=-1,last=-1;
+  for(let i=0;i<n;i++){if(p[i]>=th){if(first<0)first=i;last=i}}
+  if(first<0)return null;
+  const st=new Date(time[first]),en=last<n-1?new Date(new Date(time[last]).getTime()+9e5):null;
+  /* it names what is falling: the strip said "Rain" through snow and freezing rain at the farm.
+     What is falling now is the current code; what starts later is the code for its own hour */
+  const hi=h&&h.time?h.time.findIndex(t=>t.slice(0,13)===time[first].slice(0,13)):-1;
+  const w=first>0&&!isWet(code)&&hi>=0?Number(h.code?.[hi]):code;
+  const kind=isIce(w)?"Freezing rain":isSnow(w)?"Snow":"Rain";
+  return{first,last,n,th,p,st,en,kind,at:time[first],quarters:last-first+1};
 }
 /* ── the storm card ─────────────────────────────────── */
 /* A major storm gets a card of its own, and only then (Josh, October 10 2026: "high threshold to
@@ -15745,7 +15925,7 @@ function waterNote(water,tide){
   const seas=!sw?null:sw.value==="unavailable"?"seas unavailable":sw.value==="under 1 ft"?"seas under 1 ft":"seas ~"+sw.value;
   return[tw&&tw.value,seas].filter(Boolean).join(" · ")||(tide?(tide.rising?"rising · ":"falling · ")+tide.note:"");
 }
-function dayStory(c,dy,h,now){
+function dayStory(c,dy,h,now,soon=null){
   const has=v=>v!=null&&v!==""&&Number.isFinite(+v),nd=new Date(now||c.time),t0=new Date(nd).setMinutes(0,0,0);
   const date=d=>{const p=v=>String(v).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())};
   const today=date(nd),next=new Date(nd);next.setDate(next.getDate()+1);
@@ -15839,22 +16019,50 @@ function dayStory(c,dy,h,now){
     if(n!=null&&nice(ids)&&n>=68&&n<82)return "Nice tomorrow, with a high of "+n+"°.";
     if(n!=null)return `Tomorrow's high is ${n}°.`;
     return view?"Some sun tomorrow.":""};
-  let second,laterI=null,windDay=false;const told=[],tsI=win.find(i=>[95,96,99].includes(+h.code?.[i]));
+  let second,laterI=null,windDay=false,windTold=false;const told=[],tsI=win.find(i=>[95,96,99].includes(+h.code?.[i]));
+  /* Two things in one sentence say "tomorrow" once: the first clock goes bare when it is on the second's day */
+  const pair=(a,b)=>[h.time[a].slice(0,10)===h.time[b].slice(0,10)?spokenAt(h.time[a]):bare(a),bare(b)];
+  const cap=s=>s[0].toUpperCase()+s.slice(1),windS=i=>i===w0?"Windy now.":`Windy by ${when(i)}`;
+  /* Rain the strip under the headline is showing (nowcastRead) is the headline's to say first. On December 13
+     2026 Beaufort's strip read "Rain ~7:30a–8:15a" under "Showers possible around 4 p.m.", which read as the
+     first rain of the day being at four. The strip gives the minutes, so the headline says only that it is
+     close, a short one (three quarter hours or fewer, with an end) as a shower: "A shower soon. More showers
+     possible around 4 p.m." Never when it is already raining, or under thunder now: those have their words */
+  const soonWord=soon&&!currentlyWet&&![95,96,99].includes(+code)?(soon.kind==="Rain"?(soon.en&&soon.quarters<=3?"A shower":"Rain"):soon.kind):"";
+  let soonSay=soonWord?(soon.first===0?soonWord+" any time now.":soonWord+" soon."):"";
+  const soonTold=()=>{told.push({kind:soon.kind,time:soon.at.slice(0,13)+":00"});soonSay=""};
   if(currentlyWet){
     /* A break takes two consecutive known dry hours. Missing odds or a snow code cannot end it. */
     const dryI=win.find(i=>dry([i,i+1])&&times[i+1]-times[i]===36e5);
     const frozen=isSnow(+code)||isIce(+code);
-    second=tsI!=null?(tsI===w0?"Thunder nearby.":`Thunder possible around ${when(tsI)}`):dryI==null?(frozen?"Give yourself extra time on the roads.":"Keep the rain gear close.")
-      :dryI===w0?"Should let up soon.":`Should let up around ${when(dryI)}`;
+    /* Wind with the rain or after it is said too (Josh, December 13 2026). Beaufort that morning had gusts to
+       37 behind its showers and the headline named only the showers. Blowing now it is the first words; still
+       to come it takes the place of the rain gear, or follows the hour the rain lets up */
+    const windy=tsI==null&&gustI!=null&&!frozen,later=windy&&gustI!==w0;
+    if(windy&&gustI===w0&&first==="Raining now.")first="Raining and windy now.";
+    if(windy){told.push({kind:"Windy",time:h.time[gustI]});windTold=true}
+    second=tsI!=null?(tsI===w0?"Thunder nearby.":`Thunder possible around ${when(tsI)}`):dryI==null?(frozen?"Give yourself extra time on the roads.":later?windS(gustI):"Keep the rain gear close.")
+      :dryI===w0?"Should let up soon."+(later?" "+windS(gustI):"")
+      :later&&gustI>dryI?sentence(`Should let up around ${pair(dryI,gustI)[0]}, then windy by ${pair(dryI,gustI)[1]}`)
+      :(later?windS(gustI)+" ":"")+`Should let up around ${when(dryI)}`;
     if(tsI!=null)told.push({kind:"Thunder",time:h.time[tsI]});
   }else if(wetI!=null&&(tsI==null||wetI<tsI)){
     /* The first wet stretch keeps its own name and odds, rather than borrowing a later storm. */
     const stretch=[];for(const i of win){if(i<wetI)continue;if(!has(h.pop?.[i])||+h.pop[i]<40)break;stretch.push(i)}
     const kind=wetKind(stretch),likely=Math.max(...stretch.map(i=>+h.pop[i]))>=70;
     told.push({kind:kind||"Rain",time:h.time[wetI]});laterI=wetI;
-    second=wetI===w0
-      ?(kind?`${kind} ${likely?"likely any time now.":"could start any time."}`:likely?"Rain likely any time now.":"Showers could pop up any time.")
-      :kind?`${kind} ${likely?"likely":"possible"} around ${when(wetI)}`:likely?`Rain likely around ${when(wetI)}`:`Showers possible around ${when(wetI)}`;
+    /* the strip's rain is this same rain when the stretch starts this hour, or the strip runs on into it */
+    const same=!!soonSay&&(wetI===w0||!soon.en||soon.en.getTime()>=times[wetI]);
+    const lead=soonSay&&!same?soonSay+" ":"",more=lead?"more ":"",g=gustI,windy=g!=null;
+    const rainAt=`${more}${kind?kind.toLowerCase():likely?"rain":"showers"} ${likely?"likely":"possible"} around `;
+    if(wetI===w0)second=(kind?`${kind} ${likely?"likely any time now.":"could start any time."}`:likely?"Rain likely any time now.":"Showers could pop up any time.")+(windy?" "+windS(g):"");
+    else if(same)second=soonSay+(windy?" "+windS(g):"");
+    else if(!windy)second=lead+sentence(cap(rainAt)+bare(wetI));
+    else if(g<wetI)second=lead+sentence((g===w0?"Windy now":"Windy by "+pair(g,wetI)[0])+", then "+rainAt+pair(g,wetI)[1]);
+    else if(g===wetI)second=lead+sentence(cap(rainAt)+bare(wetI)+", and windy");
+    else second=lead+sentence(cap(rainAt)+pair(wetI,g)[0]+", then windy by "+pair(wetI,g)[1]);
+    if(windy){told.push({kind:"Windy",time:h.time[g]});windTold=true}
+    if(soonSay&&wetI!==w0)soonTold();else soonSay="";
   }else if(tsI!=null){
     const windFirst=tsI!==w0&&gustI!=null&&gustI<tsI;
     const windAt=()=>gustI===w0?"Windy now":"Windy by "+(h.time[gustI].slice(0,10)===h.time[tsI].slice(0,10)?spokenAt(h.time[gustI]):bare(gustI));
@@ -15864,6 +16072,9 @@ function dayStory(c,dy,h,now){
   }else if(maxPop!=null&&maxPop>=25){
     const kind=wetKind(win.filter(i=>has(h.pop?.[i])&&+h.pop[i]>=25));
     second=kind==="Freezing rain"?"Maybe a little freezing rain.":kind==="Snow"?"Maybe a few flurries.":"Maybe a stray shower.";
+    /* a stray shower never hid a gale: the wind is said first, and the day beside it */
+    const near=soonSay;if(near){soonTold();second=near}
+    if(gustI!=null){second=near?near+" "+windS(gustI):windS(gustI)+" "+second;told.push({kind:"Windy",time:h.time[gustI]});laterI=gustI;windDay=true}
   }else if(gustI!=null){
     second=gustI===w0?"Windy now.":`Windy by ${when(gustI)}`;told.push({kind:"Windy",time:h.time[gustI]});laterI=gustI;windDay=true;
   }else if(evening){
@@ -15881,7 +16092,7 @@ function dayStory(c,dy,h,now){
     const after=[45,48].includes(+code)?ids.filter(i=>i!==nowI):ids,later=quiet(after)?sky(after,true):"";
     if(dry(ids)&&![45,48].includes(+code)){
       const line=dayLine(ids,view,p);
-      if(line)return{html:line+(feels!=null&&feels>=98?" Keep the middle of the day short.":feels!=null&&feels<=25?" Bundle up.":""),told};
+      if(line){const near=soonSay;if(near)soonTold();return{html:line+(near?" "+near:"")+(feels!=null&&feels>=98?" Keep the middle of the day short.":feels!=null&&feels<=25?" Bundle up.":""),told}}
       second="";
     }else second=!dry(ids)&&lowWet(ids)?stray(ids):dry(after)&&later&&!/fog/i.test(later)?(later==="Sunny"?"Sun later.":later==="Some sun"?"Some sun later.":later+"."):"";
   }
@@ -15893,9 +16104,12 @@ function dayStory(c,dy,h,now){
      beside the wind at any hour (never nice). Rain or thunder that comes only after sunset leaves a quiet
      daylight to be said ("Sunny today. Showers possible around 9 p.m."); inside the daylight it is the
      day's sky itself, and keeps its words. Fog or rain now keeps its own first words. */
+  /* the strip's rain, where no branch above has said it: it is the shower a "maybe" or a "dry through" was
+     about, and it goes before anything else still to come */
+  if(soonSay){const near=soonSay;soonTold();second=/^(Maybe a |Dry through)/.test(second||"")?near:[near,second].filter(Boolean).join(" ")}
   if(laterI!=null&&!evening&&!overnight&&![45,48].includes(+code)&&!isWet(+code)
     &&(windDay||laterI!==w0&&times[laterI]>=Date.parse(dy.sunset?.[di]||""))){
-    const ids=daylight(today),line=(windDay?dry(ids):quiet(ids))?dayLine(ids,sky(ids,true),hr<12?"today":"this afternoon"):"";
+    const ids=daylight(today),line=(windDay||windTold?dry(ids):quiet(ids))?dayLine(ids,sky(ids,true),hr<12?"today":"this afternoon"):"";
     if(line)first=line;
   }
   if(!second&&!win.length)second="Hourly forecast unavailable.";
@@ -17153,7 +17367,7 @@ function render(d,live,savedAt=0){
      gusts it gives are the line's, so the farm's card does not say the wind too. A thunderstorm overhead
      under the storm still leads it ("Storms overhead. Head inside."), because the cards under it leave a
      storm overhead to the headline and the one thing to do now was said nowhere */
-  const dayRead=stormDay?stormStory(sm,now,TZSHIFT,stormsOverhead(c,now)):((r)=>sm.tier&&stormGust(sm)!=null?{...r,told:[...r.told,{kind:"Windy"}]}:r)(dayStory(c,dy,full,now));
+  const dayRead=stormDay?stormStory(sm,now,TZSHIFT,stormsOverhead(c,now)):((r)=>sm.tier&&stormGust(sm)!=null?{...r,told:[...r.told,{kind:"Windy"}]}:r)(dayStory(c,dy,full,now,nowcastRead(d.nowcast,c.weather_code,full,now)));
   const farm=LOC.kind==="farm"?farmCard(LOC,h,c,dy,warning,storm,now,dayRead.told):null;
   const allowedFishWins=LOC.fish&&farm?.fish?fishWindows(h,now):[];
   renderSkyFx(altDeg,c.cloud_cover,c.wind_direction_10m,wet,storm,c.wind_speed_10m,c.weather_code,now);
@@ -17470,7 +17684,7 @@ function render(d,live,savedAt=0){
   /* the strip, less what a storm card takes in, and the card's model, with the view held: the storm
      statement leaving the strip when the card comes in is the header changing height */
   keepView(()=>paintStorm(d,sm));
-  renderNowcast(d.nowcast,c.weather_code,h);
+  renderNowcast(d.nowcast,c.weather_code,h,now);
 
   /* the note names the gold band, which the picture cannot do on its own; the bars and the
      headline already say whether it rains */
