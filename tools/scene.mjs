@@ -267,11 +267,11 @@ const CASES = [
   // on the nights above with no moon to cross; here under Christmas Eve's full moon at both places, in the snow at
   // the farm, which is his weather, and kept in by the rain at the house
   { name: "64-house-christmas-eve-moon", loc: "mb", when: "2026-12-24T20:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer", "santa"], candles: 0, santa: true, moon: true,
-    note: "Christmas Eve at the house under the full moon: Santa and the team across it, in front of the lit roof",
+    note: "Christmas Eve at the house under the full moon: Santa and the team over the ridge, behind the lit house",
     o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
       sunrise: "07:17", sunset: "17:08", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
-  { name: "65-ridge-christmas-eve-moon", loc: "sp", when: "2026-12-24T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true, moon: true, witchWidths: [900],
-    note: "Christmas Eve at the farm under the full moon: Santa and the team across it over the ridge",
+  { name: "65-ridge-christmas-eve-moon", loc: "sp", when: "2026-12-24T21:00:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true, moon: true, timesStep: true, witchWidths: [900],
+    note: "Christmas Eve at the farm, the full moon low in the east where the sunrise time sits: both times step up over it, and Santa is over the ridge",
     o: { baseTemp: 30, nowTemp: 27, feels: 20, rh: 68, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 280, nowGust: 12, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
       sunrise: "07:40", sunset: "17:12", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
   { name: "66-ridge-christmas-snow-night", loc: "sp", when: "2026-12-20T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie", "santa"], candles: 0, santa: true,
@@ -564,9 +564,9 @@ async function walkWitch(page, who = "witch") {
       hidden: Math.round(hidden * 100), hits: [...new Set(hits)], moon: !!moon, best };
   }, who);
 }
-/** Santa flies the witch's flight, so he is held to her rules, said in his name. At the house he flies in front
- * of the roof the way she does, and at Christmas the roof and the palms are strung with the Griswolds' bulbs
- * and the sky over it glows, so those are behind him and not in his way. */
+/** Santa flies the witch's flight, so he is held to her rules, said in his name. At the house he flies behind it,
+ * over the ridge, and the Griswolds' bulbs along the ridge and the glow over the roof may stand in front of
+ * his runners: they are the house's, and he is behind the house. */
 function reportSanta(cs, width, santa) {
   santa.hits = santa.hits.filter((h) => !(cs.loc === "mb" && /^griswold-/.test(h)));
   const n = problems.length;
@@ -938,6 +938,18 @@ for (const cs of cases) {
     const santa = await walkWitch(page, "santa");
     if (!!santa !== !!cs.santa) problems.push(`${cs.name}: Santa is ${santa ? "out" : "not out"}, expected ${cs.santa ? "out" : "not out"}`);
     if (santa) { reportSanta(cs, PHONE_WIDTH, santa); await santaShot(page, cs, PHONE_WIDTH); }
+    // at the house he flies behind it, on the sky's sheet (Josh, December 13 2026: in front of the roof he looked tiny)
+    if (santa && cs.loc === "mb" && !(await page.evaluate(() => !!document.querySelector('#sceneSky [data-fly="santa"]')))) problems.push(`${cs.name}: Santa is not on the sky's sheet, behind the house`);
+    // ── a sunrise or sunset time is never written across the moon's face (December 13 2026) ──
+    const onMoon = await page.evaluate(() => {
+      const svg = document.getElementById("sceneSvg"), M = svg.getScreenCTM(), m = document.querySelector(".scene [data-disc]");
+      if (!m) return [];
+      const [x, y, r] = m.dataset.disc.split(" ").map(Number), cx = M.a * x + M.e, cy = M.d * y + M.f, R = r * M.a;
+      return [...document.querySelectorAll(".scene text.suntime")].filter((t) => { const b = t.getBoundingClientRect();
+        return Math.hypot(Math.min(Math.max(cx, b.left), b.right) - cx, Math.min(Math.max(cy, b.top), b.bottom) - cy) < R; }).map((t) => t.textContent);
+    });
+    if (onMoon.length) problems.push(`${cs.name}: the time ${onMoon.join(" and ")} is written on the moon's disc`);
+    else if (cs.timesStep) console.log("    times: both clear of the moon's disc");
 
     // The tide picture scrolls the header away. Bring the sky back before measuring
     // its motion; offscreen scenery deliberately rests until it is visible again.
@@ -1280,7 +1292,7 @@ for (const cs of cases) {
       return { on: [...new Set(on)], hidden: n ? Math.round(100 * hid / n) : 0 };
     });
     if (held) console.log(`    reduced motion: the witch holds still ${held.on.length ? "on " + held.on.join(", ") : "clear of the times, the bats and the scenery"}, ${held.hidden}% of her behind it`);
-    // at the house Santa flies, and holds, in front of the roof and its bulbs, as he does on his crossing
+    // at the house Santa flies, and holds, behind the roof and its bulbs, as he does on his crossing
     if (held && cs.santa && cs.loc === "mb") held.on = held.on.filter((h) => !/^griswold-/.test(h));
     if (held?.on.length) problems.push(`${cs.name}: under reduced motion the witch holds still on ${held.on.join(", ")}`);
     if (held && held.hidden > 15) problems.push(`${cs.name}: under reduced motion the scenery hides ${held.hidden}% of the still witch`);

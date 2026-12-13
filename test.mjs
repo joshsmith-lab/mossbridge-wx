@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v156/);
+  assert.match(worker, /mbwx-shell-v157/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -219,8 +219,27 @@ test("the rain chance bars can be read from across the room", async () => {
   // the scale itself is untouched: height is still .42 of the odds, floored only where
   // the true bar is under five units and a trace is a trace at any of them
   assert.match(html, /const bh=Math\.max\(5,h\.pop\[i\]\*\.42\)/);
-  // the printed number still belongs to the hours that are actually likely
-  assert.match(html, /if\(h\.pop\[i\]>=40&&i%4===2&&i!==hiI&&i!==loI\)/);
+  // the printed number still belongs to the hours that are actually likely: one for each wet stretch, on its
+  // highest bar (December 13 2026; it was every fourth likely hour, and a rising night printed "52%" under 95%)
+  assert.match(html, /for\(const run of oddsPeaks\(h\.pop\)\)\{let put=false;for\(const i of run\)\{/);
+  assert.match(html, /put=true;break;\n  \}if\(!put\)break\}/);
+  assert.doesNotMatch(html, /i%4===2/);
+  {
+    const i0 = html.indexOf("function oddsPeaks(pop){"), i1 = html.indexOf("function render(d,live,savedAt=0){", i0);
+    assert.ok(i0 > 0 && i1 > i0, "oddsPeaks is extractable");
+    const ctx = vm.createContext({});
+    vm.runInContext(html.slice(i0, i1) + "\nglobalThis.oddsPeaks=oddsPeaks;", ctx);
+    const P = (a) => JSON.parse(JSON.stringify(ctx.oddsPeaks(a)));
+    assert.deepEqual(P([0, 10, 39, null, undefined, 5]), [], "nothing likely, no number");
+    // Beaufort, December 13 2026: a night that builds. One number, on the first of the highest bars
+    // (the wettest stretch comes first, so the chart can stop at one it has no room to number)
+    assert.deepEqual(P([8, 10, 12, 42, 30, 41, 45, 52, 52, 44, 47, 55, 78, 96, 95, 88, 93, 96]), [[13, 17, 14, 16, 15], [3]]);
+    // two showers are two stretches, and a gap in the run ends one
+    assert.deepEqual(P([60, 70, 20, 45, 40]), [[1, 0], [3, 4]]);
+    assert.deepEqual(P([60, null, 80]), [[2], [0]]);
+    // a number is never offered for a bar well under its stretch's peak
+    assert.deepEqual(P([40, 41, 90, 60, 86, 40]), [[2, 4]]);
+  }
   // the odds number carries its percent sign, as the week's do, so it never reads as a temperature
   assert.match(html, /\$\{rvAt\(x,"label",240\)\}>\$\{h\.pop\[i\]\}%<\/text>/);
 });
@@ -2226,7 +2245,7 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   assert.match(html, /\.map\(line\)\.find\(\(\[a,b\]\)=>Math\.min\(a,b\)>=yTop&&Math\.max\(a,b\)<=yLow&&clear\(a,b\)\)/);
   // a moon she leaves alone she passes well over or well under, never along its rim
   assert.match(html, /return ys\.every\(y=>y<my-moonR-F\.over\)\|\|ys\.every\(y=>y>my\+moonR\+F\.under\)\};/);
-  assert.match(html, /\[y0,y1\]=ls\.find\(\(\[a,b\]\)=>clear\(a,b\)&&offMoon\(a,b\)\)\|\|/);
+  assert.match(html, /const pick=ls\.find\(\(\[a,b\]\)=>clear\(a,b\)&&offMoon\(a,b\)\)\|\|ls\.find\(\(\[a,b\]\)=>clear\(a,b\)\);\n      ok=!!pick;\[y0,y1\]=pick\|\|ls\[7\];/);
   assert.match(html, /const clear=\(y0,y1\)=>labs\.every\(/);
   // lit from where the moon really is
   assert.match(html, /light:lightAt\(lx,ly\)/);
@@ -2284,6 +2303,27 @@ test("a witch flies over both scenes on October nights, on the wind, across the 
   assert.match(scene, /name: "42-ridge-october-evening-westerly"[^\n]*witch: true[^\n]*witchWidths: \[900\]/);
 });
 
+test("the sunrise and sunset times step up together, clear of a moon that stands on one (December 13 2026)", async () => {
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const agents = await readFile(new URL("AGENTS.md", root), "utf8");
+  const scene = await readFile(new URL("tools/scene.mjs", root), "utf8");
+  const bscene = await readFile(new URL("tools/beaufort/scene.mjs", root), "utf8");
+  // the lift is one number for both words, so they stay level, and the house places its own (skyLabs)
+  assert.match(html, /let labLift=0;/);
+  assert.match(html, /const labY=f=>\{const s=pnArc&&skyAt\(f\);return s\?s\.y:pnArc\?py\(f\)\+9:py\(f\)-9\+labLift\};/);
+  // only a moon that is drawn, only when its disc comes within 3 of a word, only ever up, never over the frame's top
+  assert.match(html, /if\(!pnArc&&moonBody&&moonXY\)\{/);
+  assert.match(html, /<moonR\+3\}\);\n    if\(on\)\{labLift=Math\.min\(0,Math\.max\(14,my-moonR-8\)-labY\(\.17\)\);sunTimes=arcTimes\(\)\}/);
+  // it is worked out before anything reads where the times are: the bats, the witch and Santa keep off them
+  assert.ok(html.indexOf("if(on){labLift=") < html.indexOf("const timeBoxes="), "the lift comes before the times' boxes");
+  assert.ok(html.indexOf("if(on){labLift=") < html.indexOf("const flyPlan="), "and before the flyers' lines");
+  // both checkers fail a time written on the moon's disc, and each has a night with the moon on the sunrise time
+  for (const src of [scene, bscene]) assert.match(src, /is written on the moon's disc/);
+  assert.match(scene, /name: "65-ridge-christmas-eve-moon", loc: "sp", when: "2026-12-24T21:00:00", [^\n]*timesStep: true/);
+  assert.match(bscene, /C\("christmas-eve-moon", "2026-12-24T21:00:00"/);
+  assert.match(agents, /\*\*The times step clear of the moon\.\*\*/);
+});
+
 test("Santa flies over every place on the December nights, on the witch's own flight", async () => {
   const [html, scene, rig, agents] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"),
@@ -2294,11 +2334,17 @@ test("Santa flies over every place on the December nights, on the witch's own fl
   assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\]\)=>\{\n    if\(!xmasOut\|\|sunAltDeg>=-3\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
   assert.match(html, /santa:flyer\("santa",SANTA_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\)\};/);
   assert.match(html, /const SS=\.22,flyer=/);
-  // at all three places, each planned in its own sky: over the ridge at the farm, in front of the roof at the
-  // house, over the oak, the palmettos, the bridge and the steeples at Beaufort
+  // at all three places, each planned in its own sky: over the ridge at the farm, behind the house and over its
+  // roof at Porters Neck, over the oak, the palmettos, the bridge and the steeples at Beaufort
   assert.ok(html.includes("      ${witchFly(witch)}${santaFly(santa)}\n"), "the farm's Santa flies where its witch does");
-  assert.ok(html.includes("const santa=santaPlan(17,wLow,(x,y)=>y<wLow&&palmTops.every("), "the house's Santa flies in front of the roof");
-  assert.ok(html.includes("+hawk+bats+witchFly(witch)+santaFly(santa)+"), "the house's Santa is on the moving sheet");
+  // Josh, December 13 2026: "the santa really should be behind the house, vs. in front. The small size makes him
+  // look tiny." So he is on the sky's sheet, behind the house, over the ridge where the sky above it has room
+  // for him, and in the witch's lower band, passing behind the roof, when it has not
+  assert.ok(html.includes("const santaHigh=xmasOut?santaPlan(17,ridgeY-5.6,santaMoon,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]):null;"), "the house's Santa flies over the ridge");
+  assert.ok(html.includes("const santa=santaHigh&&!santaHigh.ok?santaPlan(17,wLow,santaMoon,palmTops):santaHigh;"), "and behind the roof when the sky over it has no room");
+  assert.ok(html.includes('sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+santaFly(santa)};'), "the house's Santa is on the sky's sheet, behind the house");
+  assert.ok(html.includes("+hawk+bats+witchFly(witch)+(nearRainL?"), "and no longer in front of it");
+  assert.match(html, /return\{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box,ok\};/);
   assert.ok(html.includes("const santa=c.xmasOut?c.santaPlan(17,GY-70,"), "Beaufort's Santa");
   // he keeps the witch's clock (they are never out in the same month), so his first crossing is 2.4s after the
   // app opens, and he is a decoration the checkers count

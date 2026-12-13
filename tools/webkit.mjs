@@ -75,7 +75,7 @@ const CASES = [
       sunrise: "06:40", sunset: "20:05", popCurve: () => 8, dailyPop: (p) => p.fill(8) } },
   /* December (December 12 2026): Santa over each place on Christmas Eve, in front of the Griswolds' lit roof at the
      house, and Beaufort's pair of Hornets crossing by day */
-  { name: "coast-christmas", loc: "mb", when: "2026-12-24T20:30:00", note: "Christmas Eve at the house: every bulb lit, Santa across the moon in front of the roof",
+  { name: "coast-christmas", loc: "mb", when: "2026-12-24T20:30:00", note: "Christmas Eve at the house: every bulb lit, Santa over the ridge behind the house",
     o: { baseTemp: 46, nowTemp: 43, feels: 40, rh: 66, isDay: 0, code: 0, cloud: 6, nowWind: 6, nowDir: 300, nowGust: 10, nowUv: 0, uvMax: 2, windAmp: 2, gustAmp: 1,
       sunrise: "07:17", sunset: "17:08", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
   { name: "farm-christmas", loc: "sp", when: "2026-12-24T19:30:00", note: "Christmas Eve at the farm: the tree lit, the Milky Way, Santa over the ridge",
