@@ -185,6 +185,13 @@ CASES.push(C("christmas-day", "2026-12-12T12:30:00", .4, "a December noon: the d
    btw."), here under Christmas Eve's full moon */
 CASES.push(C("christmas-eve-moon", "2026-12-24T21:00:00", .5, "Christmas Eve, the full moon low over the oak where the sunrise time sits: both times step up over it, and Santa is over the oak and the bridge",
   { baseTemp: 54, nowTemp: 50, feels: 48, rh: 70, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 300, nowGust: 11, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:22", sunset: "17:23", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
+/* New Year over the river (Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years
+   message in the sky from then until Jan 1st, coming down on the second."): by day the banner plane, and on New
+   Year's Eve the year in sparkles over the far shore with the big show round it */
+CASES.push(C("new-year-day", "2026-12-29T10:30:00", .5, "December 29: Christmas down off the dock and the boat, and the banner plane over the river",
+  { baseTemp: 58, nowTemp: 59, feels: 59, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 250, nowGust: 12, nowUv: 2.4, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:23", sunset: "17:26", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
+CASES.push(C("new-years-eve", "2026-12-31T21:00:00", .6, "New Year's Eve: 2027 in sparkles over the far shore and six shells opening round it",
+  { baseTemp: 52, nowTemp: 49, feels: 47, rh: 72, isDay: 0, code: 0, cloud: 8, nowWind: 6, nowDir: 330, nowGust: 10, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:24", sunset: "17:28", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 CASES.push(C("november-morning", "2026-11-01T09:30:00", .5, "the morning of November 1: every decoration down",
   { baseTemp: 64, nowTemp: 60, feels: 60, rh: 70, isDay: 1, code: 1, cloud: 18, nowWind: 6, nowDir: 30, nowGust: 10, nowUv: 2, uvMax: 4, windAmp: 5, gustAmp: 8, sunrise: "06:41", sunset: "17:28", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 
@@ -237,8 +244,11 @@ const LANES = {
 for (const c of CASES) if (LANES[c.name]) c.lane = LANES[c.name];
 /* who is in the sky. The pair of Hornets (Josh, December 12 2026: "more frequently. Like when you look at the app
    you see them. and always two, in a pair, like real life") by day under a sky they could be seen in, and not at
-   night or in rain, a storm or fog. Santa on the December nights, and not by day or in October */
-const SKY = { "noon-summer": { jets: true }, "windy-clear": { jets: true }, "winter-morning": { jets: true }, "christmas-day": { jets: true, santa: false },
+   night or in rain, a storm or fog. Santa in December, by day and by night, and not in October; and by day the
+   pair leaves its own pass and flies with him, one on each wing (Josh, December 13 2026: "think santa can fly WITH
+   the f-18s in Beaufort during the day?"), which is `escort` */
+const SKY = { "noon-summer": { jets: true }, "windy-clear": { jets: true }, "winter-morning": { jets: true }, "christmas-day": { jets: false, santa: true, escort: true },
+  "new-year-day": { jets: true, santa: false, plane: true, newYear: 0 }, "new-years-eve": { jets: false, santa: false, plane: false, newYear: 6 },
   "rain-afternoon": { jets: false }, storm: { jets: false }, "fog-morning": { jets: false }, "warm-night": { jets: false, santa: false },
   "christmas-night": { jets: false, santa: true }, "christmas-eve-moon": { jets: false, santa: true }, "october-moon": { santa: false } };
 for (const c of CASES) if (SKY[c.name]) c.sky = SKY[c.name];
@@ -493,10 +503,11 @@ for (const cs of CASES.filter((c) => !ONLY.length || ONLY.some((o) => c.name.inc
       if (onMoon.length) errs.push(`the time ${onMoon.join(" and ")} is written on the moon's disc`); }
     /* the sky's flyers, where the case says who is up: the pair of Hornets by day, Santa on the December nights */
     if (cs.sky && !process.env.PORCH_BFT_PRM) for (const [who, o] of [["jets", { sel: ".scene .bft-flyover", parts: '[data-species="fa-18a-hornet"]', anim: "bftFlyover", frac: 1 / 3, run: "jet", shotAt: .5 }],
-      ["santa", { sel: '.scene [data-fly="santa"]', parts: null, anim: "witchCross", frac: .22, run: "witch", shotAt: .5 }]]) {
+      ["santa", { sel: '.scene [data-fly="santa"]', parts: null, anim: "witchCross", frac: .22, run: "witch", shotAt: .5 }],
+      ["plane", { sel: '.scene [data-fly="plane"]', parts: null, anim: "witchCross", frac: .22, run: "witch", shotAt: .5 }]]) {
       if (cs.sky[who] == null) continue;
       const f = await walkFlyer(page, o).catch((e) => ({ err: e.message }));
-      const name = who === "jets" ? "the jets" : "Santa";
+      const name = who === "jets" ? "the jets" : who === "plane" ? "the banner plane" : "Santa";
       if (f?.err) { errs.push(`${name}: ${f.err}`); continue; }
       if (!!f !== cs.sky[who]) { errs.push(`${name} ${f ? "are out" : "are not out"}, and should ${cs.sky[who] ? "" : "not "}be`); if (f) await page.evaluate(() => window.__flyerBack?.()); continue; }
       if (!f) continue;
@@ -507,9 +518,41 @@ for (const cs of CASES.filter((c) => !ONLY.length || ONLY.some((o) => c.name.inc
       if (f.onLabel) errs.push(`${name} cross a sunrise or sunset time at ${f.onLabel} steps of the pass`);
       if (f.hits.length) errs.push(`${name} fly into ${f.hits.join(", ")}`);
       if (f.drift > .4) errs.push(`${name} are ${f.drift.toFixed(2)}s off their clock, so the first pass is not 2.4s after opening`);
+      if (who === "santa") {
+        const esc = await page.evaluate(() => { const w = document.querySelector('.scene [data-fly="santa"]'), js = [...w.querySelectorAll('[data-species="fa-18a-hornet"][data-escort="santa"]')].map((e) => e.getBoundingClientRect());
+          const team = w.querySelector(".witch-bob").getBoundingClientRect(), gap = (a, b) => Math.max(Math.max(a.left, b.left) - Math.min(a.right, b.right), Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom));
+          return { n: js.length, apart: js.length === 2 ? gap(js[0], js[1]) : null, off: js.map((j) => gap(j, team)), solo: !!document.querySelector(".scene .bft-flyover") }; });
+        if (!!cs.sky.escort !== (esc.n > 0)) errs.push(`Santa's escort is ${esc.n ? "up" : "not up"}, and should ${cs.sky.escort ? "" : "not "}be`);
+        if (esc.n && esc.n !== 2) errs.push(`${esc.n} jet${esc.n === 1 ? "" : "s"} with Santa, and it is always a pair`);
+        if (esc.n === 2 && esc.apart < 1) errs.push(`Santa's two jets come within ${esc.apart.toFixed(1)}px of each other`);
+        if (esc.n && esc.solo) errs.push("the jets fly with Santa and make their own pass as well");
+        if (esc.n) console.log(`  escort: a pair with Santa, ${esc.apart.toFixed(1)}px apart, ${esc.off.map((v) => v.toFixed(1)).join(" and ")}px off the team`);
+      }
       console.log(`  ${who}: ${f.count > 1 ? "a pair, " + f.apart.toFixed(1) + "px apart at the nearest, " : ""}a ${f.cycle.toFixed(1)}s cycle${f.across ? ", across the moon" : ""}`);
       await page.locator("#sceneSvg").screenshot({ path: path.join(OUT, `scene-${tag}-${who}.png`) }).catch((e) => errs.push(`${who} shot: ` + e.message));
       await page.evaluate(() => window.__flyerBack?.());
+    }
+    /* New Year's night: the year in sparkles and the fireworks, exactly when the case calls for them, on the sky's
+       sheet behind the oak, the year clear of the times and the moon */
+    if (cs.sky && cs.sky.newYear != null) {
+      const ny = await page.evaluate(() => {
+        const L = document.querySelector('.scene [data-decor="new-year-lights"]'), F = document.querySelector('.scene [data-decor="fireworks"]');
+        if (!L && !F) return null;
+        const M = (L || F).ownerSVGElement.getScreenCTM(), box = L ? L.dataset.box.split(" ").map(Number) : null;
+        const scr = box ? [M.a * box[0] + M.e, M.d * box[1] + M.f, M.a * box[2] + M.e, M.d * box[3] + M.f] : null, hit = (r) => scr && r.right > scr[0] && r.left < scr[2] && r.bottom > scr[1] && r.top < scr[3];
+        const disc = document.querySelector(".scene [data-disc]")?.getBoundingClientRect();
+        return { year: L ? +L.dataset.year : null, shells: F ? F.children.length : 0, sky: !!(L || F).closest("#sceneSky"),
+          onTime: [...document.querySelectorAll(".scene text.suntime")].some((t) => hit(t.getBoundingClientRect())), onMoon: !!disc && hit(disc) };
+      });
+      if (!!ny !== !!cs.sky.newYear) errs.push(`New Year's night sky is ${ny ? "up" : "not up"}, and should ${cs.sky.newYear ? "" : "not "}be`);
+      else if (ny) {
+        if (ny.year !== 2027) errs.push(`the year in the sky is ${ny.year}`);
+        if (ny.shells !== cs.sky.newYear) errs.push(`${ny.shells} fireworks, expected ${cs.sky.newYear}`);
+        if (!ny.sky) errs.push("New Year's night is not on the sky's sheet");
+        if (ny.onTime) errs.push("the year is written over a sunrise or sunset time");
+        if (ny.onMoon) errs.push("the year is written over the moon");
+        console.log(`  new year: ${ny.year} in sparkles, ${ny.shells} shells`);
+      }
     }
     if (info.loc !== "bft") { errs.push(`the page opened at ${info.loc}, not Beaufort`); }
     /* the grass is rooted, at the case's tide and at every one of GRASS_TIDES */

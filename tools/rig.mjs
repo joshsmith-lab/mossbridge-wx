@@ -82,6 +82,9 @@ const PROPS = {
   /* Santa and his team are drawn at five units to the screen pixel like the witch, and the scene shows them at
      .22, so the phone panels draw them at that with the scene's lines; the night panel takes the colours down
      toward black a little, as the scene does, and lights the team from the moon */
+  /* New Year's biplane and its banner (propNYPlane), drawn at five units to the pixel and flown at .2; the words
+     and the two stars are type the scene lays over the cloth (nyBannerWords), so this shows the cloth bare */
+  plane: ["plane", (c) => c.propNYPlane(), {}, [620, 84, 308, 42], { phone: 0.2, o: { line: 0.75, heavy: 0.35, shade: 0.6, lit: 0.45 } }],
   santa: ["santa", (c) => c.propSanta(), {}, [380, 96, 192, 64], { phone: 0.22, o: { line: 0.75, heavy: 0.35, shade: 0.6, lit: 0.45 },
     night: { ink: "#0A1020", shade: "#050A18", lit: "#B9CCEE", litOp: 0.75, dark: ["#090B14", 0.28] } }],
   /* the black widow is drawn at ten units to the screen pixel and the cobweb shows her at eleven
