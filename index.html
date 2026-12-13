@@ -9569,13 +9569,15 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
   let skyLabs=null;
   const skyAt=f=>skyLabs&&(f<.5?skyLabs.rise:skyLabs.set);
   const labX=f=>{const s=pnArc&&skyAt(f);return s?s.x:pnArc?px(f)+(labL(f)?8:-8):px(f)+(labL(f)?-16:16)};
-  const labY=f=>{const s=pnArc&&skyAt(f);return s?s.y:pnArc?py(f)+9:py(f)-9};
+  let labLift=0;                  /* the two times step up together, clear of a moon that stands on one (below) */
+  const labY=f=>{const s=pnArc&&skyAt(f);return s?s.y:pnArc?py(f)+9:py(f)-9+labLift};
   const labA=f=>{const s=pnArc&&skyAt(f);return s?s.a:(pnArc?!labL(f):labL(f))?"end":"start"};
   const lab=(f,t)=>`<text class="suntime" x="${labX(f).toFixed(1)}" y="${labY(f).toFixed(1)}" text-anchor="${labA(f)}">${t}</text>`;
   /* .7 was fine when these sat quietly at the ends of the arc. They are the only two
      numbers written on the sky, so they get to be read. */
-  let sunTimes=pnArc?"":`<g font-family="Spline Sans Mono,ui-monospace,monospace" font-size="10" font-weight="600" fill="currentColor" opacity=".92">
+  const arcTimes=()=>`<g font-family="Spline Sans Mono,ui-monospace,monospace" font-size="10" font-weight="600" fill="currentColor" opacity=".92">
     ${lab(.17,clock(sunrise))+lab(.83,clock(sunset))}</g>`;
+  let sunTimes=pnArc?"":arcTimes();
   let houseSun="";
 
   const dayFrac=(now-sunrise)/(sunset-sunrise);
@@ -9684,6 +9686,17 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
     </g>`}
   }
   const sunBody=body;body+=moonBody;
+  /* The moon keeps its own path, not the sun's dotted one, and low in the east or the west it stood right behind
+     a time: on Christmas Eve 2026 the full moon rose through "7:36a" at the farm and "7:22a" at Beaufort, and
+     for a couple of hours the digits were written across its face. So when a drawn moon's disc comes within 3
+     of either word, both step up together, level as they always are, to just over its top (labLift). The sun
+     never does it: its times sit beside its own path, clear of its disc by design. The house places its times
+     itself (skyLabs) */
+  if(!pnArc&&moonBody&&moonXY){
+    const[mx,my]=moonXY,on=[.17,.83].some(f=>{const x=labX(f),y=labY(f),b=labA(f)==="end"?[x-33,y-8.5,x+1,y+2]:[x-1,y-8.5,x+33,y+2];
+      return Math.hypot(clamp(mx,b[0],b[2])-mx,clamp(my,b[1],b[3])-my)<moonR+3});
+    if(on){labLift=Math.min(0,Math.max(14,my-moonR-8)-labY(.17));sunTimes=arcTimes()}
+  }
   /* the light comes from wherever the sun is, or the moon once the sun is down, or the sky
      overhead when neither is up; each thing is lit from its own side of it */
   const lightXY=sunXY||moonXY||[W/2,-300];
@@ -10031,7 +10044,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
     const under=(y0,y1,a,b,top)=>[a-F.topX,b+F.topX].every(x=>yAt(y0,y1,x)<top);
     const clear=(y0,y1)=>labs.every(([a,b,ly])=>{const ya=yAt(y0,y1,a-F.labX),yb=yAt(y0,y1,b+F.labX);return Math.min(ya,yb)>ly+F.lab[0]||Math.max(ya,yb)<ly-F.lab[1]})
       &&tops.every(([a,b,t])=>under(y0,y1,a,b,t-6));
-    let y0,y1,moon=null;
+    let y0,y1,moon=null,ok=true;
     if(moonXY&&moonOk(...moonXY)){
       const[mx,my]=[moonXY[0],moonXY[1]+F.seat],near=Math.abs(mx-x0),far=Math.abs(x1-mx);
       /* a gentle climb through the disc, steeper out of a low moon so she rises into open sky, and
@@ -10048,7 +10061,8 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
         const ys=[mx-moonR-reach,mx,mx+moonR+reach].map(x=>yAt(a,b,x));return ys.every(y=>y<my-moonR-F.over)||ys.every(y=>y>my+moonR+F.under)};
       const line=([dy,c])=>[clamp(yMid+dy+c*W/2,yTop,yLow),clamp(yMid+dy-c*W/2,yTop,yLow)];
       const ls=[[0,.07],[-8,.07],[8,.07],[-14,.05],[14,.05],[0,.02],[-20,.03],[-26,.02],[-32,.02],[-38,0]].map(line);
-      [y0,y1]=ls.find(([a,b])=>clear(a,b)&&offMoon(a,b))||ls.find(([a,b])=>clear(a,b))||ls[7];
+      const pick=ls.find(([a,b])=>clear(a,b)&&offMoon(a,b))||ls.find(([a,b])=>clear(a,b));
+      ok=!!pick;[y0,y1]=pick||ls[7];
     }
     const k=(y1-y0)/(x1-x0),tilt=Math.atan(k)*180/Math.PI+d*F.lean(g);
     /* her box with her seat at x, y, as she is drawn there: turned the way she flies, and tilted */
@@ -10072,7 +10086,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       rest=spots.find(ok)||[W*(d>0?.62:.38),yMid-4];
       box=boxAt(...rest).map((v,i)=>v+(i<2?-2:2));
     }
-    return{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box};
+    return{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box,ok};
   };
   const witchFly=p=>flyDraw(p),santaFly=p=>flyDraw(p);
   const flyDraw=p=>{
@@ -12252,7 +12266,15 @@ function pnPondScene(c){
      the palms' crowns, and through the moon when a line can cross it there, and the bats hunt round the roof
      and over the crowns, never down past the eaves */
   const wLow=GY-100,palmTops=tops.slice(1),eaveY=hy+u(BH.eave)-2,witch=witchPlan(17,wLow,(x,y)=>y<wLow&&palmTops.every(([a,b,t])=>x+moonR<a||x-moonR>b||y+moonR<t),palmTops);
-  const santa=santaPlan(17,wLow,(x,y)=>y<wLow&&palmTops.every(([a,b,t])=>x+moonR<a||x-moonR>b||y+moonR<t),palmTops);
+  /* Josh, December 13 2026: "the santa really should be behind the house, vs. in front. The small size makes him
+     look tiny." In front of the roof a sleigh that small is a toy. Behind the house it is a long way off. So he
+     flies on the sky's sheet, behind the house and the palms, over the ridge with a little sky under his runners
+     where the sky above the roof has room for him under the sunrise and sunset times, and through the moon when
+     it stands up there. When it has no room (the moon has stepped the times down their corners, or a wide window
+     crops the sky) he takes the witch's lower band and passes behind the roof */
+  const ridgeY=hy+u(BH.ridge),santaMoon=(x,y)=>y<wLow&&palmTops.every(([a,b,t])=>x+moonR<a||x-moonR>b||y+moonR<t);
+  const santaHigh=xmasOut?santaPlan(17,ridgeY-5.6,santaMoon,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]):null;
+  const santa=santaHigh&&!santaHigh.ok?santaPlan(17,wLow,santaMoon,palmTops):santaHigh;
   const bats=batN?batColony(8,(x0,x1)=>Math.min(GY-40,eaveY,...palmTops.filter(([a,b])=>x1>a&&x0<b).map(t=>t[2])),batKeep(witch??null),beat=>pnRigBat(beat)):"";
 
   /* a moon whose disc is behind the house is not drawn at all, so its haze cannot spill round the roof
@@ -12311,11 +12333,11 @@ function pnPondScene(c){
       ${tex?`<pattern id="paper" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${paperTex()}" width="160" height="160"/></pattern>`:""}
     </defs>
     ${grisGlow?grisGlow.sky:""}${houseSun}${skyOver?"":sunBody+moonShown+sideSky}`;
-  sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds};
+  sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+santaFly(santa)};
   const landPaint=()=>{sheet("sceneNear").innerHTML=`${lawn}${grisGlow?grisGlow.lawn:""}${farWood}${house}${xmas}${gris}${sunGlint}${patio}${sunGround}${boards}${fireLight}${chairsBack}${fireStill}${chairs}${tub}${tree}${swagMid}${peek}`;
   document.getElementById("sceneLift").innerHTML=grassLift+PALMS.map(palmLift).join("");
   sheet("sceneFront").innerHTML=fence+garland+reindeer+(guttering?"":pumpkins)+gateKid+(guttering?"":gateLanterns);
-  sheet("sceneFx").innerHTML=fireWash+fireFlame+(guttering?pumpkins+gateLanterns:"")+hawk+bats+witchFly(witch)+santaFly(santa)+(nearRainL?`<defs>${nearRainL.defs}</defs>${nearRainL.drops}`:"")+tubFx};
+  sheet("sceneFx").innerHTML=fireWash+fireFlame+(guttering?pumpkins+gateLanterns:"")+hawk+bats+witchFly(witch)+(nearRainL?`<defs>${nearRainL.defs}</defs>${nearRainL.drops}`:"")+tubFx};
   const waterPaint=()=>{sheet("sceneWater").innerHTML=`
       ${glowK>.02?`<g data-light="side-wash" mask="url(#pnFadeIn)"><rect x="${f1(-12)}" y="${f1(Y(14))}" width="${W+24}" height="${f1(sandY-Y(14))}" fill="url(#pnSideWash)" opacity="${(.3*glowK).toFixed(2)}"/>`
         +`<rect x="${f1(-12)}" y="${f1(Y(14))}" width="${W+24}" height="${f1(hy-Y(14)+1)}" fill="url(#pnSideWash)" clip-path="url(#pnHouseClip)" opacity="${(.32*glowK).toFixed(2)}"/></g>`:""}
@@ -17033,6 +17055,27 @@ let PAINT=Promise.resolve(),PAINT_DONE=()=>{};
 function paintBegin(){PAINT_DONE();PAINT=new Promise(r=>PAINT_DONE=r)}
 function paintSoon(gen,fn){requestAnimationFrame(()=>{if(gen===RENDER_GEN)fn()})}
 function paintAfter(gen,fn){requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(gen===RENDER_GEN)fn()})))}
+/* The hourly chart's rain number. Until December 13 2026 it was stamped on every fourth hour that was likely
+   (40% and up), and dropped wherever a taller bar stood beside it. So on a night that built from 40% to 95%
+   Beaufort's chart printed "52%" on a middling bar with the tall bars beside it bare, and the farm's and the
+   coast's wet nights printed nothing. Now each wet stretch (the hours at 40% or more that stand side by side)
+   has one number, on its highest bar, the first of them when several tie. Each stretch is handed back as the
+   hours that may carry it, the highest first, and only those within twelve points of the top, so a number is
+   never printed on a bar well under the stretch's own peak. The stretches come wettest first, and the chart
+   stops at the first one it has no room to number, so a lesser shower is never the only number beside a
+   bigger one that went without. Pure, and test.mjs runs it. */
+function oddsPeaks(pop){
+  const out=[],n=pop.length,wet=i=>pop[i]!=null&&pop[i]>=40;
+  for(let i=0;i<n;i++){
+    if(!wet(i))continue;
+    let j=i;while(j+1<n&&wet(j+1))j++;
+    let top=0;for(let k=i;k<=j;k++)top=Math.max(top,pop[k]);
+    const c=[];for(let k=i;k<=j;k++)if(pop[k]>=top-12)c.push(k);
+    out.push(c.sort((a,b)=>pop[b]-pop[a]||a-b));
+    i=j;
+  }
+  return out.sort((a,b)=>pop[b[0]]-pop[a[0]]||a[0]-b[0]);
+}
 function render(d,live,savedAt=0){
   const gen=++RENDER_GEN;
   paintBegin();
@@ -17271,7 +17314,7 @@ function render(d,live,savedAt=0){
   }
   let bars="",odds="",dots="",labels="";
   const hiI=kt.length?kn.indexOf(Math.max(...kt)):-1,loI=kt.length?kn.indexOf(Math.min(...kt)):-1;
-  const oddsAt=[];
+  const barW=Math.min(15,(W-2*pad)/(n-1)*.8);
   for(let i=0;i<n;i++){
     if(h.pop[i]>=5){
       /* The scale is untouched: the height of a bar is still the odds. What changed is
@@ -17285,13 +17328,8 @@ function render(d,live,savedAt=0){
          one liberty taken with the scale: under about eleven percent the true height is
          less than five units, and a trace is a trace at any of them. */
       const bh=Math.max(5,h.pop[i]*.42);
-      const barW=Math.min(15,(W-2*pad)/(n-1)*.8);
       bars+=`<rect x="${(X(i)-barW/2).toFixed(1)}" y="${(base-bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(3,bh*.3).toFixed(1)}" fill="${css.water}" opacity="${(.48+Math.min(h.pop[i],60)/60*.36).toFixed(2)}"${rvAt(X(i),"rise")}/>`;
       taken.push([X(i)-barW/2,base-bh,X(i)+barW/2,base]);
-      /* i%4 is a subset of i%2, so every fourth hour the temperature label landed on the
-         same x and its paper halo punched a hole straight through this number */
-      if(h.pop[i]>=40&&i%4===2&&i!==hiI&&i!==loI)
-        oddsAt.push([i,base-bh-5]);
     }
     /* an hour is 11px at 320 and a label 18, so the regular hour beside NOW gives way to it */
     labels+=`<span class="${i===nowI?"mark":""}" style="left:${(X(i)/W*100).toFixed(3)}%">${i===nowI?"NOW":i%3===0&&Math.abs(i-nowI)>1?hh(h.time[i]):""}</span>`;
@@ -17325,13 +17363,18 @@ function render(d,live,savedAt=0){
     dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${tempColor(h.temp[i])}" opacity=".8"${rvAt(x,"dot")}/>
       <text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="Spline Sans Mono,ui-monospace,monospace" font-size="14.03" fill="${css.soft}" ${halo}${rvAt(x,"label")}>${t}</text>`;
   }
-  for(const [i,y] of oddsAt){
-    const x=X(i),b=box(x,y,12.2,h.pop[i]+"%"),ys=[yAt(b[0]),yAt(x),yAt(b[2])];
+  /* One rain number for each wet stretch, on its highest bar (oddsPeaks). It goes over that bar and over any
+     taller bar its own width reaches, and takes the stretch's next highest hour when something is in its way */
+  for(const run of oddsPeaks(h.pop)){let put=false;for(const i of run){
+    const txt=h.pop[i]+"%",hw=(txt.length*12.2*.6+5)/2,x=clamp(X(i),hw+1,W-hw-1);
+    let top=5;for(let k=0;k<n;k++)if(h.pop[k]>=5&&X(k)+barW/2>x-hw&&X(k)-barW/2<x+hw)top=Math.max(top,h.pop[k]*.42);
+    const y=base-top-5,b=box(x,y,12.2,txt),ys=[yAt(b[0]),yAt(x),yAt(b[2])];
     /* the bar already says the odds, so a number the line would strike through is dropped */
     if(hit(b)||Math.min(...ys)<b[3]+3&&Math.max(...ys)>b[1]-3)continue;
     taken.push(b);
     odds+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="Spline Sans Mono,ui-monospace,monospace" font-size="12.2" fill="${css.wink}" ${halo}${rvAt(x,"label",240)}>${h.pop[i]}%</text>`;
-  }
+    put=true;break;
+  }if(!put)break}
   for(const [x0,x1] of nightTags){
     /* The band and the moon already say it is dark, so the words went and the moon stays. It
        is placed last, against its own box: centred on its band if it can be, otherwise it

@@ -1244,8 +1244,8 @@ from November 18, on the place's own calendar), and the weather still runs him. 
 downwind, quicker in a blow, once in each cycle of about 45 to 50 seconds on a phone, the first crossing 2.4 seconds
 after the app opens (`WITCH_RUN`, shared, because the two are never out in the same month), through the moon when a
 straight line can cross it in open sky and well clear of it when not, clear of the sunrise and sunset times and above
-what stands up into his sky. Over the ridge at the farm, in front of the lit roof at the house (the sky there is
-small, as it is for the witch), and over the oak, the palmettos, the bridge and the steeples at Beaufort. He is out
+what stands up into his sky. Over the ridge at the farm, behind the house at Porters Neck (below), and over the oak,
+the palmettos, the bridge and the steeples at Beaufort. He is out
 once the sun is 3° under (`santaPlan`), so from a little after sunset to a little before sunrise: about 5:20 in the
 evening to 6:50 in the morning in mid-December. Snow is his weather and he flies in any of it. A storm, thunder
 overhead, anything heavier than light rain, freezing rain and fog keep him in. By day he is not out. That was a
@@ -1268,6 +1268,18 @@ says he is out (`santa: true`) and writes a picture of him at the middle of it (
 tools/rig.mjs santa` shows him close up and at phone size. `tools/webkit.mjs` has December cases (`coast-christmas`,
 `farm-christmas`, `bft-christmas` and `bft-jets`): on December 12 2026 they idled at 60, 59.5, 60 and 60 frames a second and
 opened at 56 to 58.
+
+**At the house Santa flies behind it.** For his first day he flew in front of the roof, the way the witch does, because
+the sky over the house is small. Josh, December 13 2026: "one tweak in Wilmington, the santa really should be behind
+the house, vs. in front. The small size makes him look tiny." In front of the roof a sleigh that small is a toy.
+Behind the house it is a long way off. So at the house he is on the sky's sheet (`#sceneSky`, with the clouds, behind
+the house and the palms), and his line keeps over the ridge with a couple of units of sky under his runners
+(`santaHigh`: the band's foot is `ridgeY-5.6`, and the roof is one of the things his line keeps over), under the
+sunrise and sunset times, and through the moon when it stands up there. That band is about eight units deep on a
+phone, so he flies nearly level. When no line fits it (`ok` from `flyPlan`: the moon has stepped the times down
+their corners, or a wide window crops the sky), he takes the witch's lower band and passes behind the roof, in view
+at the sides. The witch still flies in front of the roof. `tools/scene.mjs` fails a house scene whose Santa is not
+on the sky's sheet.
 
 **Left out, and why.** The golf cart (`pnCart` is kept, placed nowhere): at this crop both edges are palms and
 there is no honest place to park it. The neighbours' houses and the pines, which made the house read as
@@ -1760,7 +1772,7 @@ history. `TZ=America/New_York node tools/pond.mjs` shoots the house in every mom
 `tools/scene.mjs` is for anything that moves. Fifty-three scenes force the light
 and weather that are hard to wait for. Eight are Christmas (the Griswolds' house by night and by day, and
 the farm's tree and Hermey by day and by night; then Santa's: Christmas Eve under the full moon at both
-places, a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
+places (at the farm with the moon on the sunrise time, which steps up over it), a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
 from the west and one from the east, the evening and the morning golden hours, a warm clear night
 after the strands are off, a storm, a fog morning, drizzle against a downpour, freezing rain, a
 night of rain and thunder nearby. Seven are the ridge: by day, at golden hour, by evening with the
@@ -2688,6 +2700,26 @@ The fuller scene earns its playfulness from the existing drawings and their beha
   AFTER DARK went: the band and the moon already say it, so the moon has only its own box). The high always
   keeps the space above its dot; now or the low take the space under their own dot when the
   space above is taken. Check it at 320, 375, 393 and 430, not only at one width.
+- **The times step clear of the moon.** At the farm and at Beaufort the sunrise and sunset times sit beside the feet
+  of the sun's dotted path, and the sun passes beside them, clear of its disc by design. The moon keeps its own path,
+  and low in the east or the west it stood right behind one: on Christmas Eve 2026 the full moon rose through
+  `7:36a` at the farm and `7:22a` at Beaufort, and for a couple of hours the digits were written across its face
+  (found on the December 13 2026 refinement pass, in the pictures made for Santa). So when a drawn moon's disc comes
+  within 3 units of either word, both step up together to just over its top (`labLift`), level as they always are,
+  and never over the frame's top. It is worked out before anything reads where the times are, so the bats, the
+  witch and Santa keep off the words where they now stand. The house places its own times (`skyLabs`). Both scene
+  checkers fail a time written on the moon's disc, and each has a night with the moon on the sunrise time
+  (`65-ridge-christmas-eve-moon`, Beaufort's `christmas-eve-moon`).
+- **One rain number for each wet stretch, on its highest bar.** The hourly chart used to stamp the odds on every
+  fourth hour that was likely (40% and up), and drop any number a taller bar stood beside. On December 13 2026,
+  a night building from 40% to 95%, Beaufort's chart printed `52%` on a middling bar with the tall bars beside it
+  bare, and the farm's and the coast's wet nights printed nothing. Now each wet stretch (the likely hours that stand
+  side by side) has one number, on its highest bar, the first of them when several tie (`oddsPeaks`, pure and
+  tested). It is placed over that bar and any taller bar its own width reaches, takes the stretch's next highest
+  hour when a temperature label or the line is in its way, and is never printed on a bar more than twelve points
+  under its stretch's peak. The wettest stretch is numbered first, and the chart stops at the first stretch it has
+  no room to number, so a lesser shower is never the only number beside a bigger one that went without. The bars
+  are unchanged, and the slider still reads every hour.
 - **A sideways swipe on the picture changes place (October 22 2026).** The address tap still
   steps to the next place. A finger, a mouse or a trackpad drag on the picture itself slides
   it: left brings the next place, right the previous, and the three wrap. The picture follows

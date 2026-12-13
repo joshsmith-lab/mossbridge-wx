@@ -183,7 +183,7 @@ CASES.push(C("christmas-day", "2026-12-12T12:30:00", .4, "a December noon: the d
   { baseTemp: 60, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 330, nowGust: 12, nowUv: 2.6, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 /* Santa over the river on the nights the outdoor Christmas is up (Josh, December 12 2026: "santa in all scenes
    btw."), here under Christmas Eve's full moon */
-CASES.push(C("christmas-eve-moon", "2026-12-24T21:00:00", .5, "Christmas Eve under the full moon: Santa and the team across it, over the oak and the bridge",
+CASES.push(C("christmas-eve-moon", "2026-12-24T21:00:00", .5, "Christmas Eve, the full moon low over the oak where the sunrise time sits: both times step up over it, and Santa is over the oak and the bridge",
   { baseTemp: 54, nowTemp: 50, feels: 48, rh: 70, isDay: 0, code: 0, cloud: 6, nowWind: 7, nowDir: 300, nowGust: 11, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:22", sunset: "17:23", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 CASES.push(C("november-morning", "2026-11-01T09:30:00", .5, "the morning of November 1: every decoration down",
   { baseTemp: 64, nowTemp: 60, feels: 60, rh: 70, isDay: 1, code: 1, cloud: 18, nowWind: 6, nowDir: 30, nowGust: 10, nowUv: 2, uvMax: 4, windAmp: 5, gustAmp: 8, sunrise: "06:41", sunset: "17:28", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
@@ -481,6 +481,16 @@ for (const cs of CASES.filter((c) => !ONLY.length || ONLY.some((o) => c.name.inc
     if (process.env.PORCH_BFT_SAID) console.log(`  said: ${lane.said}`);
     if (process.env.PORCH_BFT_ANIMS) console.log(`  animations: ${info.byName}`);
     if (info.running > 120) errs.push(`${info.running} animations running, over the scenes' ceiling of 120`);
+    /* a sunrise or sunset time is never written across the moon's face (December 13 2026): on Christmas Eve the full
+       moon rose through "7:22a", and both times step up over it now */
+    { const onMoon = await page.evaluate(() => {
+      const svg = document.getElementById("sceneSvg"), M = svg.getScreenCTM(), m = document.querySelector(".scene [data-disc]");
+      if (!m) return [];
+      const [x, y, r] = m.dataset.disc.split(" ").map(Number), cx = M.a * x + M.e, cy = M.d * y + M.f, R = r * M.a;
+      return [...document.querySelectorAll(".scene text.suntime")].filter((t) => { const b = t.getBoundingClientRect();
+        return Math.hypot(Math.min(Math.max(cx, b.left), b.right) - cx, Math.min(Math.max(cy, b.top), b.bottom) - cy) < R; }).map((t) => t.textContent);
+    });
+      if (onMoon.length) errs.push(`the time ${onMoon.join(" and ")} is written on the moon's disc`); }
     /* the sky's flyers, where the case says who is up: the pair of Hornets by day, Santa on the December nights */
     if (cs.sky && !process.env.PORCH_BFT_PRM) for (const [who, o] of [["jets", { sel: ".scene .bft-flyover", parts: '[data-species="fa-18a-hornet"]', anim: "bftFlyover", frac: 1 / 3, run: "jet", shotAt: .5 }],
       ["santa", { sel: '.scene [data-fly="santa"]', parts: null, anim: "witchCross", frac: .22, run: "witch", shotAt: .5 }]]) {
