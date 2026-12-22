@@ -9898,14 +9898,16 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
     return `<g data-bloom="azalea">${inkUnit(leaves,{leaf:tone("#5E8A4A"),ink:lineC,shade:shadeC,lit:litC,litOp:.3*litK,shadeOp:.3*shadeK},{light:[0,-1],line:.9})}${dots.flatMap((c,ci)=>c.map((d,i)=>d?`<path d="${d}" fill="${tone(AZALEA[ci][i])}"/>`:"")).join("")}</g>`};
   const cloudAt=(x,y,s,seed)=>[part(scallop(x,y,36*s,7.5*s,15,seed,{flat:.78,bulge:.64}),"body"),part(scallop(x-6*s,y-6.4*s,17*s,6.4*s,9,seed+5,{flat:.55}),"body"),
     part(scallop(x+12*s,y-4.6*s,10*s,4.6*s,7,seed+8,{flat:.55}),"body")];
-  const cloudBank=yb=>{
+  const bankRuns=[];   /* each row's drift, for a place that turns the sheet it is on rather than the row */
+  const cloudBank=(yb,sheets)=>{
     const rows=pnArc?[[.55,[[.06,18,1.05,3],[.95,21,1.1,11]]],[.22,[[.27,0,.85,23],[.74,1,.9,31]]],[.03,[[.12,37,.8,47],[.9,41,.75,53]]]]
       :[[.72,1.4,118,51,2,3],[.4,1.28,114,13,19,18],[.02,.9,122,64,34,30]].map(([m,s,step,x0,dy,sd])=>{const q=mulberry(sd),out=[];
         for(let x=x0-step,i=0;x<W+step*.8;x+=step,i++){const jx=q()*16-8,js=.92+q()*.16,jy=q()*4-2;out.push([(x+jx)/W,dy+jy,s*js,sd+i*7])}return[m,out]});
     const rush=clamp(1+wind/11,1,4.2),rev=windFrom>180?"alternate-reverse":"alternate";
     return rows.map(([m,row],i)=>{const c=storm?mix("#74858F","#4F606C",m):mix("#F2F1EA",wet?"#A9B7BD":"#BCC8CC",m),dur=Math.round((130-i*24)/rush);
-      return `<g class="drift" data-cloud-bank="${i}" style="animation:bankDrift ${dur}s ease-in-out infinite ${rev};${phase(dur*2)}">${inkUnit(row.flatMap(([fx,dy,s,sd])=>cloudAt(W*fx,yb+dy,s,sd)),
-        {body:mix(tone(c),skyS[1],nightK*.6+.12),ink:mix(lineC,skyS[1],storm?.25:.5),shade:mix(shadeC,skyS[1],.3),lit:nightK>.5?"#A9BCCB":"#FFFFFF",litOp:storm?.18:.6-.35*nightK,shadeOp:storm?.45:.26},{light:[0,-1],line:.9,heavy:.4,shade:3})}</g>`}).join("")};
+      bankRuns[i]=`bankDrift ${dur}s ease-in-out infinite ${rev}`;
+      return `<g ${sheets?"":`class="drift" style="animation:${bankRuns[i]};${phase(dur*2)}" `}data-cloud-bank="${i}">${inkUnit(row.flatMap(([fx,dy,s,sd])=>cloudAt(W*fx,yb+dy,s,sd)),
+        {body:mix(tone(c),skyS[1],nightK*.6+.12),ink:mix(lineC,skyS[1],storm?.25:.5),shade:mix(shadeC,skyS[1],.3),lit:nightK>.5?"#A9BCCB":"#FFFFFF",litOp:storm?.18:.6-.35*nightK,shadeOp:storm?.45:.26},{light:[0,-1],line:.9,heavy:.4,shade:3})}</g>`});};
   const sunBody=body;body+=moonBody;
   /* The moon keeps its own path, not the sun's dotted one, and low in the east or the west it stood right behind
      a time: on Christmas Eve 2026 the full moon rose through "7:36a" at the farm and "7:22a" at Beaufort, and
@@ -10589,7 +10591,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
   const sceneGen=RENDER_GEN;
   requestAnimationFrame(()=>{
   if(sceneGen!==RENDER_GEN)return;
-  SCENE_DRAW++;pondFit();for(const el of document.querySelectorAll(".scene > .scene-layer,.scene > .scene-lift"))el.style.visibility="";
+  SCENE_DRAW++;pondFit();for(const el of document.querySelectorAll(".scene > .scene-layer,.scene > .scene-lift"))el.style.visibility=el.style.animation="";
   /* the moving layer is Beaufort's alone; every other scene draws in one sheet, but the house, which writes its
      own (pnPondScene) and leaves them up under its next paint until that is written */
   if(LOC.scene!=="lowcountry")for(const id of LOC.view==="pond"?["sceneMoss"]:["sceneSky","sceneMoss","sceneNear","sceneLift","sceneFx"])document.getElementById(id).innerHTML="";
@@ -11099,7 +11101,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
           inkUnit(propCloud(sd),{body:"url(#cloudInk)",ink:mix(lineC,skyS[1],.45),shade:mix(shadeC,skyS[1],.4),lit:litC,litOp:.5*litK,shadeOp:.28},{s,light:[0,-1],line:.9,heavy:.4}))}</g>`;
       }
     }
-    if(overcast)sceneClouds=cloudBank(30);
+    const bank=overcast?cloudBank(30,true):null;
     const lowSun=sunXY&&sunAltDeg<14&&veil<.7;
     const bloom=lowSun?`<ellipse cx="${sunXY[0].toFixed(1)}" cy="${sunXY[1].toFixed(1)}" rx="${(W*.4).toFixed(0)}" ry="95" fill="url(#bloom)" opacity="${(.42*(1-veil)).toFixed(2)}"/>`:"";
     let motes="";
@@ -11147,7 +11149,12 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
         farmField=`<path d="${d}" fill="url(#meadow)"/>${texOn?`<path d="${d}" fill="url(#paper)" opacity="${(.8*paperK).toFixed(2)}"/>`:""}<path d="${top}" fill="none" stroke="${mix(lineC,groundTop,.3)}" stroke-width=".8"/>`}}
 
     document.getElementById("sceneSvg").setAttribute("viewBox",`0 0 ${W} ${H}`);
-    document.getElementById("sceneSvg").innerHTML=`
+    /* On a grey day the bank of cloud drifts, and in the farm's one sheet that had WebKit repaint the ridge, the barn
+       and the house with it on every frame: 51 frames a second in heavy snow against 60, at twice the GPU (December 22
+       2026). So then, and only then, the picture is four sheets, back to front as it was in one: the far sky
+       (#sceneSvg), the bank's two far rows (#sceneSky) and its near one (#sceneMoss), and the rest of the farm
+       (#sceneNear). The bank's sheets slide whole, which the compositor does with nothing painted again */
+    const farmSky=`
       <defs>
         <radialGradient id="sunglow"><stop offset="0" stop-color="#FFD86E" stop-opacity=".55"/><stop offset=".42" stop-color="#FFCB55" stop-opacity=".22"/><stop offset="1" stop-color="#FFC94F" stop-opacity="0"/></radialGradient>
         <radialGradient id="moonglow"><stop offset="0" stop-color="#EAF2FF" stop-opacity=".42"/><stop offset="1" stop-color="#EAF2FF" stop-opacity="0"/></radialGradient>
@@ -11180,7 +11187,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       ${nySky}
       ${ridgeFolds.slice(0,2).join("")}
       ${sunBody}
-      ${sceneClouds}
+      `,farmLand=`
       ${bats}
       ${ridgeFolds.slice(2).join("")}
       ${fog?`<rect x="0" y="${(base-rTop*.72).toFixed(1)}" width="${W}" height="${(rTop*.72+8).toFixed(1)}" fill="url(#fogveil)"/>`:""}
@@ -11208,6 +11215,13 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       ${bloom}${motes}
       ${flies}
       ${sunTimes}`;
+    const farmSheet=(id,h)=>{const el=document.getElementById(id);el.setAttribute("viewBox",`0 0 ${W} ${H}`);el.innerHTML=h};
+    farmSheet("sceneSvg",bank?farmSky:farmSky+sceneClouds+farmLand);
+    if(bank){
+      for(const [id,h,run] of [["sceneSky",bank[0]+bank[1],bankRuns[1]],["sceneMoss",bank[2],bankRuns[2]]]){
+        farmSheet(id,h);const el=document.getElementById(id),p=phase(parseFloat(run.split(" ")[1])*2);
+        el.style.overflow="visible";el.style.animation=PRM?"":run;el.style.animationDelay=p.split(":")[1]||""}
+      farmSheet("sceneNear",farmLand)}
     andThen(commit({sunAlt:sp.alt*180/Math.PI,moon:mph,moonUp:mp.alt>-.05}));return;
   }
 
@@ -12509,7 +12523,7 @@ function pnPondScene(c){
       sceneClouds+=`<g class="drift" style="animation:drift ${(110/rush).toFixed(0)}s ease-in-out infinite ${rev};${phase(Math.round(110/rush)*2)}">${inkAt(W*fx,y,s,sd%2?-1:1,
         inkUnit(propCloud(sd),{body:"url(#cloudInk)",ink:mix(lineC,skyS[1],.45),shade:mix(shadeC,skyS[1],.4),lit:litC,litOp:.5*litK,shadeOp:.28},{s,light:[0,-1],line:.9,heavy:.4}))}</g>`;
   }
-  if(overcast)sceneClouds=cloudBank(40);
+  if(overcast)sceneClouds=cloudBank(40).join("");
   const gullAt=PN_GULLS.at(W,GY);
   /* the house gull keeps a filled wing, a little long, with a small chest mark.
      The delay is the only timing written here. The beat itself is the shared wingBeat class. */
@@ -13132,7 +13146,7 @@ function lowcountryScene(c){
     for(const[fx,y,s,sd]of[[.42,GY-82,.92,4],[.74,GY-100,.7,11]].slice(0,cloud>40?2:1))
       sceneClouds+=`<g class="drift" style="animation:drift ${(110/rush).toFixed(0)}s ease-in-out infinite ${rev};${phase(Math.round(110/rush)*2)}">${inkAt(W*fx,y,s,sd%2?-1:1,
         inkUnit(propCloud(sd),{body:"url(#cloudInk)",ink:mix(lineC,skyS[1],.45),shade:mix(shadeC,skyS[1],.4),lit:litC,litOp:.5*litK,shadeOp:.28},{s,light:[0,-1],line:.9,heavy:.4}))}</g>`}
-  if(overcast)sceneClouds=cloudBank(30);
+  if(overcast)sceneClouds=cloudBank(30).join("");
   const blooms=flowering("azalea")?azaleas([[.02,1.1,0],[.075,.85,1],[.255,.95,2],[.3,.8,0]].map(([f,sc,col],i)=>[W*f,bankY+3+i%2*2,sc,60+i*11,col])):"";
   const lowSun=sunXY&&sunAltDeg<14&&veil<.7;
   /* with the sun behind the oak its bloom is the sky behind the crown (blAureole), not a wash over the leaves */
@@ -14672,7 +14686,7 @@ function stormPaint(model,d,sec,line){
     for(let st=0;st<=hi-lo&&mx==null;st+=4)for(const c0 of st?[mid-st,mid+st]:[mid])
       if(c0>=lo&&c0<=hi&&!(markBox&&c0+7>markBox[0]&&c0-7<markBox[1])){mx=c0;break}
     if(mx==null)continue;
-    nb+=`<g transform="translate(${mx.toFixed(1)},11)">${nightMoon(moonPhase(now),document.documentElement.dataset.theme==="dark")}</g>`;
+    nb+=`<g transform="translate(${mx.toFixed(1)},11)">${nightMoon(moonPhase(nowD),document.documentElement.dataset.theme==="dark")}</g>`;
   }
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   svg.innerHTML=`<defs>${defs}<linearGradient id="stormNight" x1="0" y1="0" x2="1" y2="0">

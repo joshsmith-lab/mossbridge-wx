@@ -3120,3 +3120,11 @@ shown as before-and-after pictures, and he picked "All eight".
 - **The torn edge** (`.sky::after`): the picture ends in a torn edge of the page's own paper, a still CSS mask. The farm
   and Beaufort carry five more units of ground under everything (`SCENE_FOOT`, and the early script's copy) so it never
   covers the hens' feet.
+
+**The farm's bank slides on sheets of its own.** The farm is one sheet, and the first build of the bank drifted in it, so
+WebKit repainted the ridge, the barn and the house with every step of a cloud: 51 frames a second in heavy snow against
+60, at twice the GPU (`tools/webkit.mjs`'s `farm-snow` and `farm-grey`). So on a grey day, and only then, the farm is four
+sheets, back to front as it was in one: the far sky (`#sceneSvg`), the bank's two far rows (`#sceneSky`) and its near one
+(`#sceneMoss`), and the rest (`#sceneNear`). The bank's sheets are turned whole (`bankRuns`), which paints nothing again:
+60 frames a second and the GPU back where it was. The storm card's chart keeps `now` as a number and its moon is read off
+`nowD`, the date: given the number, the card threw partway through its paint on any stormy night.

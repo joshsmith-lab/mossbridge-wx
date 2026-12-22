@@ -1135,7 +1135,7 @@ for (const cs of cases) {
     // supposed to be ankle deep in it.
     if (cs.loc === "sp") {
       const swimming = await page.evaluate(() => {
-        const svg = document.getElementById("sceneSvg");
+        const svg = document.querySelector(".scene");
         const water = svg.querySelector('path[fill="url(#waterband)"]');
         if (!water) return [];
         const w = water.getBoundingClientRect(), out = [];
@@ -1154,10 +1154,10 @@ for (const cs of cases) {
       // Grounded silhouettes need open landscape around them. In particular, the barn is
       // dark enough to turn a detailed deer or hen back into one large blob on a phone.
       const barnSmudges = await page.evaluate(() => {
-        const barn = document.querySelector("#sceneSvg .barn");
+        const barn = document.querySelector(".scene .barn");
         if (!barn) return [];
         const a = barn.getBoundingClientRect(), out = [];
-        for (const el of document.querySelectorAll("#sceneSvg [data-species]")) {
+        for (const el of document.querySelectorAll(".scene [data-species]")) {
           const species = el.getAttribute("data-species");
           if (!["deer", "fox", "owl", "hens"].includes(species)) continue;
           const b = el.getBoundingClientRect();

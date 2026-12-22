@@ -2176,7 +2176,8 @@ test("bats come out over both scenes on October nights, from sunset to dawn, and
   assert.match(html, /const lean=downwind\*clamp\(wind\*\.7,0,14\),drift=downwind\*clamp\(wind\*1\.3,0,26\);/);
   // at both scenes, in the sky: over the far ridge at the farm, over the treeline and what stands
   // on it on the coast, and off the sun and the moon, whatever size the moon is drawn
-  assert.ok(html.includes("${sceneClouds}\n      ${bats}\n      ${ridgeFolds.slice(2)"), "the farm's bats fly over the far ridge");
+  assert.ok(html.includes("farmLand=`\n      ${bats}\n      ${ridgeFolds.slice(2)"), "the farm's bats fly over the far ridge");
+  assert.ok(html.includes('farmSheet("sceneSvg",bank?farmSky:farmSky+sceneClouds+farmLand);') && html.includes('["sceneSky",bank[0]+bank[1],bankRuns[1]],["sceneMoss",bank[2],bankRuns[2]]'), "and on a grey day the bank slides on sheets of its own between the far sky and the farm");
   assert.ok(html.includes("${sceneClouds}\n    ${bats}\n    ${witchFly("), "the coast's bats fly over the far treeline");
   assert.match(html, /moonXY&&\[\.\.\.moonXY,moonR\+3\]/);
   // every draw is seeded and made before any gate, and the loops take their phase off the wall clock
@@ -7305,7 +7306,8 @@ test("the storybook refinement: icons, snow, grey skies, spring, Beaufort's ligh
   // 3. an overcast or a wet sky has clouds in it and no ghost of the sun; fog has neither
   assert.match(html, /const overcast=!fog&&\(cloud>85\|\|\(wet\|\|storm\)&&cloud>55\);/);
   assert.match(html, /if\(overcast&&up\)body=wet\|\|storm\?"":`<ellipse data-sun="veiled"/);
-  assert.equal(html.split("if(overcast)sceneClouds=cloudBank(").length - 1, 3, "at all three places");
+  assert.equal(html.split("if(overcast)sceneClouds=cloudBank(").length - 1, 2, "at the house and Beaufort");
+  assert.match(html, /const bank=overcast\?cloudBank\(30,true\):null/, "and at the farm, on sheets that slide whole");
 
   // 4. spring by the place: out of season nothing flowers, and never in the snow
   const blooms = new Function(`${html.match(/const mdOf=[^\n]*/)[0]}\n${html.match(/const inSeason=[^\n]*/)[0]}\n${html.match(/const BLOOM=[^\n]*/)[0]}\n${html.match(/const inBloom=[^\n]*/)[0]}\nreturn inBloom`)();
@@ -7325,6 +7327,7 @@ test("the storybook refinement: icons, snow, grey skies, spring, Beaufort's ligh
   assert.equal(new Set([.02, .3, .5, .7, .99].flatMap((f) => [lit({ fraction: f, phase: .2 }, 6), lit({ fraction: f, phase: .8 }, 6)])).size, 10, "every phase its own shape, waxing and waning");
   assert.match(html, /const tonightMoon=moonPhase\(now\);/);
   assert.doesNotMatch(html, /A 3\.6 3\.6 0 0 0 4\.6 0 Z/, "the crescent of every night is gone");
+  assert.match(html, /\$\{nightMoon\(moonPhase\(nowD\),/, "the storm chart's now is a number, and the moon is read off a date");
 
   // 7. the little suns stand beside the times at the farm and Beaufort too, and what flies keeps off them
   assert.match(html, /\$\{arcMark\(\.17,clock\(sunrise\),true\)\}\$\{arcMark\(\.83,clock\(sunset\),false\)\}<\/g>`;/);
