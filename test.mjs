@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v158/);
+  assert.match(worker, /mbwx-shell-v159/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -272,7 +272,7 @@ test("the hourly labels step aside instead of printing through each other", asyn
   // the night tag is decoration: it gives way to the numbers. The band and the moon already say
   // it is dark, so the words are gone and the moon is placed against its own box
   assert.match(html, /!hit\(\[c0-7,9,c0\+7,23\]\)\)\{cx=c0;break\}/);
-  assert.match(html, /<path d="M 4\.6 0 a 4\.6 4\.6 0 1 1-4\.6-4\.6 A 3\.6 3\.6 0 0 0 4\.6 0 Z"\/><\/g>`;/);
+  assert.match(html, /<g data-night-moon="1" transform="translate\(\$\{cx\.toFixed\(1\)\},16\)">\$\{nightMoon\(tonightMoon,dark\)\}<\/g>`;/);
   assert.doesNotMatch(html, /AFTER DARK<\/text>/);
 });
 
@@ -307,7 +307,7 @@ test("the page agrees with itself", async () => {
   assert.match(html, /now>=nextLight\.a\?"until "\+clock\(nextLight\.b\):spanTxt\(nextLight\.a,nextLight\.b\)/);
   // the lit side of the moon is the light side on both themes
   // (a pale moon, not the paper: #FFF6E2 on #FAFAF6 read as an empty ring)
-  assert.match(html, /\.moon-phase \.moon-lit\{fill:#F5E6B8\}/);
+  assert.match(html, /\.moon-phase \.moon-lit\{fill:#FAF1D2\}/);
   // a star on a line of type is left out
   assert.match(html, /function starsClearOfType\(\)/);
   // text boxes only, and each star placed from its own percentages so a second call agrees
@@ -710,10 +710,10 @@ test("it snows in Shady Spring", async () => {
   assert.doesNotMatch(html, /66:"Rain"|67:"Rain"/);
   // the icon ladder checks ice and snow before it falls through to rain
   assert.match(html, /glyphFor=w=>w>=95\?"storm":isIce\(w\)\?"ice":isSnow\(w\)\?"snow":w>=51\?"rain"/);
-  assert.match(html, /snow:`<path d="\$\{CLOUD\}"/);
+  assert.match(html, /snow:wiFlake\(6,17\.4\)/);
   // snow drifts rather than streaks, and takes six to nine seconds to cross the sky
-  assert.match(html, /const SNOWFALL=\{71:\[22,9,2\.4\]/);
-  assert.match(html, /@keyframes flake\{/);
+  assert.match(html, /const SNOWFALL=\{71:\[17,9,\.85\]/);
+  assert.match(html, /@keyframes snowFall\{to\{transform:translate3d\(0,var\(--sh\),0\)\}\}/);
   assert.match(html, /rf\.className="rainfx"\+\(snowing\?" snow":""\)/);
   // and the week's one-line brief no longer calls a heavy snow day "periods of rain"
   assert.match(html, /else if\(snow\)\{text=`\$\{code===75\|\|code===86\?"Heavy snow":"Snow"\}/);
@@ -732,8 +732,8 @@ test("and the rain is visible when it rains there", async () => {
   // Shady Spring's drops heavier to survive the mountain read as the app changing rather
   // than the weather, and the problem is not up here anyway.
   assert.doesNotMatch(html, /LOC\.scene==="ridge"&&!snowing/);
-  assert.match(html, /\(snowing\?weight:1\.2\*weight\)\.toFixed\(2\)\+"px"/);
-  assert.match(html, /const \[count,fallSec,weight\]=snowing\?\(SNOWFALL\[code\]\|\|SNOWFALL\[73\]\):\(RAIN\[code\]\|\|RAIN\[63\]\)/);
+  assert.match(html, /\(1\.2\*weight\)\.toFixed\(2\)\+"px"/);
+  assert.match(html, /const \[count,fallSec,weight\]=RAIN\[code\]\|\|RAIN\[63\];/);
   // and a nearer layer falls in front of the fold, pale where the layer behind it is dark
   assert.match(html, /@keyframes nearFall\{/);
   assert.match(html, /const nrK=clamp\(\(nrWeight-\.55\)\/\.7,0,1\)/);
@@ -1291,7 +1291,7 @@ test("plain-language and living-scene refinements stay in place", async () => {
   assert.match(html, /hasPop&&pop>=WEEK_WET\)text=/);
   // a missing sky is no glyph, never a sun; a week with no odds at all is not "mostly dry",
   // and the note never calls a weekend dry (see the weekend test)
-  assert.match(html, /\$\{sky\?icon\(code,16\):""\}/);
+  assert.match(html, /\$\{sky\?icon\(code\):""\}/);
   assert.match(html, /if\(!P\.some\(known\)\)return "rain odds unavailable";/);
   assert.doesNotMatch(html, /"mostly dry"|looks most likely/);
   // the tapped brief says nothing it was not told: no invented sky, no easy day on missing odds,
@@ -1994,7 +1994,7 @@ test("a cheesecloth ghost hangs in the farm's big hardwood and swings with the g
   const { html, scene, rig, agents, ctx, decorOf, farm, coast, keyframes } = await moreHalloween();
   // from the big left hardwood, inside its sway group, at the farm only (the oak has Ghostface)
   assert.ok(farm.includes("${tree(W*.055,1.3,.08,3,farmGhost)}"));
-  assert.ok(html.includes("const tree=(x,s,d,seed,extra=\"\",ci=0)=>`<g${treeAt(x)}>${propAt(propHardwood(seed,bare)"), "drawn inside the tree's own group");
+  assert.ok(html.includes("const tree=(x,s,d,seed,extra=\"\",ci=0)=>`<g${treeAt(x)}>${propAt(propHardwood(seed,bare&&!blossom)"), "drawn inside the tree's own group");
   assert.ok(!coast.includes("ghostIn("), "never at the coast");
   // it swings from its knot as far as the gusts say, in five mile an hour steps so the live paint
   // landing after the cache does not move it, and hangs still in a calm
@@ -2768,7 +2768,7 @@ test("light, motion and alerts stay tuned", async () => {
   assert.match(html, /renderSkyFx\(altDeg,c\.cloud_cover,c\.wind_direction_10m,wet,storm,c\.wind_speed_10m,c\.weather_code,now\)/);
   // rain is drawn from the code, not from one "it is wet" flag: a drizzle is not a downpour
   assert.match(html, /const RAIN=\{51:\[16,1\.55,\.55\]/);
-  assert.match(html, /const \[count,fallSec,weight\]=snowing\?\(SNOWFALL\[code\]\|\|SNOWFALL\[73\]\):\(RAIN\[code\]\|\|RAIN\[63\]\)/);
+  assert.match(html, /const \[count,fallSec,weight\]=RAIN\[code\]\|\|RAIN\[63\];/);
   // and it leans the way the clouds are already going
   assert.match(html, /const lean=clamp\(\(Number\(windSpd\)\|\|0\)\*\.62,0,18\)\*\(windDir>180\?-1:1\)/);
   assert.match(html, /rf\.style\.setProperty\("--rlean"/);
@@ -6337,7 +6337,7 @@ test("Beaufort is the third place: its readings, its scene in layers, its birds 
   assert.match(lc, /const vr=mulberry\(dir>0\?7741:7753\)/);
   const still = lc.slice(lc.indexOf("  svg.innerHTML=`"), lc.indexOf("  skyL.innerHTML=`")), moving = lc.slice(lc.indexOf("  fx.innerHTML=`"));
   assert.match(still, /\$\{flats\}\n    \$\{grassMud\}\n    \$\{palmTrunks\}\n    <path data-ground="land" d="\$\{landL\}"/);
-  assert.match(still, /\$\{grassFoot\}\$\{wrackSvg\}\n    \$\{oakShadow\}<g data-prop="live-oak">\$\{oakBack\}\$\{bftOakLight\("back"\)\}<\/g>/);
+  assert.match(still, /\$\{grassFoot\}\$\{wrackSvg\}\$\{blooms\}\n    \$\{oakShadow\}<g data-prop="live-oak">\$\{oakBack\}\$\{bftOakLight\("back"\)\}<\/g>/);
   assert.match(still, /<rect data-ground="water" x="0" y="\$\{yFar\}"/);
   assert.match(lc, /<path data-ground="mud" d="\$\{flatL\}"/);
   assert.match(lc, /`<path data-ground="mud" d="\$\{b\.fill\}" fill="url\(#lcbank\$\{i\}\)"\/>`/);
@@ -7127,7 +7127,7 @@ test("Porters Neck is the house from across the pond: it looks north, and its li
   // and what moves goes on its own, back to front as it was drawn in one: the palms and the fountain grass are boxes
   // the compositor sways, the flame, a guttering candle's pumpkin, the bats and the witch are #sceneFx, the light
   // on the ripples, the rain's rings and the fountain #sceneRipple, the gulls and the clouds #sceneSky
-  assert.match(html, /<div class="scene"><svg id="sceneSvg"[^>]*><\/svg><svg id="sceneSky" class="scene-layer"[^>]*><\/svg><svg id="sceneMoss" class="scene-layer"[^>]*><\/svg><svg id="sceneNear" class="scene-layer"[^>]*><\/svg><div id="sceneLift" class="scene-lift" aria-hidden="true"><\/div><svg id="sceneFront" class="scene-layer"[^>]*><\/svg><svg id="sceneFx" class="scene-layer"[^>]*><\/svg><svg id="sceneWater" class="scene-layer"[^>]*><\/svg><svg id="sceneRefl" class="scene-layer"[^>]*><\/svg><svg id="sceneRipple" class="scene-layer"[^>]*><\/svg><svg id="sceneTop" class="scene-layer"[^>]*><\/svg><\/div>/);
+  assert.match(html, /<div class="scene"><svg id="sceneSvg"[^>]*><\/svg><svg id="sceneSky" class="scene-layer"[^>]*><\/svg><svg id="sceneMoss" class="scene-layer"[^>]*><\/svg><svg id="sceneNear" class="scene-layer"[^>]*><\/svg><div id="sceneLift" class="scene-lift" aria-hidden="true"><\/div><svg id="sceneFront" class="scene-layer"[^>]*><\/svg><svg id="sceneFx" class="scene-layer"[^>]*><\/svg><svg id="sceneWater" class="scene-layer"[^>]*><\/svg><svg id="sceneRefl" class="scene-layer"[^>]*><\/svg><svg id="sceneRipple" class="scene-layer"[^>]*><\/svg><svg id="sceneTop" class="scene-layer"[^>]*><\/svg><div class="snow-front" id="sceneSnow" aria-hidden="true"><\/div><\/div>/);
   const skySheet = fn.slice(fn.indexOf('const skyPaint=()=>{sheet("sceneSvg").innerHTML=`'), fn.indexOf('  sheet("sceneSky").innerHTML='));
   assert.ok(skySheet.length > 1000, "the sky sheet's paint is extractable");
   assert.doesNotMatch(skySheet, /gulls|sceneClouds|palm|grass|fountain|bats|witchFly|breakUp|pondMoving|fireFlame|pumpkins|gateLanterns|heron|deer|animation/);
@@ -7266,4 +7266,73 @@ test("the pond sliders keep to their table, and the dogs are not drawn", async (
   assert.deepEqual(turtles({ snowing: true }), { heads: 0, bask: false, dim: false });
   assert.doesNotMatch(html, /pnDogsPlan|propPnHerder|propPnSpaniel|pnDoorShape|PN_DOGS|PN_HERDER|PN_SPANIEL|merle-herder|blenheim-spaniel|data-dogs|pn-wag|pnWag/);
   assert.match(html, /data-turtles="1"/);
+});
+
+/* The storybook refinement (Josh, December 22 2026: "All eight", from eight pictures he was shown) */
+test("the storybook refinement: icons, snow, grey skies, spring, Beaufort's lights, the moon, the suns and the torn edge", async () => {
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const agents = await readFile(new URL("AGENTS.md", root), "utf8");
+  assert.match(agents, /## The storybook refinement/);
+
+  // 1. the week's sky is drawn in the picture's ink, one drawing a glyph, and the row keeps its height
+  const g = vm.createContext({ Math });
+  vm.runInContext(`${html.slice(html.indexOf("const wiCloud="), html.indexOf("const dirTxt="))}\nglobalThis.G=GLYPHS;globalThis.icon=icon;`.replace(/isIce\(w\)/g, "[56,57,66,67].includes(w)").replace(/isSnow\(w\)/g, "[71,73,75,77,85,86].includes(w)"), g);
+  assert.deepEqual(Object.keys(g.G).sort(), ["cloud", "fog", "ice", "part", "rain", "snow", "storm", "sun"]);
+  assert.equal(new Set(Object.values(g.G)).size, 8, "eight different drawings");
+  for (const [k, v] of Object.entries(g.G)) { assert.doesNotMatch(v, /NaN|undefined/, k); assert.match(v, /class="wi-ink/, k); }
+  assert.ok(g.icon(95).includes(g.G.storm) && g.icon(66).includes(g.G.ice) && g.icon(0).includes(g.G.sun));
+  assert.match(html, /\.wk-icon\{height:20px;/);
+  assert.match(html, /html\[data-theme=dark\] \.wi\{--wi-ink:/);
+
+  // 2. snow is four sheets that slide by their own tile, never hundreds of animations, and none under PRM
+  const sheets = new Function(`${html.match(/const SNOW_SHEETS=\[[\s\S]*?\];/)[0]}return SNOW_SHEETS`)();
+  assert.deepEqual(sheets.map((x) => x.at), ["back", "back", "front", "front"]);
+  assert.match(html, /if\(snowing&&!PRM\)\{/);
+  assert.match(html, /\}else front\.innerHTML="";/);
+  const mul = html.match(/function mulberry\(a\)\{[\s\S]*?\}\}/)[0];
+  const tile = new Function(`${mul}${html.slice(html.indexOf("const snowTile="), html.indexOf("const snowSheets="))}return snowTile`)();
+  for (const S of sheets) {
+    const svg = decodeURIComponent(tile(S.w, S.h, 40, S.r, 7, 12));
+    const spots = [...svg.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)].map((m) => [+m[1], +m[2]]);
+    assert.equal(spots.length, 40);
+    assert.ok(spots.every(([x, y]) => x > S.r[0] && x < S.w - S.r[0] && y > S.r[0] && y < S.h - S.r[0]), "every flake is whole inside its tile, so the seam never cuts one");
+    assert.match(svg, /skewX\(-12\)/, "a flake leans back by what the fall leans, so it stays round");
+  }
+  // the white lawns are the falling snow's, and the farm's snowman keeps out of the scarecrow's month
+  assert.match(html, /const snowman=snowing&&!storm&&!halloween\?/);
+  assert.match(html, /lawnTop=snowing\?/);
+
+  // 3. an overcast or a wet sky has clouds in it and no ghost of the sun; fog has neither
+  assert.match(html, /const overcast=!fog&&\(cloud>85\|\|\(wet\|\|storm\)&&cloud>55\);/);
+  assert.match(html, /if\(overcast&&up\)body=wet\|\|storm\?"":`<ellipse data-sun="veiled"/);
+  assert.equal(html.split("if(overcast)sceneClouds=cloudBank(").length - 1, 3, "at all three places");
+
+  // 4. spring by the place: out of season nothing flowers, and never in the snow
+  const blooms = new Function(`${html.match(/const mdOf=[^\n]*/)[0]}\n${html.match(/const inSeason=[^\n]*/)[0]}\n${html.match(/const BLOOM=[^\n]*/)[0]}\n${html.match(/const inBloom=[^\n]*/)[0]}\nreturn inBloom`)();
+  assert.deepEqual(["2027-03-19", "2027-03-20", "2027-04-24", "2027-04-25", "2027-10-10"].map((d) => blooms("mb", "azalea", d)), [false, true, true, false, false]);
+  assert.deepEqual(["2027-03-09", "2027-03-10", "2027-04-14", "2027-04-15"].map((d) => blooms("bft", "azalea", d)), [false, true, true, false]);
+  assert.deepEqual(["2027-04-10", "2027-04-20", "2027-05-09"].map((d) => [blooms("sp", "daffodil", d), blooms("sp", "blossom", d)]), [[true, false], [true, true], [false, false]]);
+  assert.equal(blooms("sp", "azalea", "2027-04-10"), false);
+  assert.match(html, /const flowering=what=>!snowing&&inBloom\(LOC\.id,what,today\);/);
+
+  // 5. Beaufort's town light comes up with the dusk and holds still
+  const town = html.slice(html.indexOf("const townK="), html.indexOf("/* ── the near banks and the flats"));
+  assert.match(town, /const townK=clamp\(\(-\.83-sunAltDeg\)\/5,0,1\)\*\(fog\?\.45:1\);/);
+  assert.doesNotMatch(town, /animation|Math\.random|class=/);
+
+  // 6. the moon on the hours and beside Tonight is the real phase
+  const lit = new Function(`const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));${html.slice(html.indexOf("const moonLitPath="), html.indexOf("/* Tonight's moon, drawn"))}return moonLitPath`)();
+  assert.equal(new Set([.02, .3, .5, .7, .99].flatMap((f) => [lit({ fraction: f, phase: .2 }, 6), lit({ fraction: f, phase: .8 }, 6)])).size, 10, "every phase its own shape, waxing and waning");
+  assert.match(html, /const tonightMoon=moonPhase\(now\);/);
+  assert.doesNotMatch(html, /A 3\.6 3\.6 0 0 0 4\.6 0 Z/, "the crescent of every night is gone");
+
+  // 7. the little suns stand beside the times at the farm and Beaufort too, and what flies keeps off them
+  assert.match(html, /\$\{arcMark\(\.17,clock\(sunrise\),true\)\}\$\{arcMark\(\.83,clock\(sunset\),false\)\}<\/g>`;/);
+  assert.equal(html.split("const sunMark=").length - 1, 1, "one drawing of the sun");
+  assert.match(html, /\[x-55,y-11,x\+2,y\+3\]:\[x-2,y-11,x\+55,y\+3\]/);
+
+  // 8. the torn edge is a still mask in the page's paper, and the farm and Beaufort carry ground under it
+  assert.match(html, /\.sky::after\{content:"";[^}]*background:var\(--paper\);/);
+  assert.match(html, /const SCENE_FOOT=5;/);
+  assert.match(html, /\+\(760-W\)\*\.10\)\+5,cw=/, "the early script holds the same height");
 });

@@ -1851,7 +1851,7 @@ Since October 21 2026 the coast's twenty-seven cases in `tools/scene.mjs` are th
 Porters Neck), and `tools/egrets.mjs` went with the marsh; the marsh-only checks described below are in git
 history. `TZ=America/New_York node tools/pond.mjs` shoots the house in every moment.
 
-`tools/scene.mjs` is for anything that moves. Sixty scenes force the light
+`tools/scene.mjs` is for anything that moves. Sixty-five scenes force the light
 and weather that are hard to wait for. Seven are New Year's (see New Year, under Porters Neck). Eight are Christmas (the Griswolds' house by night and by day, and
 the farm's tree and Hermey by day and by night; then Santa's: Christmas Eve under the full moon at both
 places (at the farm with the moon on the sunrise time, which steps up over it), a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
@@ -3086,3 +3086,37 @@ its points are (`weekAt`), not at even column centres. Request ordering and aler
   fine on the same network. The fix under discussion is an NWS gridpoint fallback
   source: temperature, rain chance, wind, gusts and cloud all come through it, UV,
   the 15-minute nowcast and wave height do not.
+
+## The storybook refinement
+
+Josh, December 22 2026: "visual refinement pass please ... Suggest anything you think can improve the app visually
+... make proposals, and let me verify before changing anything." Eight ideas were drawn into a copy of the page and
+shown as before-and-after pictures, and he picked "All eight".
+
+- **The week's icons are in the picture's ink** (`GLYPHS`, `wiCloud`, `wiSun`, `wiDrop`, `wiFlake`): flat colour in an
+  ink line, a gold sun, cream clouds, blue drops, a slate storm cloud with a gold bolt. The colour is in the drawing,
+  so the row no longer turns red for storms or blue for rain. The ink turns with the theme through `.wi`'s variables.
+  A drawing is 25px in a 20px row, so the week kept its height.
+- **Snow you can see** (`SNOW_SHEETS`, `snowTile`, `snowSheets`). It was 22 to 64 small dots, each its own animation.
+  It is four sheets of seeded flakes, two behind the picture and the words and two in front of the picture
+  (`#sceneSnow`), each sliding down by its own tile, with one slow sway a pair: six animations in all. The wind leans
+  the fall in four-degree steps and each flake leans back by as much, so it stays round. The lawn at the house and the
+  banks at Beaufort are white while it snows, and the farm has a snowman (`propSnowman`) in the near field, in the
+  scarecrow's place and never in October. `node tools/rig.mjs snowman` shows him close up.
+- **Grey skies have clouds** (`overcast`, `cloudBank`). Over 85% cloud, or over 55% in rain or a storm, three rows of
+  the scene's own scalloped clouds lie across the sky, slate in a storm, drifting a few units with the wind
+  (`bankDrift`). Each row is one inked unit, so the bank is three units and three animations. The sun is a soft glow
+  behind them on a dry day (`data-sun="veiled"`) and is not drawn in rain, snow or a storm, where a pale ghost of it
+  used to stand. The moon goes behind them. Fog has no bank.
+- **Spring** (`BLOOM`, `inBloom`), on each place's own calendar: azaleas along the fence at Porters Neck March 20 to
+  April 24 and under the oak at Beaufort March 10 to April 14; at the farm daffodils March 25 to April 24 and redbud and
+  dogwood April 14 to May 8. The dates are the usual weeks and not a reading, like `leafSeason`. Nothing flowers in snow.
+- **Beaufort after dark** (`townLights`): a warm glow over the waterfront, its windows, and its light on the river. It
+  comes up from sunset over five degrees, is half as strong in fog, stays all night and does not move.
+- **The real moon** (`moonLitPath`): the 24-hour chart's night band and the Tonight card show the moon's own phase. The
+  chart's was a crescent every night, the full moon's included.
+- **The little suns** beside sunrise and sunset (`sunMark`) are at every place. At the farm and Beaufort each is on its
+  time's outer side, and the bats, the witch and the moon keep off it too (`timeBoxes`).
+- **The torn edge** (`.sky::after`): the picture ends in a torn edge of the page's own paper, a still CSS mask. The farm
+  and Beaufort carry five more units of ground under everything (`SCENE_FOOT`, and the early script's copy) so it never
+  covers the hens' feet.
