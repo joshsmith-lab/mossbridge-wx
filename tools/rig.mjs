@@ -16,7 +16,7 @@
  *
  *   node tools/rig.mjs pumpkin | lantern | lantern-lit | lumina | cornshock | bale | loft-head | ghostface | witch | trick-or-treater
  *   node tools/rig.mjs santa                                                             # Santa, the sleigh and the team
- *   node tools/rig.mjs cat | sheet-ghost | scarecrow
+ *   node tools/rig.mjs cat | sheet-ghost | scarecrow | snowman
  *   node tools/rig.mjs cat ".cat-tail=rotate(-17deg)"                                   # the tail at the top of its flick
  *
  * and so can the bat that flies over both scenes in October, in the air rather than on the grass,
@@ -120,6 +120,7 @@ const PROPS = {
   "sheet-ghost": ["cheesecloth", (c) => c.propCheeseclothGhost(), {}, [110, 175, 55, 12], { phone: 0.078, o: { line: 0.6, heavy: 0.3, shade: 0.8, lit: 0.5 },
     night: { ink: "#0A1020", shade: "#050A18", lit: "#B9CCEE", litOp: 0.4, dark: ["#15223D", 0.55] } }],
   scarecrow: ["scarecrow", (c) => c.propScarecrow(true), {}, [250, 270, 125, 262], { phone: 0.076, o: { line: 0.6, heavy: 0.3, shade: 0.8, lit: 0.5 } }],
+  snowman: ["snowman", (c) => c.propSnowman(), {}, [60, 80, 30, 74], { phone: 0.85, o: { line: 1, shade: 2.4 } }],
 };
 const prop = PROPS[name.toLowerCase()];
 const key = prop ? name : Object.keys(cast.rigs).find((k) => k.toLowerCase() === "rig" + name.toLowerCase() || k.toLowerCase().startsWith("rig" + name.toLowerCase().slice(0, 4)));

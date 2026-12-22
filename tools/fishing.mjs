@@ -253,7 +253,7 @@ try{
       }else{
         assert.deepEqual([...new Set(state.moonAnims)].sort(),["porchFishLeap","porchFishLeapDrops","porchFishLeapRing"],"the chart's fish have their own keyframes");
         assert.equal(state.moonAnims.length,state.fish.filter(f=>!f.still).length*3,"three animations a fish that leaps, none for one resting still");
-        const pondNames=await page.evaluate(()=>[...new Set([...document.querySelectorAll("#sceneSvg .fish-bite *")].flatMap(e=>e.getAnimations().map(a=>a.animationName)))].sort());
+        const pondNames=await page.evaluate(()=>[...new Set([...document.querySelectorAll(".scene .fish-bite *")].flatMap(e=>e.getAnimations().map(a=>a.animationName)))].sort());
         assert.deepEqual(pondNames,state.pond?["porchFishDrops","porchFishRing","porchFishRise"]:[],"the pond fish keeps its own clock");
       }
       assert.deepEqual(errors,[]);return{fish:state.fish.length,pond:state.pond};

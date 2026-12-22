@@ -48,6 +48,17 @@ const CASES = [
   { name: "coast-rain", loc: "mb", when: "2026-10-09T13:10:00", note: "rain under a full deck: the most cloud the sky draws",
     o: { baseTemp: 68, nowTemp: 66, feels: 66, rh: 94, isDay: 1, code: 63, cloud: 96, nowWind: 14, nowDir: 60, nowGust: 24, nowUv: 1.1, uvMax: 3, windAmp: 10, gustAmp: 16,
       sunrise: "07:12", sunset: "18:46", popCurve: () => 85, dailyPop: (p) => p.fill(85) } },
+  /* the storybook refinement (December 22 2026): the four sheets of snow over each picture, and the bank of cloud on
+     a grey day, which the farm paints in its one sheet */
+  { name: "farm-snow", loc: "sp", when: "2027-01-20T10:30:00", note: "heavy snow at the farm: the snow sheets, the bank of cloud, the snowman",
+    o: { baseTemp: 26, nowTemp: 27, feels: 15, rh: 90, isDay: 1, code: 75, cloud: 100, nowWind: 14, nowDir: 300, nowGust: 24, nowUv: 0, uvMax: 1, windAmp: 7, gustAmp: 11,
+      sunrise: "07:35", sunset: "17:30", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
+  { name: "farm-grey", loc: "sp", when: "2027-01-19T13:10:00", note: "97% cloud at the farm: the bank drifting",
+    o: { baseTemp: 44, nowTemp: 47, feels: 42, rh: 70, isDay: 1, code: 3, cloud: 97, nowWind: 9, nowDir: 250, nowGust: 16, nowUv: 1, uvMax: 2, windAmp: 5, gustAmp: 8,
+      sunrise: "07:36", sunset: "17:29", popCurve: () => 12, dailyPop: (p) => p.fill(12) } },
+  { name: "coast-snow", loc: "mb", when: "2027-01-20T10:30:00", note: "snow at the house",
+    o: { baseTemp: 26, nowTemp: 27, feels: 15, rh: 90, isDay: 1, code: 75, cloud: 100, nowWind: 14, nowDir: 20, nowGust: 24, nowUv: 0, uvMax: 1, windAmp: 7, gustAmp: 11,
+      sunrise: "07:14", sunset: "17:29", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
   { name: "coast-afternoon", loc: "mb", when: "2026-10-10T15:30:00", note: "partly cloudy, the ordinary afternoon",
     o: { baseTemp: 71, nowTemp: 75, feels: 75, rh: 55, isDay: 1, code: 2, cloud: 45, nowWind: 9, nowDir: 40, nowGust: 15, nowUv: 3.4, uvMax: 5, windAmp: 6, gustAmp: 10,
       sunrise: "07:13", sunset: "18:44", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },

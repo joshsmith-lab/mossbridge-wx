@@ -190,7 +190,7 @@ const CASES = [
     note: "sun low enough for the buck to come out: graze, ear flick, tail flick",
     o: { baseTemp: 72, nowTemp: 74, feels: 74, rh: 58, isDay: 1, code: 1, cloud: 12, nowWind: 6, nowDir: 290, nowGust: 10, nowUv: 1.4, uvMax: 8, windAmp: 6, gustAmp: 10,
       popCurve: () => 5, dailyPop: (p) => p.fill(10) } },
-  { name: "12-ridge-snow-day", loc: "sp", when: "2026-01-14T11:20:00",
+  { name: "12-ridge-snow-day", loc: "sp", when: "2026-01-14T11:20:00", look: { "[data-prop=snowman]": 1, "[data-cloud-bank]": 3, "[data-sun]": 0, ".snow-front i": 2 },
     note: "code 73: flakes drifting not streaking, dusting on the field, label says Snow",
     o: { baseTemp: 28, nowTemp: 27, feels: 18, rh: 84, isDay: 1, code: 73, cloud: 95, nowWind: 8, nowDir: 315, nowGust: 15, nowUv: 0.7, uvMax: 2,
       windAmp: 7, gustAmp: 12, sunrise: "07:36", sunset: "17:22",
@@ -323,6 +323,27 @@ const CASES = [
     o: { baseTemp: 62, nowTemp: 61, feels: 61, rh: 96, isDay: 0, code: 82, cloud: 97, nowWind: 15, nowDir: 210, nowGust: 26, nowUv: 0, uvMax: 5,
       windAmp: 12, gustAmp: 22, sunrise: "06:14", sunset: "20:26",
       popCurve: () => 92, dailyPop: (p) => p.fill(90) } },
+  /* The storybook refinement (Josh, December 22 2026): `look` is each new drawing and how many of it there should be */
+  { name: "77-house-overcast-day", loc: "mb", when: "2027-01-19T13:10:00", look: { "[data-cloud-bank]": 3, "[data-sun=veiled]": 1, "[data-bloom]": 0 },
+    note: "97% cloud over the house: a bank of clouds and the sun a glow behind it, the gulls out",
+    o: { baseTemp: 44, nowTemp: 47, feels: 42, rh: 70, isDay: 1, code: 3, cloud: 97, nowWind: 14, nowDir: 250, nowGust: 22, nowUv: 1, uvMax: 2, windAmp: 5, gustAmp: 8,
+      sunrise: "07:14", sunset: "17:28", popCurve: () => 12, dailyPop: (p) => p.fill(12) } },
+  { name: "78-house-heavy-snow", loc: "mb", when: "2027-01-20T10:30:00", look: { "[data-cloud-bank]": 3, "[data-sun=veiled]": 0, ".snow-front i": 2, ".rainfx i": 2 },
+    note: "code 75 at the house: a white lawn, four sheets of snow leaning in a wind",
+    o: { baseTemp: 26, nowTemp: 27, feels: 15, rh: 90, isDay: 1, code: 75, cloud: 100, nowWind: 16, nowDir: 20, nowGust: 27, nowUv: 0, uvMax: 1, windAmp: 7, gustAmp: 11,
+      sunrise: "07:14", sunset: "17:29", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
+  { name: "79-house-azaleas", loc: "mb", when: "2027-04-05T13:00:00", look: { "[data-bloom=azalea]": 1, "[data-cloud-bank]": 0 },
+    note: "the azaleas along the fence in the first week of April, the gate clear",
+    o: { baseTemp: 64, nowTemp: 70, feels: 70, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 210, nowGust: 12, nowUv: 6, uvMax: 7, windAmp: 5, gustAmp: 8,
+      sunrise: "06:53", sunset: "19:35", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "80-ridge-blossom", loc: "sp", when: "2027-04-20T10:30:00", look: { "[data-bloom=daffodil]": 1, "[data-prop=snowman]": 0 },
+    note: "the farm on April 20: redbud, dogwood and daffodils, the hens out under them",
+    o: { baseTemp: 55, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 20, nowWind: 7, nowDir: 250, nowGust: 12, nowUv: 5, uvMax: 7, windAmp: 6, gustAmp: 9,
+      sunrise: "06:38", sunset: "20:05", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
+  { name: "81-ridge-overcast-night", loc: "sp", when: "2027-01-19T20:10:00", look: { "[data-cloud-bank]": 3, "[data-sun=veiled]": 0 },
+    note: "an overcast January night at the farm: the moon behind the bank of cloud",
+    o: { baseTemp: 40, nowTemp: 38, feels: 33, rh: 75, isDay: 0, code: 3, cloud: 97, nowWind: 9, nowDir: 280, nowGust: 16, nowUv: 0, uvMax: 1, windAmp: 6, gustAmp: 9,
+      sunrise: "07:36", sunset: "17:29", popCurve: () => 12, dailyPop: (p) => p.fill(12) } },
 ];
 
 const cases = ONLY.length ? CASES.filter((c) => ONLY.some((q) => c.name.includes(q))) : CASES;
@@ -869,6 +890,10 @@ for (const cs of cases) {
 
     // ── the red-tailed hawk on a corner of the roof (pnHawkOut): a case that says whether it is out is held to
     // it, and one that is out has its feet on the ridge cap, inside the frame, its one animation the head's dip ──
+    if (cs.look) for (const [sel, want] of Object.entries(cs.look)) {
+      const got = await page.evaluate((q) => document.querySelectorAll(`.sky :is(${q})`).length, sel);
+      if (got !== want) problems.push(`${cs.name}: ${got} of ${sel}, expected ${want}`);
+    }
     if (cs.hawk !== undefined) {
       const hk = await page.evaluate(() => {
         const el = document.querySelector('.scene [data-species="red-tailed-hawk"]');
@@ -1110,7 +1135,7 @@ for (const cs of cases) {
     // supposed to be ankle deep in it.
     if (cs.loc === "sp") {
       const swimming = await page.evaluate(() => {
-        const svg = document.getElementById("sceneSvg");
+        const svg = document.querySelector(".scene");
         const water = svg.querySelector('path[fill="url(#waterband)"]');
         if (!water) return [];
         const w = water.getBoundingClientRect(), out = [];
@@ -1129,10 +1154,10 @@ for (const cs of cases) {
       // Grounded silhouettes need open landscape around them. In particular, the barn is
       // dark enough to turn a detailed deer or hen back into one large blob on a phone.
       const barnSmudges = await page.evaluate(() => {
-        const barn = document.querySelector("#sceneSvg .barn");
+        const barn = document.querySelector(".scene .barn");
         if (!barn) return [];
         const a = barn.getBoundingClientRect(), out = [];
-        for (const el of document.querySelectorAll("#sceneSvg [data-species]")) {
+        for (const el of document.querySelectorAll(".scene [data-species]")) {
           const species = el.getAttribute("data-species");
           if (!["deer", "fox", "owl", "hens"].includes(species)) continue;
           const b = el.getBoundingClientRect();

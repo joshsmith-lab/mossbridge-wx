@@ -52,6 +52,12 @@ const ramp = (pts) => (i, hr) => { const t = i; let a = pts[0], b = pts[pts.leng
   for (let k = 0; k + 1 < pts.length; k++) if (t >= pts[k][0] && t <= pts[k + 1][0]) { a = pts[k]; b = pts[k + 1]; break; }
   const f = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0; return Math.round(a[1] + (b[1] - a[1]) * f); };
 const CASES = [
+  C("azaleas", "2027-04-05T13:00:00", .6, "the first week of April: azaleas under the oak on the bank",
+    { baseTemp: 66, nowTemp: 72, feels: 72, rh: 58, isDay: 1, code: 1, cloud: 15, nowWind: 8, nowDir: 190, nowGust: 13, nowUv: 6, uvMax: 8, windAmp: 5, gustAmp: 7, sunrise: "07:05", sunset: "19:42", popCurve: () => 5, dailyPop: (p) => p.fill(8) }),
+  C("overcast-noon", "2027-01-19T12:40:00", .35, "97% cloud: the bank of clouds across the sky and the sun a glow behind it",
+    { baseTemp: 48, nowTemp: 50, feels: 47, rh: 72, isDay: 1, code: 3, cloud: 97, nowWind: 12, nowDir: 60, nowGust: 20, nowUv: 1, uvMax: 2, windAmp: 5, gustAmp: 7, sunrise: "07:21", sunset: "17:44", popCurve: () => 12, dailyPop: (p) => p.fill(12) }),
+  C("snow-day", "2027-01-20T10:30:00", .5, "snow on the Lowcountry: the banks white and the snow falling in front",
+    { baseTemp: 28, nowTemp: 29, feels: 20, rh: 90, isDay: 1, code: 73, cloud: 100, nowWind: 12, nowDir: 20, nowGust: 22, nowUv: 0, uvMax: 1, windAmp: 5, gustAmp: 8, sunrise: "07:21", sunset: "17:45", popCurve: () => 90, dailyPop: (p) => p.fill(90) }),
   C("noon-summer", "2026-08-02T13:10:00", .7, "a hot clear August noon on a rising tide: the eagle up, the gator out in the river",
     REAL({ baseTemp: 88, nowTemp: 92, feels: 101, rh: 62, isDay: 1, code: 1, cloud: 18, nowWind: 8, nowDir: 200, nowGust: 13, nowUv: 9.4, uvMax: 10, windAmp: 5, gustAmp: 8, popCurve: () => 5, dailyPop: (p) => p.fill(10),
       /* the sea breeze: south by southwest through the afternoon, backing southwest overnight */
