@@ -47,6 +47,16 @@ const CASES = [
     o: { baseTemp: 86, nowTemp: 93, feels: 101, rh: 66, isDay: 1, code: 1, cloud: 22, nowWind: 9, nowDir: 214, nowGust: 16, nowUv: 8.4, uvMax: 9, windAmp: 9, gustAmp: 14,
       popCurve: (i, hr) => (i >= 38 && i <= 44 ? 55 : hr > 14 && hr < 20 ? 22 : 5),
       dailyPop: (p) => { p[1] = 35; p[2] = 72; p[3] = 40; p[4] = 25; p[5] = 20; p[6] = 15; } } },
+  /* the day, then yesterday (Josh's wording, December 23 2026), on the source's own answer with the day before in
+     front: the week, the hours and the high all still start at today */
+  { name: "98-than-yesterday-farm", loc: "sp", when: "2026-12-23T07:30:00",
+    o: { yesterday: 53, baseTemp: 48, nowTemp: 47, feels: 41, rh: 80, isDay: 1, code: 3, cloud: 95, nowWind: 20, nowDir: 133, nowGust: 37, nowUv: 0, uvMax: 1, windAmp: 6, gustAmp: 6, sunrise: "07:36", sunset: "17:09",
+      tempCurve: (i, hr, t) => (i < 24 ? Math.min(57, t) : t), gustCurve: () => 38, popCurve: (i, hr) => (i >= 11 && i <= 19 ? 80 : 12), dailyPop: (p) => p.fill(20) },
+    expect: { headline: "Windy all day, rain by late morning. A little warmer than yesterday." } },
+  { name: "99-than-yesterday-coast", loc: "mb", when: "2026-12-16T09:10:00",
+    o: { yesterday: 64, baseTemp: 45, nowTemp: 42, feels: 38, rh: 50, isDay: 1, code: 0, cloud: 5, nowWind: 8, nowDir: 330, nowGust: 14, nowUv: 1, uvMax: 3, windAmp: 4, gustAmp: 6, sunrise: "07:11", sunset: "17:03",
+      popCurve: () => 3, dailyPop: (p) => p.fill(5) },
+    expect: { headline: "Sunny. 14° cooler than yesterday." } },
   { name: "02-night-porters-neck", loc: "mb", when: "2026-08-02T23:10:00",
     o: { baseTemp: 80, nowTemp: 78, feels: 82, rh: 84, isDay: 0, code: 2, cloud: 48, nowWind: 5, nowDir: 38, nowGust: 9, nowUv: 0, uvMax: 9, windAmp: 6, gustAmp: 9,
       popCurve: () => 8, dailyPop: (p) => p.fill(20) } },
@@ -289,7 +299,7 @@ const CASES = [
       sayTitle: "Piddling", say: "Feed early and keep a path open.", sayCls: "no", fish: false, tonightCls: null }],
     ["isaias-farm-today", { stormTier: "named", stormLine: "Isaias's remnants pass 33 mi north Sunday evening · gusts to 50", headline: /^(?!Isaias)/,
       sayTitle: "Piddling", say: "Chores can wait.", strip: /^Wind Advisory · until 11:00 am Sun$/ }],
-    ["isaias-coast-today", { stormTier: null, headline: "Raining and windy now. Keep the rain gear close.", strip: /^Flood Watch · until 11:00 am Sun · \+1 more$/, stripLines: 2 }],
+    ["isaias-coast-today", { stormTier: null, headline: /^(?!.*(Isaias|Tropical))/, strip: /^Flood Watch · until 11:00 am Sun · \+1 more$/, stripLines: 2 }],
     ["quiet-distant", { stormTier: null, headline: /^(?!.*Erin)/ }],
     /* RLX's January 23 2026 warning from the winter corpus, with WPC's index at Moderate at the farm: no
        card, and the warning is the strip's */

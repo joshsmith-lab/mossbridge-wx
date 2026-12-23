@@ -160,6 +160,31 @@ place name.
   cached reading was written hours earlier. Rain lets up only after two consecutive known
   dry hours; missing odds never make a break. Thunder at the first wet hour keeps its name
   instead of becoming rain, and rain falling now cannot hide thunder still to come.
+- **The day, then yesterday.** Josh, December 23 2026, with two sentences from another weather app: "they're still
+  too verbose and we already have the sun times built in... I like concise, but also the comparative is neat I
+  think." He saw two ways on that morning's real forecasts and picked "word 1". So the headline is one short
+  sentence for the day and then how its high compares: `Windy all day, rain by late morning. A little warmer than
+  yesterday.` `Cloudy and windy, heavy rain tonight. 5° warmer than yesterday.` `Sunny. 14° warmer than
+  yesterday.` Where this and the rules above differ, this is the newer.
+  - The comparison (`compareHigh`) is the two rounded highs: the number from 5°, `a little` at 3 or 4, nothing
+    under that, and `colder` where the high is under 50. It is said from 5 a.m. to 5 p.m. From five the headline
+    compares tomorrow with today, as before (`Rain tonight. 7° cooler tomorrow.`). It takes the place of `Cool`,
+    and of `Cold` until the high is under 40. `Keep the middle of the day short.` outranks it. It outranks `Bundle
+    up.`, which the farm's card then says (`told` carries "Bundle up" when the headline said it).
+  - Rain and wind are said by the part of the day (`this morning`, `by late morning`, `this afternoon`, `tonight`,
+    `tomorrow afternoon`), and by the clock inside two hours, because "tonight" for five o'clock is no use at
+    four. Flat words from 70%, `possible` from 40. Rain falling now keeps its hour: `Rain until about 4 p.m.`
+    Wind through 60% of the daylight is the day's own word (`Sunny and windy today.`). Wind up now and down
+    inside three hours is left to the chip. Wind and rain in one part share it (`Rain and wind tonight.`).
+  - Thunder, freezing rain, snow and fog keep the older branches of `dayStory`, with the hour, and so do the small
+    hours before 5 a.m. and any run with an hour missing. The comparison follows them when they are one sentence.
+    `plainDay` is the new sentence and returns nothing for all of those.
+  - A busy day drops the maybe, then what follows the first rain, then the wind (`long`). The first rain stays.
+  - Only an hour the headline said, or wind here now, is `told` to the cards, so the farm's card still gives the
+    hour of a gale the headline called `windy tonight`.
+  - Yesterday's high is the forecast source's own (`past_days=1`). `sinceYesterday` takes that day off the front of
+    the daily run as it lands, once, and keeps it as `daily.yesterday` with its date, so every other reader's
+    first day is still today. With no yesterday, or one that is not the day before, nothing is compared.
 - **Scales are honest.** The tide chart is measured up from the chart datum
   (0 ft MLLW), never autoscaled to the window, so the height of the water on
   screen is the water that is there.

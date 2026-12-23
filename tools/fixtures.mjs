@@ -77,6 +77,16 @@ export const LOC_TZ = { mb: "America/New_York", sp: "America/New_York", den: "Am
    sunrise over a ridge whose sun is drawn from its own sky. A scenario can still set its own. */
 const SUN = { mb: ["06:32", "20:14"], sp: ["06:28", "20:32"], den: ["06:02", "20:05"] };
 
+/* The app asks for the day before too (past_days=1), for yesterday's high in the headline. A scenario with a
+   `yesterday` gets the answer the way Open-Meteo gives it: a day on the front of every daily and hourly run */
+export function withYesterday(f, o) {
+  if (o.yesterday == null || !f.daily) return f;
+  const back = (t) => { const d = new Date(t.slice(0, 10) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) + t.slice(10); };
+  const daily = Object.fromEntries(Object.entries(f.daily).map(([k, v]) => [k, Array.isArray(v) ? [typeof v[0] === "string" ? back(v[0]) : k === "temperature_2m_max" ? o.yesterday : v[0], ...v] : v]));
+  const n = f.hourly.time.filter((t) => t.slice(0, 10) === f.hourly.time[0].slice(0, 10)).length;
+  const hourly = Object.fromEntries(Object.entries(f.hourly).map(([k, v]) => [k, Array.isArray(v) ? [...v.slice(0, n).map((x) => (k === "time" ? back(x) : x)), ...v] : v]));
+  return { ...f, daily, hourly };
+}
 export function forecast(now, o, tz, loc = "mb") {
   /* a scenario can hand over a real Open-Meteo answer whole (tools/beaufort/fixtures/), with the
      reading it says stands for now */
@@ -260,7 +270,7 @@ export async function stage(page, { now, loc, o, tidePhase = 0, fontDir = "", po
     await page.route(/fonts\.googleapis\.com/, (r) => r.fulfill({ contentType: "text/css", body: FONT_CSS(port) }));
     await page.route(/fonts\.gstatic\.com/, (r) => r.abort());
   }
-  await page.route(/api\.open-meteo\.com/, (r) => r.fulfill({ json: forecast(now, o, LOC_TZ[loc], loc) }));
+  await page.route(/api\.open-meteo\.com/, (r) => r.fulfill({ json: withYesterday(forecast(now, o, LOC_TZ[loc], loc), o) }));
   // two days of seas, because after dark the boat's sentence speaks for tomorrow
   await page.route(/marine-api\.open-meteo\.com/, (r) => r.fulfill({ json: marine(now, o, LOC_TZ[loc]) }));
   await page.route(/tidesandcurrents\.noaa\.gov/, (r) => r.fulfill({ json: coops(r.request().url(), now, o, tidePhase) }));
