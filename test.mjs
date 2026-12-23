@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v159/);
+  assert.match(worker, /mbwx-shell-v160/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -600,7 +600,7 @@ test("every motion is driven by a reading, not by decoration", async () => {
   // own origin is the joint, and the scene CSS gives those classes view-box and 0 0. Lose either
   // and every rig falls back to pivoting on a bounding-box corner
   assert.match(html, /const joint=\(jx,jy,open,inner\)=>`<g transform="translate\(\$\{f1\(jx\)\} \$\{f1\(jy\)\}\)">\$\{open\}<g transform="translate\(\$\{f1\(-jx\)\} \$\{f1\(-jy\)\}\)">/);
-  assert.match(html, /:is\(#sceneSvg,\.scene-layer\) \.fox-head,:is\(#sceneSvg,\.scene-layer\) \.fox-tail\{transform-box:view-box;transform-origin:0 0\}/);
+  assert.match(html, /:is\(#sceneSvg,\.scene-layer\) \.skunk-head,:is\(#sceneSvg,\.scene-layer\) \.skunk-tail,:is\(#sceneSvg,\.scene-layer\) \.turkey-head,:is\(#sceneSvg,\.scene-layer\) \.turkey-feed\{transform-box:view-box;transform-origin:0 0\}/);
   // the scene never runs an SVG filter: the picture repaints every frame something moves, so the
   // paper grain is a baked tile and nothing in renderScene carries filter=
   const scene = html.slice(html.indexOf("function renderScene("), html.indexOf("/* ── smooth path through points"));
@@ -628,8 +628,14 @@ test("every motion is driven by a reading, not by decoration", async () => {
   assert.match(html, /const lamps=sunAltDeg< -\.83/);
   // the body has a waist: haunch, stifle, the flank tucking up, then the belly — not a bean
   assert.match(html, /\[-18\.6,-24\.2\],\[-15\.8,-23\.6\],\[-12\.6,-25\.4\],\[-8,-24\.8\]/);
-  // the fox crosses the field right of the pond, clear of the water, measured off it, and the hens scratch there by day
-  assert.match(html, /deer\?"":dark\?fox\(pondR\+10,base\+17\.5,\.95,1\)/);
+  // the skunk (the fox's place since December 23 2026) crosses the field right of the pond, clear of the water,
+  // measured off it, and the hens scratch there by day. The frog is a pond frog, not the size of the rowboat, and
+  // the turkeys feed in the open morning and afternoon in dry daylight, never at midday or after dark
+  assert.match(html, /deer\?"":dark\?skunk\(pondR\+15,base\+17\.5,\.64,1\)/);
+  assert.doesNotMatch(html, /rigFox|INK\.fox/);
+  assert.match(html, /frogAt\(pondR-7,base\+8\.8,\.4,1\)/);
+  assert.match(html, /const turkeyOut=!wet&&!storm&&!fog&&!dark&&sunAltDeg>0&&\(localHour<12\|\|localHour>=14\);/);
+  assert.match(html, /const rigTurkeyTom=[\s\S]*const rigTurkeyHen=/);
   assert.match(html, /chickens\(pondR-6,rightTreeX,base\)/);
   // the small shorebird's bill sits against open water, not the dark bank
   assert.match(html, /oysterCatcher\(residentX,base\+14\.6,\.92,1\)/);
