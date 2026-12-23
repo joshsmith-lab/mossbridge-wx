@@ -481,10 +481,17 @@ html[data-theme=dark] .rainfx.snow{opacity:.5}
 @keyframes wisp{0%,100%{transform:translate(0,0);opacity:.35}28%{transform:translate(var(--wx1,4px),var(--wy1,-1px));opacity:.9}52%{opacity:.5}74%{transform:translate(var(--wx2,-3px),var(--wy2,1px));opacity:.85}}
 .city-beacon{opacity:.15;animation:cityBeacon var(--beacon-d,7s) ease-in-out infinite}
 @keyframes cityBeacon{0%,78%,100%{opacity:.12}82%,87%{opacity:.82}91%{opacity:.12}}
-.fox-head{animation:foxSniff 31s ease-in-out infinite}
-@keyframes foxSniff{0%,72%,100%{transform:rotate(0)}78%,85%{transform:translateY(.5px) rotate(5deg)}93%{transform:rotate(-1deg)}}
-.fox-tail{animation:foxBrush 31s ease-in-out infinite}
-@keyframes foxBrush{0%,74%,100%{transform:rotate(0)}82%,88%{transform:rotate(5deg)}94%{transform:rotate(-2deg)}}
+.skunk-head{animation:skunkSniff 31s ease-in-out infinite}
+@keyframes skunkSniff{0%,72%,100%{transform:rotate(0)}78%,85%{transform:translateY(.5px) rotate(5deg)}93%{transform:rotate(-1deg)}}
+.skunk-tail{animation:skunkPlume 31s ease-in-out infinite}
+@keyframes skunkPlume{0%,74%,100%{transform:rotate(0)}82%,88%{transform:rotate(5deg)}94%{transform:rotate(-2deg)}}
+/* a turkey looks up and round, then holds; a hen that is feeding works the grass and comes up to look, the
+   way one bird in a flock is always up. They face -x, so a negative rotation is head down */
+.turkey-head{animation:turkeyLook 29s ease-in-out infinite}
+@keyframes turkeyLook{0%,70%,100%{transform:rotate(0)}74%,82%{transform:rotate(-6deg)}87%{transform:rotate(3deg)}}
+.turkey-feed{animation:turkeyFeed 27s ease-in-out infinite}
+@keyframes turkeyFeed{0%,42%,100%{transform:rotate(0)}48%{transform:rotate(-112deg)}52%{transform:rotate(-103deg)}56%{transform:rotate(-114deg)}
+  62%{transform:rotate(-104deg)}68%{transform:rotate(-113deg)}76%{transform:rotate(-105deg)}84%{transform:rotate(-112deg)}92%{transform:rotate(0)}}
 /* hens spend most of their time looking still. Two work the dirt on separate
    clocks — a short run of pecks, then a long stand — and the third scratches,
    then pecks what she turned up. They do not move as a unit.
@@ -957,7 +964,7 @@ html[data-theme=dark] .gold-key{color:#E8BC69}
 :is(#sceneSvg,.scene-layer) .wildlife.deer .deer-leg,:is(#sceneSvg,.scene-layer) .wildlife.deer .deer-tail,:is(#sceneSvg,.scene-layer) .shore-head,:is(#sceneSvg,.scene-layer) .corm-neck,
 :is(#sceneSvg,.scene-layer) .corm-wing,:is(#sceneSvg,.scene-layer) .raccoon-head,:is(#sceneSvg,.scene-layer) .raccoon-paw,:is(#sceneSvg,.scene-layer) .crab-claw,:is(#sceneSvg,.scene-layer) .crab-leg,:is(#sceneSvg,.scene-layer) .owl-head,
 :is(#sceneSvg,.scene-layer) .owl-eyes,:is(#sceneSvg,.scene-layer) .frog-throat,:is(#sceneSvg,.scene-layer) .hen-peck,:is(#sceneSvg,.scene-layer) .hen-tip,:is(#sceneSvg,.scene-layer) .hen-look,
-:is(#sceneSvg,.scene-layer) .hen-scratch,:is(#sceneSvg,.scene-layer) .wildlife.cardinal .perch-head,:is(#sceneSvg,.scene-layer) .fox-head,:is(#sceneSvg,.scene-layer) .fox-tail{transform-box:view-box;transform-origin:0 0}
+:is(#sceneSvg,.scene-layer) .hen-scratch,:is(#sceneSvg,.scene-layer) .wildlife.cardinal .perch-head,:is(#sceneSvg,.scene-layer) .skunk-head,:is(#sceneSvg,.scene-layer) .skunk-tail,:is(#sceneSvg,.scene-layer) .turkey-head,:is(#sceneSvg,.scene-layer) .turkey-feed{transform-box:view-box;transform-origin:0 0}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -3573,57 +3580,84 @@ const rigFrog=(phase=()=>"")=>[
     pTaper([[-4.2,-4.8,1.65],[-3.7,-3,1.5],[-4.8,-1.7,1.2],[-6.4,-0.8,1]],"leg"),
     pTaper([[-6.4,-0.8,0.65],[-8,-0.35,0.48],[-9,-0.05,0.36]],"leg"),
     pTaper([[-6.5,-0.7,0.6],[-7.2,-0.1,0.4],[-7.6,0.05,0.32]],"leg")]}];
-/* Red fox crossing the farmyard at night, facing -x; y=0 is the ground. Black stockings,
-   black-backed ears, the white bib and muzzle, and the long brush, whose white tip is part of
-   the tail joint so it goes where the tail goes */
-const rigFox=phase=>[
+/* A striped skunk nosing across the farmyard at night, facing -x; y=0 is the ground. He took the fox's
+   place on December 23 2026 (Josh). Low and round-backed on short legs, a small wedge of a head carried
+   near the grass with the thin white blaze down it, the white cap that splits into two stripes along the
+   back, and the big plume held up over him, black through the middle and white at its edges. The plume and
+   the stripes are what read at phone size */
+const rigSkunk=phase=>[
   {parts:[
-    pTaper([[-6.7,-10.7,3.4],[-6.4,-7.9,2.4],[-5.71,-5.52,1.6],[-5.05,-2.44,1.2],[-4.98,-1.4,1.15],[-5.08,-0.66,1.18]],"far"),
-    pBlob([[-6.99,-6.43],[-6.8,-6.08],[-6.62,-5.72],[-6.45,-5.33],[-6.3,-4.86],[-6.14,-4.32],[-5.99,-3.76],[-5.84,-3.22],[-5.71,-2.73],[-5.6,-2.34],[-5.55,-2.07],[-5.53,-1.88],[-5.52,-1.76],[-5.51,-1.66],[-5.51,-1.56],[-5.51,-1.42],[-5.52,-1.29],[-5.54,-1.17],[-5.76,-0.78],[-6.01,-0.36],[-5.92,0.03],[-4.74,0.04],[-4.47,-0.35],[-4.47,-1.03],[-4.45,-1.21],[-4.45,-1.38],[-4.44,-1.51],[-4.43,-1.63],[-4.42,-1.79],[-4.43,-1.98],[-4.45,-2.22],[-4.5,-2.54],[-4.54,-2.96],[-4.61,-3.47],[-5.19,-4.07],[-5.24,-4.72],[-5.86,-4.9],[-5.95,-5.61],[-6.54,-5.82]],"sock"),
-    pBlob([[-6.99,-6.43],[-6.8,-6.08],[-6.62,-5.72],[-6.45,-5.33],[-6.3,-4.86],[-6.14,-4.32],[-5.99,-3.76],[-5.84,-3.22],[-5.71,-2.73],[-5.6,-2.34],[-5.55,-2.07],[-5.53,-1.88],[-5.52,-1.76],[-5.51,-1.66],[-5.51,-1.56],[-5.51,-1.42],[-5.52,-1.29],[-5.54,-1.17],[-5.76,-0.78],[-6.01,-0.36],[-5.92,0.03],[-4.74,0.04],[-4.47,-0.35],[-4.47,-1.03],[-4.45,-1.21],[-4.45,-1.38],[-4.44,-1.51],[-4.43,-1.63],[-4.42,-1.79],[-4.43,-1.98],[-4.45,-2.22],[-4.5,-2.54],[-4.54,-2.96],[-4.61,-3.47],[-5.19,-4.07],[-5.24,-4.72],[-5.86,-4.9],[-5.95,-5.61],[-6.54,-5.82]],"nose"),
-    pTaper([[3.6,-11.3,5],[3.3,-8.7,3.5],[3.98,-6.07,2],[4.35,-3.65,1.35],[3.74,-1.8,1.12],[3.06,-0.66,1.16]],"far"),
-    pBlob([[3.58,-4.31],[3.66,-3.98],[3.72,-3.69],[3.7,-3.41],[3.65,-3.14],[3.57,-2.85],[3.47,-2.57],[3.36,-2.28],[3.27,-2.02],[3.16,-1.8],[3.04,-1.59],[2.91,-1.4],[2.59,-0.78],[2.34,-0.36],[2.43,0.03],[3.43,0.04],[3.7,-0.35],[3.81,-0.83],[3.95,-1.06],[4.08,-1.32],[4.21,-1.58],[4.35,-1.84],[4.49,-2.12],[4.65,-2.44],[4.79,-2.79],[4.47,-3.08],[4.59,-3.53],[4.13,-3.51],[4.22,-3.98],[3.8,-3.99]],"sock"),
-    pBlob([[3.58,-4.31],[3.66,-3.98],[3.72,-3.69],[3.7,-3.41],[3.65,-3.14],[3.57,-2.85],[3.47,-2.57],[3.36,-2.28],[3.27,-2.02],[3.16,-1.8],[3.04,-1.59],[2.91,-1.4],[2.59,-0.78],[2.34,-0.36],[2.43,0.03],[3.43,0.04],[3.7,-0.35],[3.81,-0.83],[3.95,-1.06],[4.08,-1.32],[4.21,-1.58],[4.35,-1.84],[4.49,-2.12],[4.65,-2.44],[4.79,-2.79],[4.47,-3.08],[4.59,-3.53],[4.13,-3.51],[4.22,-3.98],[3.8,-3.99]],"nose")]},
-  {open:`<g class="fox-tail" style="${phase(31)}">`,pivot:[6.8,-13.7],layers:[
+    pTaper([[-5.2,-6,3],[-5,-3,2.1],[-5.4,-1,1.7]],"far"),pTaper([[-5.2,-.8,1.3],[-7.2,-.4,.7]],"far"),
+    pTaper([[4.4,-6.4,4],[5,-3,2.4],[4.4,-1,1.8]],"far"),pTaper([[4.6,-.8,1.4],[2.4,-.4,.7]],"far")]},
+  {open:`<g class="skunk-tail" style="${phase(31)}">`,pivot:[8.6,-9.6],layers:[
     {parts:[
-      pBlob([[6,-14.1],[9.4,-14.9],[13.6,-14.8],[17.7,-13.2],[20.8,-10.8],[23.1,-8.3],[24.2,-6.62],[22.1,-6.07],[18.8,-6.95],[15.3,-8.45],[11.6,-9.85],[8.6,-10.65],[6.7,-11.25]],"body"),
-      pBlob([[19.3,-12],[20.8,-10.8],[23.1,-8.3],[24.2,-6.62],[22.1,-6.07],[18.8,-6.95],[19.8,-7.9],[18.7,-8.9],[19.9,-9.7],[18.9,-10.9]],"tip"),
-      pTaper([[7.6,-14.05,0.35],[10.6,-14.35,0.7],[14.2,-14,0.55],[17.6,-12.45,0.12]],"detail")]}]},
+      pBlob([[7,-8.4],[9.4,-7.2],[12.4,-8.4],[14.9,-11.6],[17.2,-15.6],[18.4,-20],[17.6,-24.4],[14.6,-27.6],[10.6,-28.6],[7.2,-27],[5,-23.8],[5.6,-21.6],[7.6,-20.6],[8.9,-18],[8.6,-14.6],[7.2,-11.4]],"tail"),
+      pTaper([[10.4,-10,.8],[12.6,-14,1.9],[13.4,-19,2.6],[12,-23.6,2.6],[8.6,-25.6,1.7],[6.2,-24.4,.4]],"mark"),
+      pTaper([[14.7,-13,.3],[16.7,-17,1],[17,-21,1.1],[15.6,-25,.8],[13,-27.2,.2]],"mark"),
+      pTaper([[10.6,-14.5,.2],[11,-18.5,.5],[9.6,-22,.2]],"detail"),pTaper([[15.2,-17,.2],[15.2,-21,.5],[13.6,-24.6,.2]],"detail")]}]},
   {parts:[
-    pBlob([[-7.4,-15.6],[-4.4,-15],[-1.18,-14.6],[1.8,-14.7],[4.6,-15],[7,-14.2],[7.9,-12.9],[8.1,-11.3],[7.6,-9.7],[6.4,-8.9],[3.8,-9.7],[1.8,-10],[-0.52,-9],[-3.5,-7.95],[-6.4,-7.39],[-9.4,-7.8],[-11.2,-9],[-12.3,-10.8],[-12.9,-12.7],[-13.2,-13.9],[-12.4,-15.2],[-10.8,-15.95],[-9,-15.95]],"body"),
-    pBlob([[-13.4,-13.1],[-12.95,-12.3],[-12.4,-10.7],[-11.5,-9.1],[-10.1,-8],[-9.3,-8.1],[-9.7,-9.3],[-9.3,-10.3],[-9.9,-11.2],[-9.5,-12.3],[-10.4,-13],[-11.2,-13.5]],"bib"),
-    pTaper([[-7.5,-7.7,0.1],[-5.6,-7.91,0.45],[-3.2,-8.47,0.42],[-1,-9.07,0.08]],"mark"),
-    pTaper([[-8.6,-10.7,3.4],[-8.3,-7.9,2.4],[-8.23,-5.52,1.6],[-8.53,-2.44,1.2],[-8.8,-1.4,1.15],[-9.15,-0.66,1.18]],"body"),
-    pBlob([[-9.27,-7.04],[-9.19,-6.69],[-9.11,-6.34],[-9.04,-5.96],[-8.99,-5.55],[-8.98,-5.07],[-8.99,-4.53],[-9.01,-3.96],[-9.04,-3.41],[-9.06,-2.92],[-9.08,-2.52],[-9.12,-2.24],[-9.16,-2.06],[-9.18,-1.93],[-9.21,-1.84],[-9.25,-1.73],[-9.3,-1.59],[-9.35,-1.46],[-9.41,-1.33],[-9.7,-0.78],[-9.98,-0.36],[-9.88,0.03],[-8.76,0.04],[-8.49,-0.35],[-8.44,-0.87],[-8.36,-1.04],[-8.3,-1.21],[-8.25,-1.34],[-8.2,-1.46],[-8.14,-1.61],[-8.08,-1.81],[-8.03,-2.05],[-7.97,-2.36],[-7.89,-2.77],[-7.79,-3.27],[-8.19,-4.07],[-8.05,-4.74],[-8.6,-5.13],[-8.49,-5.87],[-9,-6.28]],"sock"),
-    pBlob([[-9.27,-7.04],[-9.19,-6.69],[-9.11,-6.34],[-9.04,-5.96],[-8.99,-5.55],[-8.98,-5.07],[-8.99,-4.53],[-9.01,-3.96],[-9.04,-3.41],[-9.06,-2.92],[-9.08,-2.52],[-9.12,-2.24],[-9.16,-2.06],[-9.18,-1.93],[-9.21,-1.84],[-9.25,-1.73],[-9.3,-1.59],[-9.35,-1.46],[-9.41,-1.33],[-9.7,-0.78],[-9.98,-0.36],[-9.88,0.03],[-8.76,0.04],[-8.49,-0.35],[-8.44,-0.87],[-8.36,-1.04],[-8.3,-1.21],[-8.25,-1.34],[-8.2,-1.46],[-8.14,-1.61],[-8.08,-1.81],[-8.03,-2.05],[-7.97,-2.36],[-7.89,-2.77],[-7.79,-3.27],[-8.19,-4.07],[-8.05,-4.74],[-8.6,-5.13],[-8.49,-5.87],[-9,-6.28]],"nose"),
-    pTaper([[5.4,-11.3,5],[5.1,-8.7,3.5],[6.19,-6.07,2],[7.25,-3.65,1.35],[7.17,-1.8,1.12],[6.85,-0.66,1.16]],"body"),
-    pBlob([[6.08,-4.47],[6.3,-4.11],[6.49,-3.79],[6.63,-3.51],[6.69,-3.24],[6.72,-2.97],[6.72,-2.7],[6.7,-2.42],[6.68,-2.15],[6.66,-1.88],[6.62,-1.66],[6.56,-1.46],[6.5,-1.28],[6.22,-0.78],[5.94,-0.36],[6.04,0.03],[7.2,0.04],[7.47,-0.35],[7.51,-0.95],[7.58,-1.19],[7.64,-1.45],[7.68,-1.72],[7.74,-1.98],[7.81,-2.26],[7.87,-2.59],[7.91,-2.96],[7.46,-3.23],[7.44,-3.73],[6.95,-3.65],[6.89,-4.19],[6.42,-4.14]],"sock"),
-    pBlob([[6.08,-4.47],[6.3,-4.11],[6.49,-3.79],[6.63,-3.51],[6.69,-3.24],[6.72,-2.97],[6.72,-2.7],[6.7,-2.42],[6.68,-2.15],[6.66,-1.88],[6.62,-1.66],[6.56,-1.46],[6.5,-1.28],[6.22,-0.78],[5.94,-0.36],[6.04,0.03],[7.2,0.04],[7.47,-0.35],[7.51,-0.95],[7.58,-1.19],[7.64,-1.45],[7.68,-1.72],[7.74,-1.98],[7.81,-2.26],[7.87,-2.59],[7.91,-2.96],[7.46,-3.23],[7.44,-3.73],[6.95,-3.65],[6.89,-4.19],[6.42,-4.14]],"nose"),
-    pTaper([[-7.1,-8.1,0.05],[-6.7,-8.8,0.24],[-6.95,-9.4,0.05]],"band"),
-    pTaper([[4,-13.5,0.05],[2.9,-11.9,0.3],[2.7,-10.4,0.26],[3,-9.7,0.05]],"band")]},
-  {open:`<g class="fox-head" style="${phase(31)}">`,pivot:[-11.15,-14.25],layers:[
+    pBlob([[-9.4,-9.8],[-6.4,-11],[-2,-12.6],[2.4,-13.4],[6.4,-12.8],[9.2,-10.8],[10.4,-7.8],[9.4,-4.8],[6.8,-3.4],[2.6,-2.9],[-2.4,-2.9],[-6.6,-3.6],[-9.4,-5.4],[-10.4,-7.8]],"body"),
+    pTaper([[-9.2,-9.2,.8],[-5.2,-10.6,1.7],[-.6,-12,2],[4,-12.4,2],[7.8,-11,1.8],[9.4,-9,1]],"mark"),
+    pTaper([[-6.6,-7.4,.2],[-1.6,-8.8,1.1],[3.6,-9.2,1.2],[7.6,-7.6,.5]],"mark"),
+    pTaper([[-7,-5.6,2.8],[-7.2,-2.8,2],[-7.6,-1,1.7]],"leg"),pTaper([[-7.4,-.8,1.4],[-9.6,-.3,.7]],"leg"),
+    pTaper([[6.2,-6.4,4.6],[7.2,-3,2.7],[6.8,-1,1.9]],"leg"),pTaper([[7,-.8,1.5],[4.6,-.3,.8]],"leg"),
+    pTaper([[4,-8,.1],[3.4,-5.8,.4],[4.4,-3.8,.1]],"detail")]},
+  {open:`<g class="skunk-head" style="${phase(31)}">`,pivot:[-8.6,-8],layers:[
     {parts:[
-      pTaper([[-14.35,-16,3.1],[-14.45,-17.7,2.5],[-14.6,-19.3,1.3],[-14.75,-20.75,0.1]],"far"),
-      pBlob([[-13.17,-17.49],[-13.24,-17.79],[-13.37,-18.07],[-13.49,-18.34],[-13.62,-18.6],[-13.74,-18.86],[-13.87,-19.11],[-13.99,-19.36],[-14.12,-19.62],[-14.25,-19.89],[-14.38,-20.16],[-14.5,-20.4],[-14.62,-20.61],[-14.74,-20.75],[-14.84,-20.58],[-14.92,-20.36],[-14.99,-20.09],[-15.06,-19.81],[-15.13,-19.52],[-15.21,-19.24],[-15.28,-18.97],[-14.81,-18.3],[-14.32,-17.87],[-13.73,-17.58]],"band"),
-      pBlob([[-13.17,-17.49],[-13.24,-17.79],[-13.37,-18.07],[-13.49,-18.34],[-13.62,-18.6],[-13.74,-18.86],[-13.87,-19.11],[-13.99,-19.36],[-14.12,-19.62],[-14.25,-19.89],[-14.38,-20.16],[-14.5,-20.4],[-14.62,-20.61],[-14.74,-20.75],[-14.84,-20.58],[-14.92,-20.36],[-14.99,-20.09],[-15.06,-19.81],[-15.13,-19.52],[-15.21,-19.24],[-15.28,-18.97],[-14.81,-18.3],[-14.32,-17.87],[-13.73,-17.58]],"nose")]},
+      pDot(-12,-10.4,1.15,"far"),
+      pBlob([[-7.6,-9.8],[-9.6,-10.6],[-11.8,-10.2],[-14,-8.6],[-16.2,-6.4],[-17.8,-4.8],[-17.7,-3.9],[-16.4,-3.4],[-13.6,-3.3],[-10.6,-3.7],[-8,-4.9],[-7,-7]],"head"),
+      pDot(-10,-10.2,1.3,"head"),
+      pTaper([[-16.6,-5.8,.3],[-14.4,-7.9,.8],[-12,-9.6,1],[-9.4,-9.6,1.6],[-7.4,-8.9,1.7]],"mark"),
+      pDot(-10,-10.1,.55,"detail"),
+      pDot(-13.4,-6.5,.62,"eyeRing"),pDot(-13.4,-6.5,.45,"eye"),pDot(-13.6,-6.7,.18,"glint"),
+      pDot(-17.7,-4.5,.6,"nose")]}]}];
+/* Wild turkeys in the near field, facing -x; y=0 is the ground (Josh, December 23 2026). The tom is in full
+   strut: the fan up behind him, chestnut with its black band and its buff edge, the big round bronze breast
+   with the beard hanging off it, the barred wing let down, and the bare head tucked back, a pale crown over a
+   blue face and red wattles. The hens are slim, brown and plain with long necks and folded tails, because a
+   flock is mostly hens. The fan and the round breast are what read at phone size */
+const turkeyFan=(cx,cy,a0,a1,n,r)=>{const P=(q,a)=>`${f1(cx+q*Math.cos(a*Math.PI/180))} ${f1(cy+q*Math.sin(a*Math.PI/180))}`,st=(a1-a0)/n;
+  /* one scalloped sector: a rounded end to every feather */
+  const fan=(q,e=0)=>`M ${f1(cx)} ${f1(cy)} L ${P(q,a0+e)}`+Array.from({length:n},(_,i)=>` Q ${P(q*1.09,a0+st*(i+.5))} ${P(q,a0+st*(i+1)-(i===n-1?e:0))}`).join("")+" Z";
+  return[part(fan(r),"fan"),part(fan(r*.885),"band"),part(fan(r*.77),"chest"),
+    ...Array.from({length:n-1},(_,i)=>{const a=a0+st*(i+1),c=Math.cos(a*Math.PI/180),q=Math.sin(a*Math.PI/180);return pTaper([[cx+c*r*.45,cy+q*r*.45,.2],[cx+c*r*.72,cy+q*r*.72,.42],[cx+c*r*.97,cy+q*r*.97,.3]],"detail")})]};
+const turkeyLegs=(x,role)=>[pTaper([[x,-7,2],[x-.3,-3.4,1.1],[x+.1,-.9,1]],role),pTaper([[x+.1,-.7,.8],[x-2.6,-.1,.35]],role),pTaper([[x+.2,-.6,.7],[x+1.9,-.1,.3]],role)];
+const rigTurkeyTom=phase=>[
+  {parts:turkeyFan(5.4,-14,-172,10,11,18.5)},
+  {parts:turkeyLegs(4.4,"far")},
+  {parts:[...turkeyLegs(.6,"leg"),
+    pBlob([[-11.4,-15.4],[-10.4,-19.6],[-6.4,-22.6],[-1,-23],[4.4,-21],[8.8,-17.4],[11.2,-13.4],[10.4,-9.6],[6.6,-6.8],[1,-5.8],[-5,-6.6],[-9.6,-9.4],[-11.6,-12.4]],"body"),
+    pTaper([[-9.8,-17.6,.3],[-8.6,-13.4,.9],[-5.6,-9.4,.3]],"sheen"),pTaper([[-6.6,-20.4,.3],[-5.2,-15.6,.9],[-2.6,-11,.3]],"sheen"),
+    pTaper([[-11,-12.6,1.1],[-12,-9.4,.9],[-12,-6.2,.25]],"beard")]},
+  {parts:[
+    pBlob([[-3,-18.4],[2.4,-19],[7.4,-16.6],[10,-12.4],[9.6,-7.6],[7.2,-3.4],[3.8,-2.4],[1.6,-5.6],[-1.4,-10.4],[-3.8,-14.6]],"wing"),
+    ...[[2.6,-9,4.4,-3.4],[4.8,-9.6,6.2,-4.2],[7,-10.4,8,-6.2]].map(([a,b,c,d])=>pTaper([[a,b,.4],[(a+c)/2,(b+d)/2,.8],[c,d,.3]],"bar"))]},
+  {open:`<g class="turkey-head" style="${phase(29)}">`,pivot:[-8.4,-18.6],layers:[
     {parts:[
-      pBlob([[-11.2,-14.9],[-12,-16.3],[-13.6,-17.1],[-15.3,-16.9],[-16.6,-16.1],[-18.2,-15],[-19.4,-14.3],[-19.9,-13.8],[-19.5,-13.25],[-18,-12.9],[-16.2,-12.4],[-14.4,-11.8],[-12.8,-11.9],[-11.4,-12.8],[-10.9,-13.9]],"body"),
-      pTaper([[-12.7,-15.9,3.5],[-12.55,-17.8,2.9],[-12.4,-19.5,1.6],[-12.15,-21.1,0.1]],"body"),
-      pBlob([[-11.12,-17.36],[-11.14,-17.69],[-11.23,-17.99],[-11.31,-18.29],[-11.4,-18.58],[-11.48,-18.86],[-11.57,-19.13],[-11.65,-19.41],[-11.73,-19.7],[-11.81,-20.02],[-11.89,-20.34],[-11.96,-20.65],[-12.05,-20.9],[-12.14,-21.1],[-12.31,-20.95],[-12.47,-20.73],[-12.65,-20.47],[-12.82,-20.18],[-12.99,-19.88],[-13.15,-19.59],[-13.29,-19.31],[-12.83,-18.52],[-12.33,-17.98],[-11.72,-17.57]],"band"),
-      pBlob([[-11.12,-17.36],[-11.14,-17.69],[-11.23,-17.99],[-11.31,-18.29],[-11.4,-18.58],[-11.48,-18.86],[-11.57,-19.13],[-11.65,-19.41],[-11.73,-19.7],[-11.81,-20.02],[-11.89,-20.34],[-11.96,-20.65],[-12.05,-20.9],[-12.14,-21.1],[-12.31,-20.95],[-12.47,-20.73],[-12.65,-20.47],[-12.82,-20.18],[-12.99,-19.88],[-13.15,-19.59],[-13.29,-19.31],[-12.83,-18.52],[-12.33,-17.98],[-11.72,-17.57]],"nose"),
-      pBlob([[-13.95,-17.23],[-13.87,-17.59],[-13.8,-17.91],[-13.66,-18.2],[-13.53,-18.48],[-13.4,-18.76],[-13.27,-19.04],[-13.13,-19.31],[-13.09,-19.04],[-13.1,-18.76],[-13.14,-18.48],[-13.18,-18.2],[-13.23,-17.91],[-13.23,-17.59]],"mark"),
-      pBlob([[-19.4,-13.3],[-18,-13.65],[-16.4,-14.2],[-14.6,-14.5],[-12.6,-14.3],[-11.1,-13.3],[-11.6,-12.4],[-13,-11.9],[-14.6,-11.8],[-16.4,-12.3],[-18.2,-12.8]],"bib"),
-      pBlob([[-11.45,-14.3],[-10.7,-13.75],[-10.85,-12.95],[-11.3,-12.35],[-12.05,-11.8],[-12.85,-11.6],[-12.95,-12.1],[-12.1,-12.8],[-11.5,-13.5]],"bib",{soft:true}),
-      pTaper([[-11.9,-13.8,1.15],[-11,-13.55,0.75],[-10.15,-13.45,0.06]],"bib",{},{soft:true}),
-      pTaper([[-12.1,-12.95,1.25],[-11.15,-12.5,0.75],[-10.4,-12.3,0.06]],"bib",{},{soft:true}),
-      pTaper([[-12.6,-12.25,0.9],[-11.85,-11.75,0.55],[-11.3,-11.5,0.05]],"bib",{},{soft:true}),
-      pTaper([[-17.8,-14,0.15],[-17.1,-14.4,0.35],[-16.5,-14.9,0.4]],"band"),
-      pTaper([[-16.7,-14.9,0.3],[-15.6,-15.3,1.15],[-14.4,-15.8,0.3]],"band"),
-      pTaper([[-19.05,-13.4,0.28],[-18,-13.25,0.28],[-16.9,-12.95,0.08]],"band"),
-      pTaper([[-16.4,-15,0.2],[-15.6,-15.3,0.8],[-14.7,-15.7,0.2]],"eyeRing"),
-      pDot(-15.55,-15.34,0.3,"eye"),
-      pDot(-15.42,-15.5,0.13,"glint"),
-      pBlob([[-20.05,-13.75],[-19.7,-14.25],[-19,-14.2],[-18.9,-13.6],[-19.5,-13.3]],"eye")]}]}];
+      pTaper([[-7.4,-17.6,5],[-10.2,-20.4,3.8],[-10.6,-23.4,2.9],[-9.6,-25.8,2.5]],"wattle"),
+      pBlob([[-12.4,-17.2],[-10.9,-20.6],[-9,-19],[-8.8,-15.6],[-10.6,-13.9],[-12.2,-14.8]],"wattle"),
+      pBlob([[-7.8,-26.6],[-9.2,-28.6],[-11.4,-28.8],[-13,-27.6],[-13.5,-26],[-12.6,-24.6],[-10.6,-23.9],[-8.6,-24.4]],"face"),
+      pBlob([[-8,-26.9],[-9.3,-28.5],[-11.4,-28.6],[-12.7,-27.6],[-10.6,-27.2]],"crown"),
+      pTaper([[-13,-26.6,1.3],[-14.8,-26.2,.9],[-16,-25.4,.15]],"bill"),
+      pTaper([[-13,-27.3,.8],[-14.6,-25.8,.95],[-14.7,-23.4,.6]],"snood"),
+      pDot(-11.3,-26.3,.5,"eye"),pDot(-11.45,-26.45,.17,"glint")]}]}];
+const rigTurkeyHen=(phase,feed=false,period=27)=>[
+  {parts:turkeyLegs(3.6,"far")},
+  {parts:[
+    pBlob([[8,-16.6],[13,-16.4],[18.6,-14.4],[21,-12.2],[18.8,-10.8],[13,-11],[8,-12]],"tail"),
+    pTaper([[17.4,-14.4,.5],[18.6,-12.8,.9],[17.6,-11.2,.5]],"band"),
+    ...turkeyLegs(.4,"leg"),
+    pBlob([[-8.6,-14.4],[-6.2,-17.2],[-1,-18.8],[5,-18.6],[10,-16.6],[12.4,-13.4],[10.4,-10],[5.6,-7.4],[0,-6.6],[-5,-7.8],[-8.2,-10.8]],"body")]},
+  {parts:[
+    pBlob([[-3.6,-15.8],[1.6,-17],[7.6,-15.8],[12.6,-12.8],[10.4,-10.8],[5.6,-9.8],[.4,-10.4],[-2.8,-12.8]],"wing"),
+    ...[[3,-11.6],[5.8,-11.7],[8.4,-12]].map(([x,y])=>pTaper([[x-1.2,y-1.6,.3],[x,y,.75],[x+.4,y+1,.3]],"bar"))]},
+  {open:`<g class="${feed?"turkey-feed":"turkey-head"}" style="${phase(period)}">`,pivot:[-6,-14.6],layers:[
+    {parts:[
+      pTaper([[-4.8,-13.6,7],[-8,-17.6,4],[-10,-22,2.5],[-10.8,-26.4,2]],"body"),
+      pTaper([[-9.9,-22.4,2.3],[-10.7,-25,1.9],[-10.9,-27.2,1.8]],"face"),
+      pBlob([[-9.2,-27.4],[-10,-29.2],[-12,-29.6],[-13.4,-28.6],[-13.6,-27.2],[-12.4,-26.2],[-10.4,-26]],"face"),
+      pTaper([[-13.2,-28,1.2],[-14.8,-27.7,.8],[-16,-27,.15]],"bill"),
+      pDot(-11.8,-28,.48,"eye"),pDot(-11.95,-28.15,.16,"glint")]}]}];
 /* Male Atlantic marsh fiddler crab on the flat; y=0 is the mud. The one enormous orange
    claw is on the -x side, the eyestalks stand up, and the carapace carries its blue patch */
 const rigCrab=phase=>[
@@ -3994,7 +4028,9 @@ const INK={
   owl:{body:"#CBB08A",mark:"#F7F2E6",bib:"#FBF8F0",chin:"#EFE7D8",band:"#43302A",detail:"#54402F",wing:"#76583F",far:"#4C392C",head:"#5E4838",tuft:"#4C3829",disc:"#D98A48",bill:"#34303A",billLit:"#8E8A96",foot:"#CDB894",talon:"#2A2224",branch:"#5E4838",socket:"#231619",eye:"#F6C433",eyeRing:"#231619",nose:"#140C10",glint:"#FFF8E6",ink:"#2A1B33",shade:"#3A2350",lit:"#FFD99A",litOp:0.55},
   cormorant:{body:"#35312B",glint:"#35312B",sheen:"#4F5343",far:"#26231F",wing:"#2D2A26",tail:"#2A2622",mark:"#9C7447",band:"#2E2219",detail:"#4E4A40",markFar:"#6E5436",bandFar:"#241B14",detailFar:"#3A362F",bill:"#4A4744",jaw:"#B8A785",pouch:"#F2A43A",eyeRing:"#1D3F55",eye:"#3CD8CA",nose:"#0E1A1E",foot:"#24211F",ink:"#1C1216",shade:"#1E2238",shadeOp:0.6,lit:"#FFD9A0",litOp:0.55},
   frog:{body:"#6E7A36",head:"#7C9A3C",far:"#4B5626",leg:"#6E7A36",web:"#56612C",band:"#464E26",mark:"#EEE3AC",sac:"#EBE9CC",sacHi:"#F7D24C",rim:"#62792E",tymp:"#8A8246",fold:"#56692A",detail:"#2E3421",eye:"#E6B03A",eyeRing:"#3A2B14",nose:"#1A1410",ink:"#2A1B33",shade:"#2F3350",lit:"#FFE7A6",litOp:0.55},
-  fox:{body:"#C86A30",far:"#93472A",bib:"#FAF1E4",tip:"#FAF1E4",sock:"#3A2830",nose:"#3A2830",band:"#2B1D24",mark:"#F1DDC4",detail:"#A5521F",eyeRing:"#F2B13B",eye:"#1B1116",glint:"#FFF6E6",ink:"#2A1B33",shade:"#3A2350",lit:"#FFE2A8",litOp:0.55},
+  skunk:{body:"#2B2833",head:"#2B2833",tail:"#2B2833",leg:"#2B2833",far:"#1C1A24",mark:"#F6F2E8",detail:"#4A4656",eyeRing:"#6A5A4A",eye:"#0E0B12",glint:"#FFF6E6",nose:"#0E0B12",ink:"#15131F",shade:"#15172E",lit:"#FFE2A8",litOp:0.5},
+  turkey:{fan:"#D8A868",band:"#241A1C",chest:"#8A5232",detail:"#4A2C22",body:"#4C3A30",sheen:"#A8683A",wing:"#5E4A3C",bar:"#D9CDB8",beard:"#1C1518",leg:"#C98A78",far:"#96665A",wattle:"#C8322A",snood:"#C8322A",face:"#7FA6C4",crown:"#F1ECE2",bill:"#D8BC84",eye:"#120C10",glint:"#FFF6E6",ink:"#2A1B33",shade:"#2A1F3A",lit:"#FFE2A8",litOp:0.55},
+  turkeyHen:{tail:"#7A5A42",band:"#2B1E1C",body:"#6E5442",wing:"#80644C",bar:"#CDBB9E",leg:"#B98474",far:"#8A6056",face:"#8E9BA8",bill:"#CDB27E",eye:"#120C10",glint:"#FFF6E6",ink:"#2A1B33",shade:"#2A1F3A",lit:"#FFE2A8",litOp:0.55},
   crab:{body:"#6A5E3D",far:"#6A5E3F",leg:"#85744C",face:"#50462E",patch:"#4FB0CC",band:"#2F2519",detail:"#574C32",mouth:"#77684A",stalk:"#9C8D5E",eye:"#1B1620",eyeRing:"#F4EEDC",minor:"#8C7B50",minorTip:"#C9B889",arm:"#94693D",claw:"#EDA63C",tuber:"#DB952F",ridge:"#D2872B",finger:"#F3D58C",fingerTip:"#FCF0D2",ink:"#2A1B33",shade:"#3A2350",lit:"#FFE2A8",litOp:0.55},
   henRed:{ink:"#2A1B33",shade:"#2D3550",lit:"#FFE7A6",litOp:0.55,eye:"#1A1014",glint:"#FFF4DE",comb:"#C92B22",wattle:"#B52520",face:"#C83A26",body:"#A64B2A",hackle:"#B0562E",wing:"#963F25",tail:"#3E2522",band:"#2A1A1C",detail:"#6B2A1A",mark:"#E7A15A",leg:"#EDBB45",far:"#B98A2E",beak:"#C98A4A",lobe:"#B52520",eyeRing:"#E0802A"},
   henWhite:{ink:"#2A1B33",shade:"#2D3550",lit:"#FFE7A6",litOp:0.55,eye:"#1A1014",glint:"#FFF4DE",comb:"#C92B22",wattle:"#B52520",face:"#C83A26",body:"#F3EEE2",hackle:"#F8F4EA",wing:"#EAE3D3",tail:"#EFE9DC",band:"#B9B09C",detail:"#C8BEA8",mark:"#FFFFFF",leg:"#F0C54A",far:"#BE9634",beak:"#EDC458",lobe:"#FBF8F0",eyeRing:"#D9782A"},
@@ -10427,8 +10463,11 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
      besides the barn: it turns up when it is cold and sits in the right-hand tree (rigCardinal).
      y is the twig under its feet; the hop is an outer group so its translate survives */
   const cardinal=(x,y,s,o=.96)=>`<g class="perch-hop" style="${phase(22)}"><g class="wildlife cardinal" data-species="cardinal" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" opacity="${o}">${inkCreature(rigCardinal(),INK.cardinal,x,y,s)}</g></g>`;
-  /* fox crossing the field at night, brush low behind it (rigFox). y is the ground */
-  const fox=(x,y,s,o=.96)=>`<g class="wildlife fox" data-species="fox" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" opacity="${o}">${inkCreature(rigFox(phase),INK.fox,x,y,s,1,["eye"])}</g>`;
+  /* the skunk crossing the field at night, his plume up (rigSkunk). y is the ground */
+  const skunk=(x,y,s,o=.96)=>`<g class="wildlife skunk" data-species="skunk" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" opacity="${o}">${inkCreature(rigSkunk(phase),INK.skunk,x,y,s,1,["eye","mark"])}</g>`;
+  /* the turkeys: a tom in strut and his hens, [kind, x, y, scale, flip], back to front */
+  const turkeys=flock=>flock.map(([kind,x,y,s,flip=1,period])=>{const rig=kind==="tom"?rigTurkeyTom(phase):rigTurkeyHen(phase,kind==="feed",period);
+    return castShadow(flatParts(rig),x,y,s,flip)+`<g class="wildlife turkey" data-species="wild-turkey" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(flip*s).toFixed(3)},${s.toFixed(3)})">${inkCreature(rig,kind==="tom"?INK.turkey:INK.turkeyHen,x,y,s,flip)}</g>`}).join("");
   /* the scuttle rides an outer group: a CSS transform on the crab itself would throw away
      the translate that puts it on the flat (rigCrab). y is the mud under its legs */
   const crabAt=(x,y,s,opacity=.96)=>`<g class="crab-run" style="--cd:58s;${phase(58)}"><ellipse class="crab-ripple" data-water-contact="crab" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${27*s}" ry="${2.6*s}" fill="none" stroke="${dark?'#B7D6E1':'#183C4B'}" stroke-width=".65" style="${phase(58)}"/><g class="wildlife crab" data-species="fiddler-crab" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})" opacity="${opacity}">${inkCreature(rigCrab(phase),INK.crab,x,y,s)}</g></g>`;
@@ -11044,7 +11083,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
        there stood in front of the bench */
 
     /* a frog is out in warm rain, not in snow: below about 45 it is underground */
-    const rainyFrog=(wet||storm)&&temp>=45?frogAt(pondR-30,base+8.4,1,1):"";
+    const rainyFrog=(wet||storm)&&temp>=45?frogAt(pondR-7,base+8.8,.4,1):"";
     /* the buck stands out in the field right of the pond, measured off the pond so he never wades it, and off the
        pond oak so he never stands across its trunk and the boat */
     const deerX=Math.min(Math.max(pondR+20,oakX+30),W-22),deerS=.62;
@@ -11081,9 +11120,16 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
        Every one of these is placed off the barn and the pond rather than off a fraction of
        the frame, because the pond runs from .10W to .57W and eyeballed fractions put a
        rabbit in it. Anything standing on the ground here has to sit right of pondR. */
-    const ridgeResident=deer?"":dark?fox(pondR+10,base+17.5,.95,1)
+    const ridgeResident=deer?"":dark?skunk(pondR+15,base+17.5,.64,1)
       :temp<48?cardinal(rightTreeX-9,base-18.3,.44)
       :(!wet&&!storm)?chickens(pondR-6,rightTreeX,base):"";
+    /* wild turkeys feed out in the open in the morning and again from the middle of the afternoon, and are up in
+       the roost trees by dark. The tom struts in the near field left of the pond with a hen beside him, and another
+       hen works the field behind the water. In October the scarecrow has the near field, so they keep behind the
+       pond, between the cattails and the pump */
+    const turkeyOut=!wet&&!storm&&!fog&&!dark&&sunAltDeg>0&&(localHour<12||localHour>=14);
+    const flock=!turkeyOut?"":turkeys(halloween?[["hen",W*.35,base+2.5,.36,1,29],["tom",W*.4,base+4.5,.42,1]]
+      :[["feed",W*.385,base+2.5,.36,1,27],["tom",W*.183,base+13,.54,1],["hen",W*.095,base+17,.46,-1,29]]);
     let flies="";
     if(showFlies){const fr2=mulberry(51926);
       for(let i=0;i<flyCount;i++){
@@ -11209,6 +11255,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       ${pondOak}
       ${tree(W*.055,1.3,.08,3,farmGhost)}${tree(W*.09,.72,.16,8,"",1)}${tree(rightTreeX,1.4,.04,5,"",2)}
       ${daffodils}${snowman}
+      ${flock}
       ${ridgeResident}
       ${deer}
       ${owl}${rainyFrog}

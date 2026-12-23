@@ -42,7 +42,7 @@ const CASES = [
   { name: "coast-halloween", loc: "mb", when: "2026-10-31T20:40:00", note: "Halloween night at the house: the trick-or-treater, the lit lanterns and pillar pumpkins, the pumpkin lights, the fire, the bats and the witch",
     o: { baseTemp: 62, nowTemp: 60, feels: 60, rh: 70, isDay: 0, code: 0, cloud: 5, nowWind: 7, nowDir: 30, nowGust: 12, nowUv: 0, uvMax: 4, windAmp: 4, gustAmp: 6,
       sunrise: "07:32", sunset: "18:16", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
-  { name: "farm-night", loc: "sp", when: "2026-10-12T21:00:00", note: "an October night at the barn: bats, the witch, the fox and the owl",
+  { name: "farm-night", loc: "sp", when: "2026-10-12T21:00:00", note: "an October night at the barn: bats, the witch, the skunk and the owl",
     o: { baseTemp: 52, nowTemp: 49, feels: 47, rh: 70, isDay: 0, code: 1, cloud: 20, nowWind: 6, nowDir: 280, nowGust: 11, nowUv: 0, uvMax: 4, windAmp: 5, gustAmp: 9,
       sunrise: "07:27", sunset: "18:52", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
   { name: "coast-rain", loc: "mb", when: "2026-10-09T13:10:00", note: "rain under a full deck: the most cloud the sky draws",

@@ -918,10 +918,19 @@ still on. `node tools/rig.mjs farm-house` shows it close up and at phone size.
 foreground, the barn at .2 and the house's left corner at .395 at 1.24 of its units (a little smaller than the first build's 1.3, to give the wrapped porch its room beside the coop), and the two stand 13 units back up
 the field (`lift`): a band of meadow is laid over the near fold's foot (`farmField`) and the barn, the house, the fence
 and the barn's decorations are one group raised onto it. The fence leaves the house's front to the lawn, running in the
-pasture left of the barn and again past the garage. The chickens, the fox and the buck work the field right of the
+pasture left of the barn and again past the garage. The chickens, the skunk and the buck work the field right of the
 pond, the cardinal and the owl keep the right hardwood, and the frog the pond's edge. In October the cat sits on the
 rail past the garage, the scarecrow stands out in the near field in front of the barn, left of the pond, and the eyes open over the
 coop and right of the garage. The tree and Hermey are still at the barn door at Christmas.
+
+**The skunk, the turkeys and the frog.** Josh, December 23 2026: "In WV, let's replace the fox with a skunk, fix the
+bullfrog (that thing is too big), and add turkeys." The skunk (`rigSkunk`) has the fox's lane at night, right of the
+pond, his plume held up, his white kept by the night the way the raccoon's mask is so the stripes read. The frog is
+.4 of its drawing on the bank past the oak: at full size it was as long as the rowboat beside it. The turkeys
+(`rigTurkeyTom`, `rigTurkeyHen`, `turkeyOut`) are a tom in strut and a hen in the near field left of the pond, and a
+second hen feeding behind the water. They are out in dry daylight before noon and from two, the hours turkeys feed,
+all year, and roost by dark. In October the scarecrow has the near field, so the tom and a hen keep behind the pond,
+between the cattails and the pump. `node tools/rig.mjs turkeytom` shows him close up.
 
 **The pond oak.** Josh, the same day, with a photograph of the big oak on the pond's bank, its bench under it and a
 little white rowboat upturned beside it: "There's a large oak tree in the middle of the pond side, which I think can go

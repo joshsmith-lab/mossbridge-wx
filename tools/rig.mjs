@@ -5,6 +5,7 @@
  *   node tools/rig.mjs deer                                   # rest pose, close up and phone size
  *   node tools/rig.mjs deer ".deer-head=rotate(100deg)" ".deer-nod=rotate(-40deg)"   # a pose
  *   node tools/rig.mjs heron --scale 3
+ *   node tools/rig.mjs skunk | turkeytom | turkeyhen
  *
  * The rig functions (rigDeer, rigHeron, ...) and the INK palettes live in the "Storybook cast"
  * section of index.html, painted by the kit in "Storybook ink: the drawing kit". This loads
@@ -123,8 +124,8 @@ const PROPS = {
   snowman: ["snowman", (c) => c.propSnowman(), {}, [60, 80, 30, 74], { phone: 0.85, o: { line: 1, shade: 2.4 } }],
 };
 const prop = PROPS[name.toLowerCase()];
-const key = prop ? name : Object.keys(cast.rigs).find((k) => k.toLowerCase() === "rig" + name.toLowerCase() || k.toLowerCase().startsWith("rig" + name.toLowerCase().slice(0, 4)));
-const palKey = prop ? prop[0] : Object.keys(cast.INK).find((k) => k.toLowerCase().startsWith(name.toLowerCase().slice(0, 4)));
+const key = prop ? name : Object.keys(cast.rigs).find((k) => k.toLowerCase() === "rig" + name.toLowerCase()) || Object.keys(cast.rigs).find((k) => k.toLowerCase() === "rig" + name.toLowerCase() || k.toLowerCase().startsWith("rig" + name.toLowerCase().slice(0, 4)));
+const palKey = prop ? prop[0] : /^turkey/i.test(name) ? (/hen/i.test(name) ? "turkeyHen" : "turkey") : Object.keys(cast.INK).find((k) => k.toLowerCase().startsWith(name.toLowerCase().slice(0, 4)));
 if (!key || !palKey) { console.error(`no rig for "${name}". Rigs: ${Object.keys(cast.rigs).join(", ")}; props: ${Object.keys(PROPS).join(", ")}`); process.exit(1); }
 const pal = { ...cast.INK[palKey], ink: "#2A2130", shade: "#3A2350", lit: "#FFE6B0" };
 for (const [role, from] of Object.entries(prop?.[2] || {})) pal[role] = pal[from];

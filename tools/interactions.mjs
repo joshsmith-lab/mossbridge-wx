@@ -1634,5 +1634,6 @@ try{
   }
   console.log(`${checks} interaction scenarios passed: matched chart heights, hourly and tide exploration, warnings, thunder coming at the farm, the farm's sections after the coast, the entrance across a cache-to-live paint and below the fold, offline recovery, a storm card on a cold open, with the beach fast and the advisories slow, through a renewed beach warning (and 7h20m on, with the cache aged out and the beach fast, slow, slower than STORM_WAIT and failing) and growing under a reader inside it, the farm's card held through a failed alerts fetch and a cold open the next morning, WPC's index raising only the warnings it was asked for (an extended warning on a refresh, a new one on a cold open), the card, the strip and the headline kept through a failed alerts request at both places with an advisory ending during it, NOW and the headline on a warning issued ahead of its start and turning at noon, one period after midnight, its quoted title fitted again when the fonts land, on a two-hour-old cache whose beach warning has passed its expiry, and a tornado under a hurricane, Beaufort's water read stop by stop at three widths and by a finger, its gusts line from the first paint, a late offshore advisory coming in with the view held, a failed one coming down, a cache with no wind direction, and every line read by a real finger, the keys and a screen reader.`);
 }finally{
-  await browser.close();server.close();
+  await Promise.race([browser.close(),new Promise(r=>setTimeout(r,5000))]);server.close();
 }
+process.exit(0);
