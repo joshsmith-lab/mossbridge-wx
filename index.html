@@ -16097,7 +16097,7 @@ function farmCard(L,h,c,dy,warning,storm,now,told){
   if(wetI>=2)return say([],d=>`Piddle early${d}.`+(named("Rain",hrs[wetI])?"":" Rain likely later."),"caution");
   /* The morning rounds are the sunrise hour and the two after it: this morning's until ten, and
      from sunset, tomorrow's. Cold is feeling 36° or under. When the headline has already said
-     "Bundle up." (feels 25° or under now) it is not said twice. */
+     "Bundle up." (`told`) it is not said twice. */
   const nd=new Date(now),set0=dy?.sunset?.[0]?new Date(dy.sunset[0]).getTime():NaN;
   const kd=nd.getHours()<10?0:nd.getTime()>=set0?1:-1;
   if(kd>=0&&dy?.sunrise?.[kd]&&dy.time?.[kd]){
@@ -16105,7 +16105,7 @@ function farmCard(L,h,c,dy,warning,storm,now,told){
     const fs=(h.time||[]).map((s,i)=>s.slice(0,10)===dy.time[kd]&&+s.slice(11,13)>=sr&&+s.slice(11,13)<=sr+2&&new Date(s).getTime()>=t0
       ?h.feels?.[i]??h.temp?.[i]:null).filter(known).map(Number);
     if(fs.length&&Math.min(...fs)<=36){
-      const t=kd?" tomorrow":"",bundled=known(c.apparent_temperature)&&Math.round(+c.apparent_temperature)<=25;
+      const t=kd?" tomorrow":"",bundled=(told||[]).some(x=>x.kind==="Bundle up");
       return say([],()=>bundled?`Cold one${t} for the morning rounds.`:`Cold one${t}. Bundle up for the morning rounds.`,"caution");
     }
   }
@@ -16180,9 +16180,9 @@ function dayStory(c,dy,h,now,soon=null){
   const stray=ids=>{const w=ids.filter(i=>isWet(codeAt(i)));
     return w.some(i=>isIce(codeAt(i)))?"Maybe a little freezing rain.":w.some(i=>isSnow(codeAt(i)))?"Maybe a few flurries.":"Maybe a stray shower."};
   const quiet=ids=>dry(ids)&&ids.every(i=>has(h.gust?.[i])&&+h.gust[i]<WINDY_GUST);
-  const sky=(ids,changes=false)=>{
-    if(!ids.length||!ids.every(i=>{const k=codeAt(i);return has(k)&&(k>=0&&k<=3||[45,48].includes(k))}))return "";
-    const codes=ids.map(codeAt),sun=c=>c<=1,cloud=c=>c===3;
+  const sky=(ids,changes=false,at=codeAt)=>{
+    if(!ids.length||!ids.every(i=>{const k=at(i);return has(k)&&(k>=0&&k<=3||[45,48].includes(k))}))return "";
+    const codes=ids.map(at),sun=c=>c<=1,cloud=c=>c===3;
     if(codes.some(c=>[45,48].includes(c)))return codes.every(c=>[45,48].includes(c))?"Foggy":"Some fog";
     /* Name a sustained change, not one odd hour between otherwise matching skies. */
     if(changes)for(const [a,b,words] of [[cloud,sun,"Cloudy, then sunny"],[sun,cloud,"Sunny, then cloudy"]]){
@@ -16205,14 +16205,140 @@ function dayStory(c,dy,h,now,soon=null){
     const phrase=/^(Some sun|Some fog|Clouds and sun)$/.test(view)?(lead?lead+" with "+view.toLowerCase():view):lead?lead.replace(" and ",", ")+" and "+view.toLowerCase():view;
     return phrase+(view.includes(", then")?".":` ${p}.`)};
   const tomorrowLine=()=>{const k=(dy.time||[]).indexOf(tomorrow),v=dy.temperature_2m_max?.[k],n=has(v)?Math.round(+v):null;
-    const change=n!=null&&high!=null&&Math.abs(n-high)>=5?`${Math.abs(n-high)}° ${n>high?"warmer":"cooler"}`:"";
+    const change=compareHigh(n,high);
     const ids=daylight(tomorrow),view=quiet(ids)?sky(ids):"";
     if(view&&view!=="Some sun")return `${view} tomorrow${change?" and "+change:""}.`;
     if(n!=null&&change)return `${change[0].toUpperCase()+change.slice(1)} tomorrow, with a high of ${n}°.`;
     if(n!=null&&nice(ids)&&n>=68&&n<82)return "Nice tomorrow, with a high of "+n+"°.";
     if(n!=null)return `Tomorrow's high is ${n}°.`;
     return view?"Some sun tomorrow.":""};
-  let second,laterI=null,windDay=false,windTold=false;const told=[],tsI=win.find(i=>[95,96,99].includes(+h.code?.[i]));
+  /* Yesterday's high, only when it is the day before this one. Said by day, from five in the morning: at two
+     in the morning "yesterday" is a guess at which day is meant, and from five in the evening the headline
+     looks to tomorrow instead */
+  const before=new Date(nd);before.setDate(before.getDate()-1);
+  const than=!evening&&!overnight&&dy.yesterday?.time===date(before)?compareHigh(high,dy.yesterday.high):"";
+  const told=[],capital=s=>s?s[0].toUpperCase()+s.slice(1):"";
+  /* the second sentence: the comparison, and the family's own advice where there is none. Real heat keeps its
+     advice, because that is something to do. What says "Bundle up." tells the farm's card so */
+  const after=(line,tail)=>{
+    const t=feels!=null&&feels>=98&&!evening&&!overnight?"Keep the middle of the day short."
+      :tail?capital(tail)+".":feels!=null&&feels<=25?"Bundle up.":"";
+    if(t==="Bundle up.")told.push({kind:"Bundle up"});
+    return[line,t].filter(Boolean).join(" ")};
+  const plain=plainDay();
+  if(plain)return{html:plain,told};
+  /* The day, then yesterday: Josh's pick on December 23 2026, off two forecasts from another app that he liked
+     and found too long. One short sentence for the sky, the wind and the rain by the part of the day they come
+     in, then how the high compares. "Windy all day, rain by late morning. A little warmer than yesterday."
+     Thunder, ice, snow and fog are left to the branches under this, which name the hour, and so is any run with
+     an hour missing, because a whole day is only described from a whole day */
+  function plainDay(){
+    if(overnight&&hr<5||win.length<(evening?24:24-hr))return"";
+    if(!win.every(i=>has(h.pop?.[i])&&has(h.gust?.[i])&&has(codeAt(i))))return"";
+    const at=codeAt,pop=i=>+h.pop[i],gust=i=>+h.gust[i],bad=i=>isIce(at(i))||isSnow(at(i));
+    if(win.some(i=>[95,96,99].includes(+h.code?.[i])||bad(i)&&(pop(i)>=25||i===w0))||[45,48].includes(at(w0)))return"";
+    const wetNow=isWet(at(w0))&&fresh,W=win.filter(i=>pop(i)>=40),G=win.filter(i=>gust(i)>=WINDY_GUST);
+    if(!wetNow&&!W.length&&evening&&!G.length)return"";
+    const ids=daylight(today),set=Date.parse(dy.sunset?.[di]||"");
+    if(!evening&&(!Number.isFinite(set)||!ids.length))return"";
+    if(!W.length&&ids.some(bad))return"";
+    /* When. Within two hours it is the clock, because "tonight" for five o'clock is no use at four */
+    const near=i=>times[i]-t0<=2*36e5;
+    const part=i=>{const t=h.time[i],H=+t.slice(11,13);
+      if(evening&&beforeDawn(t))return"tonight";
+      if(t.slice(0,10)!==today)return H<12?"tomorrow morning":H<17?"tomorrow afternoon":"tomorrow night";
+      return H<10?"this morning":H<12?"by late morning":H<17?"this afternoon":"tonight"};
+    const during=i=>part(i).replace("by late morning","late this morning");
+    const by=i=>near(i)?`by ${bare(i)}`:part(i),around=i=>near(i)?`around ${bare(i)}`:part(i);
+    /* The rain. Flat words at 70% and up, "possible" from 40. Heavy is the run's own heavy hour, on odds as good */
+    const heavyI=win.find(i=>[65,82].includes(at(i))&&pop(i)>=70),rain=[];let rainI=null,drying=null;
+    const coming=(from,more=false)=>{
+      const a=W.find(i=>i>=from);if(a==null)return;
+      const b=W.find(i=>i>=a&&pop(i)>=70),same=b!=null&&(part(a)===part(b)||times[b]-times[a]<=2*36e5);
+      const heavy=same&&heavyI!=null&&part(heavyI)===part(a);
+      if(rainI==null)rainI=a;
+      if(!more&&a===w0)rain.push(same?"rain likely any time now":"showers could pop up any time");
+      else rain.push(more?`more ${same?"":"possible "}${same?by(a):around(a)}`:same?`${heavy?"heavy ":""}rain ${by(a)}`:`showers possible ${around(a)}`);
+      if(more)return;
+      if(b!=null&&!same)rain.push(`${heavyI!=null&&part(heavyI)===part(b)?"heavy ":""}rain ${by(b)}`);
+      else if(heavyI!=null&&part(heavyI)!==part(a)&&!/tomorrow/.test(part(heavyI)))rain.push(`heavy ${during(heavyI)}`)};
+    const strip=soon&&!wetNow?(soon.kind==="Rain"?(soon.en&&soon.quarters<=3?"a shower":"rain"):""):"";
+    if(soon&&!wetNow&&!strip)return"";
+    if(wetNow){
+      rainI=w0;
+      const dryI=win.find(i=>dry([i,i+1])&&times[i+1]-times[i]===36e5),night=win.filter(i=>part(i)==="tonight");
+      const all=evening?night:win,share=all.filter(i=>pop(i)>=60).length/(all.length||1);
+      if(dryI!=null&&(!evening||part(dryI)==="tonight")){
+        rain.push(dryI===w0?"raining now, letting up soon":`rain until about ${bare(dryI)}`);drying=dryI;coming(dryI,true);
+      }else{
+        rain.push(share>=.8?(evening?"rain through the night":"rain all day"):evening?"rain on and off tonight":"rain on and off");
+        if(heavyI!=null&&!evening)rain.push(heavyI===w0?"heavy now":`heavy ${near(heavyI)?by(heavyI):during(heavyI)}`);
+      }
+    }else if(strip){
+      rain.push(strip+(soon.first===0?" any time now":" soon"));rainI=w0;told.push({kind:"Rain",time:soon.at.slice(0,13)+":00"});
+      const next=W.find(i=>!(soon.en&&soon.en.getTime()>=times[i])&&i!==w0),run=W.includes(w0)||!soon.en;
+      if(next!=null&&!run)coming(next,true);
+    }else if(W.length)coming(W[0]);
+    else if(win.some(i=>pop(i)>=25)||lowWet(ids))rain.push("maybe a stray shower");
+    if(W.length&&!wetNow)told.push({kind:"Rain",time:h.time[W[0]]});
+    /* The wind. Most of the daylight is the day's own word. Otherwise it is said for its part of the day */
+    const g=G[0],lit=ids.filter(i=>gust(i)>=WINDY_GUST).length/(ids.length||1);
+    const windyDay=g!=null&&!evening&&(lit>=.6||G.length/win.length>=.7),windAll=windyDay&&g===w0&&hr<12&&G.length/win.length>=.7;
+    if(g===w0||g!=null&&near(g)&&!windyDay)told.push({kind:"Windy",time:h.time[g]});
+    /* The sky belongs to the daylight before any rain. Rain inside the daylight is the day's sky, unless the
+       sun has three hours or more before it. A wet code on odds too poor to name is cloud */
+    let view="",sunFirst=false;
+    if(!evening&&!wetNow){
+      const cut=W[0]!=null&&times[W[0]]<set?times[W[0]]:Infinity,clear=ids.filter(i=>times[i]<cut);
+      const v=sky(clear,cut===Infinity,i=>isWet(at(i))?3:at(i));
+      if(cut===Infinity)view=/, then /.test(v)&&(W.length||strip||g!=null)?sky(clear,false,i=>isWet(at(i))?3:at(i)):v;else if(clear.length>=3&&/sun/i.test(v)&&!/fog|Clouds/.test(v)&&!strip){view=v;sunFirst=true}
+    }
+    /* The word for the warmth. A comparison says it better, so cool gives way to one, and cold does until the
+       high is under 40. Hot, warm and soupy are how it feels and always stand */
+    const good=view&&!sunFirst&&!windyDay&&nice(ids)&&has(ref)&&+ref>=68&&+ref<82&&!humid&&!(feels!=null&&(feels>=98||feels<=25));
+    const word=tempWord==="Cool"&&than||tempWord==="Cold"&&than&&+ref>=40?"":tempWord;
+    const lead=(good?"Nice":(word?word+damp:humid?"Humid":"")).replace(" and ",", ").split(", ").filter(Boolean);
+    const loose=/^(Some|Clouds)/.test(view),turns=/, then /.test(view);
+    const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+    let day="";
+    if(view){
+      const w=windyDay?["windy"]:[];
+      day=loose?(lead.length||w.length?list([...lead,...w])+" with "+view.toLowerCase():view)
+        :turns?list([...lead,...w,view.split(", then ")[0]])+", then "+view.split(", then ")[1]
+        :good&&view!=="Sunny"?"nice with some sun":list([...lead,view,...w]);
+    }else if(windyDay)day=windAll?"windy all day":"windy";
+    if(windAll&&!view&&rain[0]==="rain all day"){day="wind and rain all day";rain.shift()}
+    /* a wind that is up now and down inside three hours is the chip's to say */
+    const blows=g!=null&&!windyDay&&(g!==w0||G.includes(win[3]));
+    const windPart=!blows?"":g!==w0?by(g):evening||G.length>=win.length*.7?part(win[win.length-1]).replace(/^tomorrow.*/,"tonight"):part(w0).replace("by late morning","this morning");
+    const clauses=rain.slice();
+    if(blows){
+      /* the part of the day is said once for the two of them */
+      const twin=clauses.findIndex(x=>x.endsWith(" "+windPart)||x==="rain through the night"&&windPart==="tonight"),one=clauses[twin]||"";
+      if(/^(heavy )?rain (?!until|on)/.test(one))clauses[twin]=one.replace("rain ","rain and wind ");
+      else if(/^heavy /.test(one))clauses[twin]=one.replace("heavy ","heavy and windy ");
+      else if(/^showers possible /.test(one))clauses[twin]=`windy ${windPart}, showers possible`;
+      else if(/^more (?!possible)/.test(one))clauses[twin]=one.replace("more ","wind and more rain ");
+      else if(twin>=0)clauses[twin]=one+", and windy";
+      else if(clauses.length&&rainI!=null&&rainI<=g)clauses.push("windy "+windPart);else clauses.unshift("windy "+windPart);
+    }
+    /* Two lines on a phone, with the comparison, and a third on the busiest days. Past that the maybe goes
+       first, then what follows the first rain, then the wind. The first rain always stays */
+    const long=()=>[day,...clauses].filter(Boolean).join(", ").length>50;
+    const drop=k=>{if(k>=0&&clauses.length>1)clauses.splice(k,1)};
+    if(long())drop(clauses.indexOf("maybe a stray shower"));
+    if(long())drop(clauses.findIndex((x,k)=>k>0&&rain.indexOf(x)>0));
+    if(long()&&rain.length)drop(clauses.findIndex(x=>/^windy (?!.*showers)/.test(x)));
+    if(!day&&!clauses.length)return"";
+    /* a quiet day with nothing to compare still names itself */
+    if(day&&!clauses.length&&!turns&&!windAll&&(hr>=12||!than))day+=hr<12?" today":" this afternoon";
+    const line=capital([day,...clauses].filter(Boolean).join(", ").toLowerCase().replace(sunFirst?/, (?=rain|heavy|showers)/:/$^/,", then "))+".";
+    /* tomorrow is said once */
+    let said=false;const once=line.replace(/ tomorrow (morning|afternoon|night)/g,(m,x)=>{if(!said){said=true;return m}return x==="night"?" at night":" in the "+x});
+    const next=evening?compareHigh(dy.temperature_2m_max?.[(dy.time||[]).indexOf(tomorrow)],high):"";
+    return after(once.replace(/\.\.$/,"."),evening?(next?next+(/tomorrow/.test(line)?" than today":" tomorrow"):""):than?than+" than yesterday":"");
+  }
+  let second,laterI=null,windDay=false,windTold=false;const tsI=win.find(i=>[95,96,99].includes(+h.code?.[i]));
   /* Two things in one sentence say "tomorrow" once: the first clock goes bare when it is on the second's day */
   const pair=(a,b)=>[h.time[a].slice(0,10)===h.time[b].slice(0,10)?spokenAt(h.time[a]):bare(a),bare(b)];
   const cap=s=>s[0].toUpperCase()+s.slice(1),windS=i=>i===w0?"Windy now.":`Windy by ${when(i)}`;
@@ -16282,12 +16408,12 @@ function dayStory(c,dy,h,now,soon=null){
   }else{
     const ids=daylight(today),view=quiet(ids)?sky(ids,true):"",p=hr<12?"today":"this afternoon";
     /* fog now is the first sentence, so what comes after it is the sky of the hours after this one */
-    const after=[45,48].includes(+code)?ids.filter(i=>i!==nowI):ids,later=quiet(after)?sky(after,true):"";
+    const rest=[45,48].includes(+code)?ids.filter(i=>i!==nowI):ids,later=quiet(rest)?sky(rest,true):"";
     if(dry(ids)&&![45,48].includes(+code)){
       const line=dayLine(ids,view,p);
-      if(line){const near=soonSay;if(near)soonTold();return{html:line+(near?" "+near:"")+(feels!=null&&feels>=98?" Keep the middle of the day short.":feels!=null&&feels<=25?" Bundle up.":""),told}}
+      if(line){const near=soonSay;if(near)soonTold();return{html:after(line+(near?" "+near:""),near||!than?"":than+" than yesterday"),told}}
       second="";
-    }else second=!dry(ids)&&lowWet(ids)?stray(ids):dry(after)&&later&&!/fog/i.test(later)?(later==="Sunny"?"Sun later.":later==="Some sun"?"Some sun later.":later+"."):"";
+    }else second=!dry(ids)&&lowWet(ids)?stray(ids):dry(rest)&&later&&!/fog/i.test(later)?(later==="Sunny"?"Sun later.":later==="Some sun"?"Some sun later.":later+"."):"";
   }
   /* A hazard left the day unsaid: at 5 a.m. on a sunny October day the whole headline was "Windy by
      10 p.m." (Josh, October 23 2026: "doesn't tell me about today"), and two mornings later, sunny again,
@@ -16309,10 +16435,17 @@ function dayStory(c,dy,h,now,soon=null){
   else if(!second&&win.some(i=>!has(h.pop?.[i])))second="Rain odds unavailable.";
   /* With a thin or partly missing run, a known temperature is enough. Never fill the gap with a promise. */
   if(!first&&!second)second="Forecast details unavailable.";
-  if(feels!=null&&feels>=98&&!evening&&!overnight)second+=(second?" ":"")+"Keep the middle of the day short.";
-  else if(feels!=null&&feels<=25)second+=(second?" ":"")+"Bundle up.";
-  return{html:[first,second].filter(Boolean).join(" "),told};
+  /* the comparison takes the place of a bare "Cool today." and never makes a third sentence */
+  if(than&&second&&first===`${tempWord} ${period}.`&&/^(Cool|Cold)$/.test(tempWord))first="";
+  const said=[first,second].filter(Boolean),short=said.join(" ").replace(/([ap])\.m\./g,"$1m").split(/\. /).length<2;
+  return{html:after(said.join(" "),than&&short?than+" than yesterday":""),told};
 }
+/* How a high compares, in Josh's words (December 23 2026): the number from 5°, "a little" at 3 or 4, nothing
+   under that. Under 50 it is colder and not cooler. Both are the rounded highs the page prints */
+function compareHigh(to,from){
+  if(to==null||from==null||to===""||from===""||!Number.isFinite(+to)||!Number.isFinite(+from))return"";
+  const a=Math.round(+to),d=a-Math.round(+from),n=Math.abs(d),w=d>0?"warmer":a<50?"colder":"cooler";
+  return n>=5?`${n}° ${w}`:n>=3?`a little ${w}`:""}
 /* a thunderstorm in the current reading, said in the headline's first words: on the water in the boat
    season, off it; anywhere else, inside. A cached reading belongs to its own hour, so only a fresh one */
 function stormsOverhead(c,now){
@@ -18263,7 +18396,7 @@ async function refresh(){
     const yest=new Date(Date.now()-864e5);
     const bd=yest.toLocaleDateString("en-CA",{timeZone:L.tz}).replace(/-/g,"");
     const [wj,marine,tides,water,alerts]=await Promise.all([
-      fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max,uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=${encodeURIComponent(L.tz)}&forecast_days=8&minutely_15=precipitation&forecast_minutely_15=12`,10000),
+      fetchJSON(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max,uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=${encodeURIComponent(L.tz)}&forecast_days=8&past_days=1&minutely_15=precipitation&forecast_minutely_15=12`,10000),
       /* the seas every day of the year, hour by hour for two days, because after dark the boat's
          sentence speaks for tomorrow */
       L.marine?fetchJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${L.marine.lat}&longitude=${L.marine.lon}&hourly=wave_height&timezone=${encodeURIComponent(L.tz)}&forecast_days=2&length_unit=imperial`,6000).then(mj=>{
@@ -18286,6 +18419,7 @@ async function refresh(){
       alertsP
     ]);
     const nowcast=wj.minutely_15||null;
+    wj.daily=sinceYesterday(wj.daily,wj.current.time);
     const hi=wj.hourly.time.findIndex(t=>t>=wj.current.time.slice(0,13)+":00");
     const i0=Math.max(0,hi),s={
       time:wj.hourly.time.slice(i0),temp:wj.hourly.temperature_2m.slice(i0),
@@ -18369,6 +18503,15 @@ async function refresh(){
   }
 }
 
+/* The forecast is asked for with the day before it, for one number: yesterday's high, so the headline can say
+   "5° warmer than yesterday." Every reader of the daily run takes its first day as today, so yesterday comes
+   off the front here, once, and rides beside it with its own date. No yesterday is no comparison */
+function sinceYesterday(daily,time){
+  const today=String(time).slice(0,10),i=(daily?.time||[]).indexOf(today);
+  if(i<1)return daily;
+  const out=Object.fromEntries(Object.entries(daily).map(([k,v])=>[k,Array.isArray(v)?v.slice(i):v]));
+  out.yesterday={time:daily.time[i-1],high:daily.temperature_2m_max?.[i-1]??null};
+  return out}
 const SWAP='<svg width="10" height="10" viewBox="0 0 12 12"><path d="M2.5 4.2h6.2L6.8 2.3M9.5 7.8H3.3l1.9 1.9" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function paintAddr(){
   document.getElementById("locBtn").innerHTML=
