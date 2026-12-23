@@ -810,7 +810,8 @@ for (const cs of cases) {
   if (errs.length) { failures++; console.log(`!! loading hourly explorer: ${errs.join(" | ")}`); }
   await ctx.close();
 }
-await browser.close();
+await Promise.race([browser.close(),new Promise(r=>setTimeout(r,5000))]);
 server.close();
 console.log(`\nwrote screenshots to ${OUT}`);
 if (failures) { console.error(`${failures} problem(s): page errors or a scenario that did not show what it is there for`); process.exit(1); }
+process.exit(0);

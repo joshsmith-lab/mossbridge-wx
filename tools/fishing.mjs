@@ -347,7 +347,7 @@ try{
     }finally{await context.close();}
   });
 }finally{
-  await browser.close();await new Promise(r=>server.close(r));
+  await Promise.race([browser.close(),new Promise(r=>setTimeout(r,5000))]);server.close();
   const hashesAtEnd=Object.fromEntries(Object.keys(hashes).map(f=>
     [f,createHash("sha256").update(readFileSync(path.join(ROOT,f))).digest("hex")]));
   const changed=Object.keys(hashes).filter(f=>hashes[f]!==hashesAtEnd[f]);
@@ -355,4 +355,4 @@ try{
   writeFileSync(path.join(OUT,"results.json"),JSON.stringify({hashes,hashesAtEnd,results,failures},null,2)+"\n");
 }
 console.log(`${results.length} passed; ${failures.length} failed. Pictures: ${OUT}`);
-if(failures.length)process.exitCode=1;
+process.exit(failures.length?1:0);
