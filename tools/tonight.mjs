@@ -39,7 +39,7 @@ for(const loc of ["mb","sp"]){
   for(const kind of ["last-hour-thunder","missing-temp","missing-pop","missing-hour"]){
     const raw=structuredClone(primary.raw),i=raw.hourly.time.indexOf("2026-10-08T07:00");
     let want;
-    if(kind==="last-hour-thunder"){raw.hourly.weather_code[i]=95;raw.hourly.precipitation_probability[i]=80;want="Thunder likely tonight, with a low of 48°."}
+    if(kind==="last-hour-thunder"){raw.hourly.weather_code[i]=95;raw.hourly.precipitation_probability[i]=80;want="Thunder likely tonight, down to 48°."}
     if(kind==="missing-temp"){raw.hourly.temperature_2m[i]=null;want="Low unavailable tonight."}
     if(kind==="missing-pop"){raw.hourly.precipitation_probability[i]=null;want="Down to 48° tonight. Rain odds unavailable."}
     if(kind==="missing-hour"){for(const a of Object.values(raw.hourly))a.splice(i,1);want="Low unavailable tonight. Rain odds unavailable."}
@@ -59,7 +59,7 @@ try{
     page.on("pageerror",e=>errors.push(String(e)));
     try{
       await stage(page,{now:new Date(c.when),loc:c.loc,o:c.o,fontDir:FONT_DIR,port:PORT});
-      await page.route("**api.open-meteo.com**",r=>r.fulfill({json:c.raw}));
+      await page.route(/\/\/api\.open-meteo\.com/,r=>r.fulfill({json:c.raw}));
       if(old)await page.route("http://localhost:"+PORT+"/",r=>r.fulfill({contentType:"text/html",body:old}));
       await page.goto("http://localhost:"+PORT+"/");
       await page.waitForFunction(()=>typeof LAST!=="undefined"&&LAST&&document.getElementById("refreshBtn").getAttribute("aria-busy")==="false");
@@ -90,7 +90,7 @@ try{
       }
       if(c.cache){
         // Reopen the stored morning reading two hours later with upstream unavailable.
-        await page.route("**api.open-meteo.com**",r=>r.abort());
+        await page.route(/\/\/api\.open-meteo\.com/,r=>r.abort());
         const cached=await page.evaluate(async()=>{
           const RD=Date,off=2*36e5;
           const F=function(...a){return a.length?new RD(...a):new RD(RD.now()+off)};

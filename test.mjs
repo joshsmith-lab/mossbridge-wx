@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v161/);
+  assert.match(worker, /mbwx-shell-v162/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -284,7 +284,7 @@ test("the page agrees with itself", async () => {
   // ink is judged against the cloud the text sits on as well as the bare gradient
   assert.match(html, /const cInk=Math\.min\(contrast\(INK_ON,field\),contrast\(INK_ON,lit\)\)/);
   // the headline never names an hour that has already started
-  assert.match(html, /if\(wetI===w0\)second=\(kind\?`\$\{kind\} \$\{likely\?"likely any time now\.":"could start any time\."\}`:likely\?"Rain likely any time now\.":"Showers could pop up any time\."\)/);
+  assert.match(html, /if\(wetI===w0\)second=\(kind\?`\$\{kind\} \$\{likely\?"likely any time now\.":"could start any time\."\}`:likely\?"Rain likely any time now\.":"Showers possible any time now\."\)/);
   // no sunscreen schedule when the rest of today's hourly UV stays under 3: the sun card steps
   // aside rather than say so, and the hour it starts from is the live reading
   assert.match(html, /if\(!slots\.length\)return null;/);
@@ -295,7 +295,7 @@ test("the page agrees with itself", async () => {
   // no longer repeats it, and the low stays with its words
   assert.doesNotMatch(html, /id="goldTimes"|goldBits|\.gold-bit\{/);
   // (and a low the run does not carry is said unavailable, never 0°)
-  assert.match(html, /const lowText=low==null\?"Low unavailable":`a low of \$\{low\}°`;/);
+  assert.match(html, /low==null\?"\. Low unavailable\.":`, down to \$\{low\}°\.`/);
   assert.match(html, /`Down to \$\{low\}° \$\{when\}\.`;/);
   // Low odds never become a promise of dry weather, and a wet code still keeps its name.
   assert.doesNotMatch(html, /mostly dry \$\{when\}/i);
@@ -722,10 +722,10 @@ test("it snows in Shady Spring", async () => {
   assert.match(html, /@keyframes snowFall\{to\{transform:translate3d\(0,var\(--sh\),0\)\}\}/);
   assert.match(html, /rf\.className="rainfx"\+\(snowing\?" snow":""\)/);
   // and the week's one-line brief no longer calls a heavy snow day "periods of rain"
-  assert.match(html, /else if\(snow\)\{text=`\$\{code===75\|\|code===86\?"Heavy snow":"Snow"\}/);
+  assert.match(html, /else if\(snow\)\{wet=`\$\{code===75\|\|code===86\?"heavy snow":"snow"\}/);
   assert.match(html, /code:wj\.hourly\.weather_code\.slice\(i0\)/);
   // and the odds word follows the odds: 35% snow is possible, not likely
-  assert.match(html, /const likely=is=>is\.some\(i=>known\(h\.pop\?\.\[i\]\)&&\+h\.pop\[i\]>=60\)/);
+  assert.match(html, /const likely=is=>is\.some\(i=>known\(h\.pop\?\.\[i\]\)&&\+h\.pop\[i\]>=70\)/);
   assert.match(html, /snow\.length&&!card\("Snow"\)\?`Snow \$\{likely\(snow\)\?"likely":"possible"\}`:/);
   // and the weekend note calls a snowy Saturday's odds snow
   assert.match(html, /odds:wet\?`\$\{Math\.round\(\+P\[i\]\)\}%`:"",noun:wet\?isSnow\(w\)\?"snow":isIce\(w\)\?"ice":"rain":""/);
@@ -1294,7 +1294,7 @@ test("plain-language and living-scene refinements stay in place", async () => {
   assert.match(html, /return\{t,has,pop,sky,code,likely,odds:has&&\(likely\|\|sky&&isWet\(code\)\)\}/);
   // one threshold for the printed odds and the tapped brief, so the column and the sentence agree
   assert.match(html, /const WEEK_H=146,WEEK_WET=35;/);
-  assert.match(html, /hasPop&&pop>=WEEK_WET\)text=/);
+  assert.match(html, /hasPop&&pop>=WEEK_WET\)wet=/);
   // a missing sky is no glyph, never a sun; a week with no odds at all is not "mostly dry",
   // and the note never calls a weekend dry (see the weekend test)
   assert.match(html, /\$\{sky\?icon\(code\):""\}/);
@@ -1302,8 +1302,8 @@ test("plain-language and living-scene refinements stay in place", async () => {
   assert.doesNotMatch(html, /"mostly dry"|looks most likely/);
   // the tapped brief says nothing it was not told: no invented sky, no easy day on missing odds,
   // and an easy day is its sky and nothing more
-  assert.match(html, /else if\(hasSky\)\{/);
-  assert.match(html, /const feel=high==null\?"":high>=92/);
+  assert.match(html, /hasSky&&isWet\(code\)\|\|hasPop&&pop>=WEEK_WET\)wet=pop>=70\?"rain likely":"showers possible"/);
+  assert.match(html, /const feel=high==null\?"":high>=94/);
   assert.match(html, /if\(!hasPop&&!note\)note="Rain odds unavailable\.";/);
   assert.doesNotMatch(html, /Most of the day should feel easy outside|It may turn breezy/);
   assert.match(html, /moonPhaseIcon/);
@@ -1479,31 +1479,31 @@ test("a tapped day says its feel and its sky, and a note only when there is some
     precipitation_probability_max: [pop], wind_speed_10m_max: [wind] }, 0);
   assert.equal(brief(85, 0, 10), "Warm and sunny.");
   assert.equal(brief(75, 1, 10), "Nice and mostly sunny.");
-  assert.equal(brief(75, 2, 10), "Nice with some clouds.");
+  assert.equal(brief(75, 2, 10), "Nice with some sun.");
   assert.equal(brief(60, 3, 10), "Cool and cloudy.");
-  assert.equal(brief(60, 45, 10), "Cool and foggy.");
+  assert.equal(brief(60, 45, 10), "Cool with some fog.");
   assert.equal(brief(95, 1, 10), "Hot and mostly sunny. Keep the middle of the day short.");
-  assert.equal(brief(84, 95, 70), "Thunderstorms likely. Watch for alerts.");
-  assert.equal(brief(84, 95, 10), "Thunderstorms possible. Watch for alerts.");
-  assert.equal(brief(30, 66, 70), "Freezing rain likely. Give the roads time.");
-  assert.equal(brief(30, 75, 70), "Heavy snow likely. Plan on slow going.");
-  assert.equal(brief(30, 77, 40), "Snow possible. Plan on slow going.");
-  assert.equal(brief(30, 73, 40), "Snow possible. Plan on slow going.");
+  assert.equal(brief(84, 95, 70), "Warm, thunder likely. Watch for alerts.");
+  assert.equal(brief(84, 95, 10), "Warm, thunder possible. Watch for alerts.");
+  assert.equal(brief(30, 66, 70), "Cold, freezing rain likely. Give the roads time.");
+  assert.equal(brief(30, 75, 70), "Cold, heavy snow likely. Plan on slow going.");
+  assert.equal(brief(30, 77, 40), "Cold, snow possible. Plan on slow going.");
+  assert.equal(brief(30, 73, 40), "Cold, snow possible. Plan on slow going.");
   assert.equal(brief(70, 63, 80), "Rain likely.");
   assert.equal(brief(70, 81, 50), "Showers possible.");
-  assert.equal(brief(70, 53, 30), "Drizzle possible.");
+  assert.equal(brief(70, 53, 30), "Showers possible.");
   assert.equal(brief(70, 3, 60), "Showers possible.");
   assert.equal(brief(70, 3, 40), "Showers possible.");
-  assert.equal(brief(70, 2, 10, 22), "Partly cloudy and windy.");
+  assert.equal(brief(70, 2, 10, 22), "Windy with some sun.");
   // Missing sky, odds, wind or temperature never earns a nice-day claim.
   assert.equal(brief(70, null, 10), "");
-  assert.equal(brief(70, 2, null), "Partly cloudy. Rain odds unavailable.");
-  assert.equal(brief(70, 2, 10, null), "Partly cloudy.");
-  assert.equal(brief(null, 2, 10), "Partly cloudy.");
+  assert.equal(brief(70, 2, null), "Some sun. Rain odds unavailable.");
+  assert.equal(brief(70, 2, 10, null), "Some sun.");
+  assert.equal(brief(null, 2, 10), "Some sun.");
   assert.equal(brief(undefined, 63, 80), "Rain likely.");
   assert.equal(brief(null, null, 10), "");
   assert.equal(brief(75, 3, 10), "Cloudy.");
-  assert.equal(brief(75, 45, 10), "Foggy.");
+  assert.equal(brief(75, 45, 10), "Some fog.");
   assert.equal(brief(75, 1, 30), "Mostly sunny.");
   assert.equal(brief(75, 61, 10), "Showers possible.");
   assert.doesNotMatch(html.slice(html.indexOf("function dailyBrief("), html.indexOf("/* ── the week")), /Mild|Expect a wet stretch|Maybe a passing shower/);
@@ -3029,7 +3029,7 @@ test("the water and the farm say what is there, and nothing is scored or picked"
     lift(/const clock=d=>\{[^\n]*\};/),
     lift(/const spanTxt=\(a,b\)=>\{[^\n]*\n[^\n]*\};/),
     lift(/const spokenAt=t=>[^\n]*;/),
-    lift(/const sentence=s=>[^\n]*;/),
+    lift(/const partSaid=[\s\S]*?const sentence=s=>[^\n]*;/),
     lift(/const NOT_OUTDOOR=[^\n]*\nfunction outdoorWarning\(alerts\)\{[\s\S]*?\n\}/),
     html.slice(start, end),
     html.slice(html.indexOf("const NORMALS={"), html.indexOf("function renderYear(")),
@@ -3295,14 +3295,14 @@ test("the water and the farm say what is there, and nothing is scored or picked"
   assert.deepEqual(fsay({ code: (i) => i === 14 ? 66 : 1, pop: 50 }, late), ["Freezing rain possible around 11 a.m. tomorrow. Stay off the hill until it turns over.", "no", null]);
   // a gale now is said with the hour it lays down, a gale from next hour is still to come, and a
   // gale with thunder behind it says the thunder too, with no clock that sends anyone out into it
-  assert.deepEqual(fsay({ gust: (i) => i < 3 ? 31 : 12 }), ["Too windy until about 4 p.m. Chores can wait.", "no", null]);
+  assert.deepEqual(fsay({ gust: (i) => i < 3 ? 31 : 12 }), ["Too windy until late afternoon. Chores can wait.", "no", null]);
   assert.deepEqual(fsay({ gust: 31 }), ["Too windy. Chores can wait.", "no", null]);
-  assert.deepEqual(fsay({ gust: (i) => i === 1 ? 31 : 12 }), ["Too windy from about 2 p.m. Get the chores done early.", "caution", "3:30–5:30p · 9:30–10:30p"], "calm now is not too windy now");
+  assert.deepEqual(fsay({ gust: (i) => i === 1 ? 31 : 12 }), ["Wind picks up soon. Get the chores done early.", "caution", "3:30–5:30p · 9:30–10:30p"], "calm now is not too windy now");
   assert.deepEqual(fsay({ gust: (i) => i === 0 ? 32 : 16, code: (i) => i === 1 ? 95 : 1 }), ["Too windy. Thunder possible around 2 p.m. Chores can wait.", "no", null]);
   assert.deepEqual(fsay({ code: (i, hr) => hr === 16 ? 95 : 1 }), ["Thunder possible around 4 p.m. Piddle before then.", "caution", "9:30–10:30p"], "the bite window in the thunder goes, the evening one stays");
   assert.deepEqual(fsay({ code: (i, hr) => hr === 16 ? 95 : 1 }, { told: [{ kind: "Thunder", time: "2026-08-02T16:00" }] })[0], "Piddle before the thunder.", "the headline has named the hour");
   assert.deepEqual(fsay({ gust: (i) => i >= 1 && i <= 2 ? 33 : 12, code: (i) => i === 3 ? 95 : 1 }),
-    ["Too windy from about 2 p.m. Thunder possible around 4 p.m. Chores can wait.", "no", null], "a gale before the thunder is said, and nobody piddles through it");
+    ["Wind picks up soon. Thunder possible around 4 p.m. Chores can wait.", "no", null], "a gale before the thunder is said, and nobody piddles through it");
   assert.deepEqual(fsay({ pop: (i) => i < 3 ? 80 : 5, code: (i) => i === 3 ? 95 : 1 }), ["Thunder possible around 4 p.m. Slip out between the showers.", "caution", "9:30–10:30p"], "rain before the thunder is not a clear stretch");
   assert.deepEqual(fsay({ code: (i) => i === 3 ? 95 : 1 }, { c: { weather_code: 63 } })[0], "Thunder possible around 4 p.m. Slip out between the showers.", "raining now");
   assert.deepEqual(fsay({ code: (i) => i === 3 ? 95 : 1, gust: (i) => i === 1 ? null : 12 })[0], "Thunder possible around 4 p.m.", "a gust the run does not carry is not a clear hour");
@@ -3320,17 +3320,17 @@ test("the water and the farm say what is there, and nothing is scored or picked"
   assert.deepEqual(fsay({ code: 73, pop: 80 }, { ...late, told: [{ kind: "Snow", time: "2026-08-03T07:00" }] })[0], "Feed early tomorrow and keep a path open.");
   assert.deepEqual(fsay({ code: 66, pop: 80 }, { ...late, told: [{ kind: "Freezing rain", time: "2026-08-03T07:00" }] })[0], "Stay off the hill tomorrow until it turns over.");
   assert.deepEqual(fsay({ pop: (i) => i >= 10 && i <= 12 ? 80 : 5 }, { ...late, told: [{ kind: "Rain", time: "2026-08-03T07:00" }] })[0], "Slip out between the showers tomorrow.");
-  assert.deepEqual(fsay({ pop: (i) => i >= 10 && i <= 12 ? 80 : 5 }, late)[0], "Rain likely tomorrow. Slip out between the showers.");
+  assert.deepEqual(fsay({ pop: (i) => i >= 10 && i <= 12 ? 80 : 5 }, late)[0], "Rain tomorrow. Slip out between the showers.");
   // tonight's 2 a.m. snow, which the headline names as tonight's, is not tomorrow's 10 a.m. snow
   assert.deepEqual(fsay({ code: (i) => i === 5 || i === 13 ? 73 : 1, pop: (i) => i === 5 ? 50 : i === 13 ? 85 : 5 }, { ...late, told: [{ kind: "Snow", time: "2026-08-03T02:00" }] })[0],
     "Snow likely around 10 a.m. tomorrow. Feed early and keep a path open.");
   // the wind the headline has named before its thunder is not said again either
   assert.deepEqual(fsay({ gust: (i) => i === 1 ? 31 : 12, code: (i) => i === 4 ? 95 : 1 }, { told: [{ kind: "Windy", time: "2026-08-02T14:00" }, { kind: "Thunder", time: "2026-08-02T17:00" }] }),
     ["Chores can wait.", "no", null]);
-  assert.deepEqual(fsay({ gust: (i) => i === 0 ? 31 : 12 }, { told: [{ kind: "Windy", time: "2026-08-02T13:00" }] })[0], "Too windy until about 2 p.m. Chores can wait.", "the hour it lays down is new");
+  assert.deepEqual(fsay({ gust: (i) => i === 0 ? 31 : 12 }, { told: [{ kind: "Windy", time: "2026-08-02T13:00" }] })[0], "Too windy until early afternoon. Chores can wait.", "the hour it lays down is new");
   // and rain the headline has named is only what to do about it
   assert.deepEqual(fsay({ pop: (i) => i === 3 ? 80 : 5 }, { told: [{ kind: "Rain", time: "2026-08-02T16:00" }] })[0], "Piddle early.");
-  assert.deepEqual(fsay({ gust: (i) => i === 4 ? 31 : 12 }), ["Too windy from about 5 p.m. Get the chores done early.", "caution", "9:30–10:30p"]);
+  assert.deepEqual(fsay({ gust: (i) => i === 4 ? 31 : 12 }), ["Wind picks up this evening. Get the chores done early.", "caution", "9:30–10:30p"]);
   assert.deepEqual(fsay({ gust: (i) => i === 4 ? 31 : 12 }, { told: [{ kind: "Windy", time: "2026-08-02T17:00" }] })[0], "Get the chores done early.", "the headline has said windy by 5");
   assert.deepEqual(fsay({ code: (i) => i === 14 ? 66 : 1, pop: 50 }, { ...late, told: [{ kind: "Freezing rain", time: "2026-08-02T23:00" }] })[0],
     "Freezing rain possible around 11 a.m. tomorrow. Stay off the hill until it turns over.", "tonight's freezing rain is not tomorrow's");
@@ -3341,7 +3341,7 @@ test("the water and the farm say what is there, and nothing is scored or picked"
   assert.deepEqual(fsay({}, late), [null, null, "9:30–10:30p"]);
   assert.deepEqual(fsay({}, { ...late, c: { weather_code: 66 } }), [null, null, null]);
   assert.deepEqual(fsay({ pop: (i) => i === 1 ? 80 : 5 })[0], "Slip out between the showers.");
-  assert.deepEqual(fsay({ pop: (i) => i === 3 ? 80 : 5 })[0], "Piddle early. Rain likely later.");
+  assert.deepEqual(fsay({ pop: (i) => i === 3 ? 80 : 5 })[0], "Piddle early. Rain later.");
   // a gap is never read as calm or dry: nothing is said, and no bite time is offered on unknown gusts
   assert.deepEqual(fsay({ gust: null, pop: null }), [null, null, null]);
   // the morning rounds: this morning's until ten, tomorrow's from sunset, at 36° or under
@@ -3581,6 +3581,29 @@ test("the beach's answer is every paint's, and a cached beach warning at its exp
   assert.deepEqual(p.map((x) => x.beach && x.beach.map((a) => a.id)), [["tsw"]], "the card is in the first frame");
 });
 
+test("the words are the same everywhere", async () => {
+  // Josh, December 25 2026: "I don't love 'windy by 7 p.m.' etc. 'Wind picks up this evening' or something similar is
+  // more natural", then "Not just wind. Let's go deep into the wording and make sure it's right, uniform, helpful"
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext([html.match(/const hh=t=>\{[^\n]*\};/)[0], html.match(/const spokenAt=t=>[^\n]*;/)[0], html.match(/const partSaid=[\s\S]*?\n(?=const sentence)/)[0], "Object.assign(globalThis,{partSaid,endSaid})"].join("\n"), ctx);
+  const day = "2026-12-24", next = "2026-12-25", rise = new Date(next + "T07:16");
+  const at = (now, t, d = day) => ctx.partSaid(`${d}T${t}`, new Date(`${day}T${now}`), +rise);
+  assert.deepEqual(["03:00", "08:00", "10:00", "13:00", "17:00", "20:00", "21:00"].map((t) => at("01:10", t)),
+    ["before dawn", "this morning", "late this morning", "this afternoon", "this evening", "this evening", "tonight"]);
+  assert.equal(at("12:40", "13:00"), "soon");
+  assert.equal(at("18:00", "03:00", next), "tonight", "the small hours are tonight's once it is evening");
+  assert.equal(at("18:00", "07:00", next), "tonight", "still dark");
+  assert.deepEqual(["08:00", "14:00", "18:00", "22:00"].map((t) => at("18:00", t, next)), ["tomorrow morning", "tomorrow afternoon", "tomorrow evening", "tomorrow night"]);
+  assert.equal(at("23:10", "00:00", next), "soon");
+  assert.equal(at("15:00", "00:00", next), "tonight", "midnight belongs to the day it ends");
+  assert.deepEqual([0, 3, 6, 9, 11, 12, 14, 15, 17, 19, 21].map((h) => ctx.endSaid(`${day}T${String(h).padStart(2, "0")}:00`)),
+    ["about midnight", "the early hours", "early morning", "mid-morning", "late morning", "about noon", "early afternoon", "mid-afternoon", "late afternoon", "evening", "late evening"]);
+  // the wordings that went: a clock on the wind, and the second and third names for the same rain
+  const code = html.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const gone of [/[Ww]indy by /, /Too windy from about/, /could pop up/, /A chance of rain/, /Drizzle possible/, /with a low of/, /chilly/, /Thunderstorms \$/])
+    assert.doesNotMatch(code, gone);
+});
 test("the page reads top down: now, today, the week, and nothing it has already said", async () => {
   const html = await readFile(new URL("index.html", root), "utf8");
   const lift = (re) => { const m = html.match(re); assert.ok(m, `${re} should be extractable`); return m[0]; };
@@ -3699,7 +3722,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     lift(/const SNOW=\[[\s\S]*?const isWet=w=>WETC\.includes\(w\);/),
     lift(/const hh=t=>\{[^\n]*\};/),
     lift(/const spokenAt=t=>[^\n]*;/),
-    lift(/const sentence=s=>[^\n]*;/),
+    lift(/const partSaid=[\s\S]*?const sentence=s=>[^\n]*;/),
     lift(/const mdOf=[^\n]*\nconst inSeason=[^\n]*/),
     lift(/const XP=\{\},XP_HOLD=[^\n]*/),
     story,
@@ -3716,7 +3739,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     return ctx.dayStory({ relative_humidity_2m: 50, apparent_temperature: c.temperature_2m, ...c }, d, hours(c.time, o)).html;
   };
   // after midnight the night is graded by the air it is in, not by the new day's forecast high
-  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }), "Dry through the morning.");
+  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }), "Warm with some sun today.");
   assert.equal(tell({ time: "2026-08-02T19:15", temperature_2m: 84, weather_code: 1 }), "Warm this evening. Dry through the night.");
   // a night is warm from 74, where the Tonight card calls it warm, and under 40 it is cold
   assert.equal(tell({ time: "2026-08-02T23:10", temperature_2m: 78, weather_code: 2 }), "Warm tonight. Dry through the night.");
@@ -3726,31 +3749,31 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   // sky, so the day's own sky is said first (Josh, October 25 2026: "Windy by 9 a.m. --- again - not it.
   // what's the sun doing?")
   assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i ? 12 : 30) }), "Clouds and sun this afternoon.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i === 3 ? 31 : 12) }), "Clouds and sun, windy this afternoon.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i === 3 ? 31 : 12) }), "Clouds and sun, wind picking up this afternoon.");
   // the wind is said by its part of the day, and by the clock inside two hours. Up now and down inside three
   // hours, it is the chip's to say
   assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i === 0 ? 30 : i === 3 ? 34 : 12) }), "Clouds and sun, windy this afternoon.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i === 1 ? 29 : i === 4 ? 33 : 12) }), "Clouds and sun, windy by 2 p.m.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 3 }, { gust: (i) => (i === 1 ? 29 : i === 4 ? 33 : 12) }), "Clouds and sun, wind picking up soon.");
   // A hazard that only comes after dark leaves the day to be said first. October 23 2026 at 5:27 am, a
   // sunny day with the gusts reaching 30 at ten that night, read "Windy by 10 p.m." and nothing else
   // (Josh: "doesn't tell me about today").
   {
     const oct23 = (hi) => ({ time: ["2026-10-23", "2026-10-24"], temperature_2m_max: [hi, 70], sunrise: ["2026-10-23T07:23", "2026-10-24T07:24"], sunset: ["2026-10-23T18:27", "2026-10-24T18:25"] });
     const dawn = { time: "2026-10-23T05:27", temperature_2m: 42, weather_code: 0 }, sunny = { code: () => 0 };
-    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 17 ? 30 : 16) }, undefined, oct23(68)), "Nice and sunny, windy tonight.");
-    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 17 ? 30 : 16) }, undefined, oct23(90)), "Warm and sunny, windy tonight.");
+    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 17 ? 30 : 16) }, undefined, oct23(68)), "Nice and sunny, wind picking up tonight.");
+    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 17 ? 30 : 16) }, undefined, oct23(90)), "Warm and sunny, wind picking up tonight.");
     assert.equal(tell(dawn, { ...sunny, pop: (i) => (i === 16 ? 60 : 5) }, undefined, oct23(90)), "Warm and sunny, showers possible tonight.");
-    assert.equal(tell(dawn, { ...sunny, code: (i) => (i === 15 ? 95 : 0) }, undefined, oct23(90)), "Warm and sunny today. Thunder possible around 8 p.m.");
+    assert.equal(tell(dawn, { ...sunny, code: (i) => (i === 15 ? 95 : 0) }, undefined, oct23(90)), "Warm and sunny, thunder possible around 8 p.m.");
     // a hazard inside the daylight already says the day; one the daylight's own gusts or showers would
     // spoil gets no sky; and from five the evening's own words stand
-    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 10 ? 30 : 16) }, undefined, oct23(90)), "Warm and sunny, windy this afternoon.");
+    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i >= 10 ? 30 : 16) }, undefined, oct23(90)), "Warm and sunny, wind picking up this afternoon.");
     // October 25 2026 at 6:38 am: sunny all day, a high of 72, gusts of 31 from nine. A windy day is never nice
     const oct25 = { time: ["2026-10-25", "2026-10-26"], temperature_2m_max: [72, 70], sunrise: ["2026-10-25T07:24", "2026-10-26T07:25"], sunset: ["2026-10-25T18:24", "2026-10-26T18:23"] };
     assert.equal(tell({ time: "2026-10-25T06:38", temperature_2m: 56, weather_code: 0 }, { ...sunny, gust: (i) => (i >= 3 ? 31 : 26) }, undefined, oct25), "Sunny and windy today.");
     // a windy day whose sky is not all known says only the wind
-    assert.equal(tell({ time: "2026-10-25T06:38", temperature_2m: 56, weather_code: 0 }, { code: (i) => (i === 6 ? NaN : 0), gust: (i) => (i >= 3 ? 31 : 26) }, undefined, oct25), "Windy by 9 a.m.");
-    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i === 8 ? 27 : i >= 17 ? 30 : 16), pop: (i) => (i === 16 ? 60 : i === 6 ? 30 : 5) }, undefined, oct23(90)), "Warm and sunny, windy tonight, showers possible.");
-    assert.equal(tell({ ...dawn, time: "2026-10-23T17:10", temperature_2m: 66 }, { ...sunny, gust: (i) => (i >= 5 ? 30 : 16) }, undefined, oct23(68)), "Windy tonight.");
+    assert.equal(tell({ time: "2026-10-25T06:38", temperature_2m: 56, weather_code: 0 }, { code: (i) => (i === 6 ? NaN : 0), gust: (i) => (i >= 3 ? 31 : 26) }, undefined, oct25), "Wind picks up this morning.");
+    assert.equal(tell(dawn, { ...sunny, gust: (i) => (i === 8 ? 27 : i >= 17 ? 30 : 16), pop: (i) => (i === 16 ? 60 : i === 6 ? 30 : 5) }, undefined, oct23(90)), "Warm and sunny, windy with showers possible tonight.");
+    assert.equal(tell({ ...dawn, time: "2026-10-23T17:10", temperature_2m: 66 }, { ...sunny, gust: (i) => (i >= 5 ? 30 : 16) }, undefined, oct23(68)), "Wind picks up tonight.");
   }
   // One night is one night: after dark the small hours before morning are tonight's, and only
   // daylight tomorrow is "tomorrow". The Tonight card under it calls the same shower tonight's.
@@ -3758,39 +3781,39 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.equal(tell({ time: "2026-08-02T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 10 ? 45 : 5) }), "Showers possible tomorrow morning.");
   // the night runs to tomorrow's sunrise, as the Tonight card's does: an October 6 a.m. is dark
   const octDy = { time: ["2026-10-09", "2026-10-10"], temperature_2m_max: [80, 81], sunrise: ["2026-10-09T07:15", "2026-10-10T07:16"], sunset: ["2026-10-09T18:47", "2026-10-10T18:46"] };
-  assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 9 ? 45 : 5) }, undefined, octDy), "Showers possible tonight.");
-  assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 10 ? 45 : 5) }, undefined, octDy), "Showers possible tonight.");
+  assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 9 ? 45 : 5) }, undefined, octDy), "Showers possible tonight. Nice tomorrow.");
+  assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 10 ? 45 : 5) }, undefined, octDy), "Showers possible tonight. Nice tomorrow.");
   assert.equal(tell({ time: "2026-10-09T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 11 ? 45 : 5) }, undefined, octDy), "Showers possible tomorrow morning.");
-  assert.equal(tell({ time: "2026-08-02T19:15", temperature_2m: 76, weather_code: 63 }, { pop: (i) => (i < 7 ? 80 : 10) }), "Rain until about 2 a.m.");
+  assert.equal(tell({ time: "2026-08-02T19:15", temperature_2m: 76, weather_code: 63 }, { pop: (i) => (i < 7 ? 80 : 10) }), "Rain until the early hours.");
   // Wind with the rain or after it is said too (Josh, December 13 2026, "naming wind that comes after rain").
   // Beaufort that morning had gusts to 37 behind its showers and the headline named only the showers.
   {
     const at = (time, code = 3) => ({ time, temperature_2m: 72, weather_code: code });
     const P = (o) => (i) => o[i] ?? 5, G = (o) => (i) => o[i] ?? 10;
     // rain, then wind: one sentence, the wind after the rain
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 13: 37, 14: 35 }) }), "Showers possible this afternoon, windy tonight.");
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 80 }), gust: G({ 13: 37 }) }), "Rain this afternoon, windy tonight.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 13: 37, 14: 35 }) }), "Warm, showers possible this afternoon, windy tonight.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 80 }), gust: G({ 13: 37 }) }), "Warm with clouds and sun, rain this afternoon, windy tonight.");
     // wind, then rain, the way thunder already read; and the two in one hour
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 3: 30 }) }), "Showers possible this afternoon.");
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 0: 30 }) }), "Showers possible this afternoon.");
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 8: 30 }) }), "Windy this afternoon, showers possible.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 3: 30 }) }), "Warm, windy late this morning, showers possible this afternoon.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 0: 30 }) }), "Warm with clouds and sun, showers possible this afternoon.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 8: 45 }), gust: G({ 8: 30 }) }), "Warm, windy with showers possible this afternoon.");
     // rain any time now keeps its words, and the wind follows
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 0: 80, 1: 80 }), gust: G({ 5: 30 }) }), "Rain likely any time now, windy this afternoon.");
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 0: 80, 1: 80 }), gust: G({ 5: 30 }) }), "Rain likely any time now, wind picking up this afternoon.");
     // "tomorrow" is said once for the pair
-    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 12: 45 }), gust: G({ 16: 33 }) }), "Showers possible tomorrow morning.");
-    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 4: 45 }), gust: G({ 16: 33 }) }), "Showers possible tonight, windy tomorrow afternoon.");
+    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 12: 45 }), gust: G({ 16: 33 }) }), "Showers possible tomorrow morning, windy in the afternoon.");
+    assert.equal(tell(at("2026-08-02T21:30", 1), { pop: P({ 4: 45 }), gust: G({ 16: 33 }) }), "Showers possible tonight, wind picking up tomorrow afternoon.");
     // raining now: wind now is the first words, wind to come takes the rain gear's place or follows the let-up
     assert.equal(tell(at("2026-08-02T08:15", 63), { pop: () => 80, gust: G({ 0: 31 }) }), "Rain all day.");
-    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: () => 80, gust: G({ 6: 31 }) }), "Rain all day, windy this afternoon.");
-    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 4 ? 80 : 10), gust: G({ 8: 31 }) }), "Rain until about noon, windy this afternoon.");
-    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 6 ? 80 : 10), gust: G({ 2: 31 }) }), "Rain until about 2 p.m., windy by 10 a.m.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: () => 80, gust: G({ 6: 31 }) }), "Rain all day, wind picking up this afternoon.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 4 ? 80 : 10), gust: G({ 8: 31 }) }), "Rain until about noon, wind picking up this afternoon.");
+    assert.equal(tell(at("2026-08-02T08:15", 63), { pop: (i) => (i < 6 ? 80 : 10), gust: G({ 2: 31 }) }), "Rain until early afternoon, wind picking up late this morning.");
     // snow on the roads keeps its own line, and thunder its own
     assert.equal(tell(at("2026-08-02T08:15", 73), { pop: () => 80, gust: G({ 6: 31 }) }), "Snowing now. Give yourself extra time on the roads.");
     // a stray shower never hides a gale
-    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 4: 30 }), gust: G({ 6: 33 }) }), "Warm with clouds and sun, windy this afternoon.");
-    // the cards are told only what was said with an hour, or is here now
+    assert.equal(tell(at("2026-08-02T08:15"), { pop: P({ 4: 30 }), gust: G({ 6: 33 }) }), "Warm with clouds and sun, wind picking up this afternoon.");
+    // the cards are told everything the headline said, and the farm's card then leaves the wind to it
     const told = JSON.parse(JSON.stringify(ctx.dayStory({ relative_humidity_2m: 50, apparent_temperature: 72, ...at("2026-08-02T08:15") }, dy, hours("2026-08-02T08:15", { pop: P({ 8: 45 }), gust: G({ 13: 37 }) })).told));
-    assert.deepEqual(told, [{ kind: "Rain", time: "2026-08-02T16:00" }], "\"windy tonight\" gave no hour, so the farm's card still gives it");
+    assert.deepEqual(told, [{ kind: "Rain", time: "2026-08-02T16:00" }, { kind: "Windy", time: "2026-08-02T21:00" }]);
   }
   // Rain the strip under the headline is showing is the headline's to say first (Josh, December 13 2026). At
   // Beaufort that morning the strip read "Rain ~7:30a–8:15a" under "Showers possible around 4 p.m."
@@ -3817,9 +3840,9 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     assert.equal(say("2026-08-02T13:00", [0, 1], { code: () => 3 }, 3, "2026-08-02T13:00").html, "Cloudy, a shower any time now.");
     // it takes the place of a "maybe" and of "dry through", and goes before the wind
     assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 4: 30 }) }).html, "Warm with clouds and sun, a shower soon.");
-    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 4: 30 }), gust: (i) => (i === 6 ? 33 : 10) }).html, "Warm with clouds and sun, a shower soon.");
-    assert.equal(say("2026-08-02T01:15", [2, 3], {}, 1).html, "A shower soon.");
-    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 9: 45 }), gust: (i) => (i === 13 ? 37 : 10) }).html, "A shower soon, more possible tonight, and windy.");
+    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 4: 30 }), gust: (i) => (i === 6 ? 33 : 10) }).html, "Warm with clouds and sun, a shower soon, windy this afternoon.");
+    assert.equal(say("2026-08-02T01:15", [2, 3], {}, 1).html, "Warm with some sun, a shower soon.");
+    assert.equal(say("2026-08-02T08:15", [2, 3], { pop: P({ 9: 45 }), gust: (i) => (i === 13 ? 37 : 10) }).html, "A shower soon, more possible this evening, wind picking up tonight.");
     // snow keeps its name
     assert.equal(say("2026-08-02T08:15", [2, 3, 4, 5, 6], { code: () => 73, pop: P({ 9: 45 }) }, 3).html, "Warm today. Snow soon. More snow possible around 5 p.m.");
     // raining now and thunder now have their own words, and the strip adds nothing
@@ -3836,8 +3859,8 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   }
   // after midnight the midnight at the far end of the run is the one that ends today, so it is
   // plain "midnight": "midnight tomorrow" reads as the end of tomorrow, a day late
-  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }, { pop: (i) => (i === 23 ? 45 : 5) }), "Showers possible around midnight.");
-  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }, { pop: (i) => (i === 22 ? 45 : 5) }), "Showers possible around 11 p.m.");
+  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }, { pop: (i) => (i === 23 ? 45 : 5) }), "Warm with some sun today.");
+  assert.equal(tell({ time: "2026-08-02T01:15", temperature_2m: 70, weather_code: 1 }, { pop: (i) => (i === 22 ? 45 : 5) }), "Warm with some sun, showers possible tonight.");
   assert.equal(tell({ time: "2026-08-02T21:30", temperature_2m: 72, weather_code: 1 }, { pop: (i) => (i === 3 ? 45 : 5) }), "Showers possible tonight.");
   // The look-ahead names what is coming from its own hours' codes, ice first: it only knew rain,
   // and called three o'clock's snow "Rain likely around 3 p.m." over a Tonight card that said snow.
@@ -3848,30 +3871,30 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.equal(tell(cold, at3(80, 66), undefined, winter), "Cold today. Freezing rain likely around 3 p.m.");
   assert.equal(tell(cold, at3(55, 66), undefined, winter), "Cold today. Freezing rain possible around 3 p.m.");
   assert.equal(tell(cold, { pop: (i) => (i >= 5 ? 80 : 5), code: (i) => (i === 5 ? 73 : i > 5 ? 66 : 3) }, undefined, winter), "Cold today. Freezing rain likely around 3 p.m.", "ice outranks snow in the same stretch");
-  assert.equal(tell(cold, at3(55, 61), undefined, winter), "Cold today. Showers possible around 3 p.m.", "rain keeps its own words");
+  assert.equal(tell(cold, at3(55, 61), undefined, winter), "Cold today. Showers possible this afternoon.", "rain keeps its own words");
   // the stretch is the run of wet hours from the first one: a shower at one and snow at eight are
   // two events, and the shower's hour does not carry the snow's name or the snow's odds
-  assert.equal(tell(cold, { pop: (i) => (i === 3 || i === 4 ? 45 : i >= 10 && i <= 12 ? 90 : 5), code: (i) => (i >= 10 ? 71 : i >= 3 ? 61 : 3) }, undefined, winter), "Cold today. Showers possible around 1 p.m.");
+  assert.equal(tell(cold, { pop: (i) => (i === 3 || i === 4 ? 45 : i >= 10 && i <= 12 ? 90 : 5), code: (i) => (i >= 10 ? 71 : i >= 3 ? 61 : 3) }, undefined, winter), "Cold today. Showers possible this afternoon.");
   // missing odds are not dry: the headline says what it knows, or that the odds are missing
   assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: () => NaN }), "Rain odds unavailable.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: () => NaN, gust: (i) => (i === 3 ? 31 : 12) }), "Windy by 4 p.m.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: () => NaN, gust: (i) => (i === 3 ? 31 : 12) }), "Wind picks up this afternoon.");
   assert.equal(tell(cold, { pop: () => 80, code: () => 73 }, undefined, winter), "Cold today. Snow likely any time now.");
   assert.equal(tell(cold, { pop: () => 45, code: () => 73 }, undefined, winter), "Cold today. Snow could start any time.");
   assert.equal(tell(cold, { pop: () => 45, code: () => 67 }, undefined, winter), "Cold today. Freezing rain could start any time.");
   assert.equal(tell(cold, { pop: () => 30, code: () => 71 }, undefined, winter), "Cold today. Maybe a few flurries.");
   assert.equal(tell(cold, { pop: () => 30, code: () => 56 }, undefined, winter), "Cold today. Maybe a little freezing rain.");
   assert.equal(tell(cold, { pop: () => 30 }, undefined, winter), "Cold today. Maybe a stray shower.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 80 : 5) }), "Rain by 3 p.m.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 45 : 5) }), "Showers possible around 3 p.m.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 80 : 5) }), "Rain this afternoon.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 45 : 5) }), "Showers possible this afternoon.");
   assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: () => 30 }), "Some sun, maybe a stray shower.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 63 }, { pop: (i) => (i < 3 ? 80 : 10) }), "Rain until about 4 p.m.");
-  assert.equal(tell({ time: "2026-08-02T15:00", temperature_2m: 70, weather_code: 45 }), "Foggy. Some sun later.");
-  assert.equal(tell({ time: "2026-08-02T08:00", temperature_2m: 70, weather_code: 45 }), "Foggy this morning. Some sun later.");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 63 }, { pop: (i) => (i < 3 ? 80 : 10) }), "Rain until late afternoon.");
+  assert.equal(tell({ time: "2026-08-02T15:00", temperature_2m: 70, weather_code: 45 }), "Foggy, then some sun.");
+  assert.equal(tell({ time: "2026-08-02T08:00", temperature_2m: 70, weather_code: 45 }), "Warm and foggy, then some sun.");
   assert.match(tell({ time: "2026-08-02T08:00", temperature_2m: 31, weather_code: 66 }, { pop: () => 90 }), /^Freezing rain\. Expect ice on anything untreated\. Give yourself extra time on the roads\./);
   // thunder the run carries on poor odds is still thunder, and never "Should stay dry."
-  assert.equal(tell({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2 }, { code: (i) => i >= 2 && i <= 9 ? 95 : 2 }), "Warm today. Thunder possible around noon.");
+  assert.equal(tell({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2 }, { code: (i) => i >= 2 && i <= 9 ? 95 : 2 }), "Warm, thunder possible around noon.");
   assert.equal(tell({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2 }, { code: (i) => i === 0 ? 95 : 2 }), "Warm today. Thunder nearby.");
-  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 45 : 5), code: (i) => i === 5 ? 95 : 1 }), "Showers possible around 3 p.m.", "the first wet stretch still leads");
+  assert.equal(tell({ time: "2026-08-02T13:00", temperature_2m: 80, weather_code: 1 }, { pop: (i) => (i === 2 ? 45 : 5), code: (i) => i === 5 ? 95 : 1 }), "Showers possible this afternoon, thunder possible around 6 p.m.", "the first wet stretch still leads");
   // and says what it named, so the cards under it do not say it again
   ctx.LOC = { id: "sp" };
   const toldOf = (o) => JSON.parse(JSON.stringify(ctx.dayStory({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2, relative_humidity_2m: 50, apparent_temperature: 70 }, dy,
@@ -3881,17 +3904,17 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.deepEqual(toldOf({ pop: (i) => i === 3 ? 60 : 5 }), [{ kind: "Rain", time: "2026-08-02T13:00" }]);
   // wind before the thunder is said with it, so neither is lost
   assert.equal(tell({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2 }, { gust: (i) => i === 1 ? 30 : 10, code: (i) => i === 4 ? 95 : 2 }),
-    "Warm today. Windy by 11 a.m., then thunder possible around 2 p.m.");
-  assert.deepEqual(toldOf({ gust: (i) => i === 1 ? 30 : 10, code: (i) => i === 4 ? 95 : 2 }), [{ kind: "Windy", time: "2026-08-02T11:00" }, { kind: "Thunder", time: "2026-08-02T14:00" }]);
+    "Warm, wind picking up soon, thunder possible around 2 p.m.");
+  assert.deepEqual(toldOf({ gust: (i) => i === 1 ? 30 : 10, code: (i) => i === 4 ? 95 : 2 }), [{ kind: "Thunder", time: "2026-08-02T14:00" }, { kind: "Windy", time: "2026-08-02T11:00" }]);
   assert.equal(tell({ time: "2026-08-02T10:30", temperature_2m: 70, weather_code: 2 }, { gust: (i) => i === 4 ? 34 : 10, code: (i) => i === 4 ? 95 : 2 }),
-    "Warm today. Thunder possible around 2 p.m.", "the storm hour carries the top gust: no \"then\" inside one hour");
+    "Warm with some sun, then thunder possible around 2 p.m.", "the storm hour carries the top gust: no \"then\" inside one hour");
   assert.equal(tell({ time: "2026-08-02T21:10", temperature_2m: 76, weather_code: 1 }, { gust: (i) => i === 13 ? 30 : 10, code: (i) => i === 17 ? 95 : 1 }),
-    "Warm tonight. Windy by 10 a.m., then thunder possible around 2 p.m. tomorrow.", "tomorrow said once");
+    "Windy tomorrow morning, thunder possible around 2 p.m.", "tomorrow said once");
   // a cache opened late speaks from the hour now is in, not the hour it was written in
   ctx.LOC = { id: "sp" };
   const lateCache = ctx.dayStory({ time: "2026-08-02T09:10", temperature_2m: 70, weather_code: 2, relative_humidity_2m: 50, apparent_temperature: 70 }, dy,
     hours("2026-08-02T09:10", { code: (i) => i < 2 || i === 5 ? 95 : 2 }), new Date("2026-08-02T11:40"));
-  assert.equal(lateCache.html, "Warm today. Thunder possible around 2 p.m.");
+  assert.equal(lateCache.html, "Warm with some sun, then thunder possible around 2 p.m.");
   // Quiet descriptions name a period only when every daylight hour is actually known.
   const completeDy = { time: ["2026-08-02", "2026-08-03"], temperature_2m_max: [76, 68],
     sunrise: ["2026-08-02T06:00", "2026-08-03T06:00"], sunset: ["2026-08-02T18:00", "2026-08-03T18:00"] };
@@ -3910,7 +3933,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   assert.equal(readAt("2026-08-02T07:40",{hours:{code:()=>2}}).html,"Nice with some sun today.");
   assert.equal(readAt("2026-08-02T07:40",{c:{temperature_2m:80,relative_humidity_2m:80},
     dy:{...completeDy,temperature_2m_max:[90,68]}}).html,"Warm, soupy and sunny today.");
-  assert.equal(readAt("2026-08-02T07:40",{hours:{code:i=>i===3?45:3}}).html,"Some fog today.");
+  assert.equal(readAt("2026-08-02T07:40",{hours:{code:i=>i===3?45:3}}).html,"Some fog early, then cloudy.");
   assert.equal(readAt("2026-08-02T07:40",{c:{temperature_2m:60,relative_humidity_2m:90},
     dy:{...completeDy,temperature_2m_max:[90,68]}}).html,"Warm and sunny today.","a damp cool morning cannot borrow afternoon heat to become humid or soupy");
   assert.doesNotMatch(storyCode,/Dry today\.|Dry through the afternoon\./,"a quiet daytime summary names the sky rather than only the absence of rain");
@@ -3924,9 +3947,9 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   // there, so the headline never says "Forecast details unavailable." over a whole run
   assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 51 : 1, pop: i => i === 5 ? 15 : 5 } }).html, "Mostly sunny, maybe a stray shower.");
   assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 80 : 1, pop: i => i === 5 ? 20 : 5 } }).html, "Mostly sunny, maybe a stray shower.");
-  assert.equal(readAt("2026-08-02T02:00", { c: { temperature_2m: 70, apparent_temperature: 70 }, hours: { code: i => i === 4 ? 51 : 1, pop: i => i === 4 ? 10 : 5 } }).html, "Maybe a stray shower.");
-  assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 71 : 1, pop: i => i === 5 ? 15 : 5 } }).html, "Maybe a few flurries.");
-  assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 56 : 1, pop: i => i === 5 ? 15 : 5 } }).html, "Maybe a little freezing rain.");
+  assert.equal(readAt("2026-08-02T02:00", { c: { temperature_2m: 70, apparent_temperature: 70 }, hours: { code: i => i === 4 ? 51 : 1, pop: i => i === 4 ? 10 : 5 } }).html, "Mostly sunny, maybe a stray shower.");
+  assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 71 : 1, pop: i => i === 5 ? 15 : 5 } }).html, "Mostly sunny, maybe a few flurries.");
+  assert.equal(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, hours: { code: i => i === 5 ? 56 : 1, pop: i => i === 5 ? 15 : 5 } }).html, "Mostly sunny, maybe a little freezing rain.");
   // a real gap still says so
   assert.doesNotMatch(readAt("2026-08-02T10:00", { c: { temperature_2m: 74, apparent_temperature: 74 }, change: h => { h.code[5] = null; } }).html, /stray|nice|sunny|dry/i);
   // With the whole run in hand the evening describes tomorrow's daylight from five o'clock; the bare
@@ -3936,7 +3959,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     const h48 = { time, temp: time.map(() => 75), feels: time.map(() => 75), pop: time.map(() => 5), gust: time.map(() => 10), code: time.map(() => 1) };
     const oct = { time: ["2026-10-09", "2026-10-10"], temperature_2m_max: [79, 79], sunrise: ["2026-10-09T07:15", "2026-10-10T07:16"], sunset: ["2026-10-09T18:47", "2026-10-10T18:46"] };
     const c = { time: "2026-10-09T17:20", temperature_2m: 75, apparent_temperature: 75, relative_humidity_2m: 50, weather_code: 1 };
-    assert.equal(ctx.dayStory(c, oct, h48, new Date("2026-10-09T17:20")).html, "Sunny tomorrow.");
+    assert.equal(ctx.dayStory(c, oct, h48, new Date("2026-10-09T17:20")).html, "Nice and sunny tomorrow.");
   }
   // The day, then yesterday: Josh's pick on December 23 2026. The number from 5°, "a little" at 3 or 4, nothing
   // under that, "colder" under 50, and never without a yesterday that is the day before this one
@@ -3951,7 +3974,7 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     assert.equal(y(62, 76, { day: "2026-07-31" }), "Nice and sunny today.", "an old cache's yesterday is not this one");
     assert.equal(y(null), "Nice and sunny today.");
     assert.equal(y(62, null), "Sunny today.");
-    assert.equal(y(62, 76, { at: "2026-08-02T19:00" }), "Sunny tomorrow and 8° cooler.", "the evening looks ahead");
+    assert.equal(y(62, 76, { at: "2026-08-02T19:00" }), "Nice and sunny tomorrow, 8° cooler.", "the evening looks ahead");
     assert.doesNotMatch(y(62, 76, { at: "2026-08-02T02:00" }), /yesterday/, "and the small hours do not say whose yesterday it was");
     // a comparison takes the place of cool, and of cold until the high is under 40
     assert.equal(y(30, 44), "Sunny. 14° warmer than yesterday.");
@@ -3963,13 +3986,13 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     assert.equal(y(54, 30, { c: { apparent_temperature: 20 } }), "Cold and sunny. 24° colder than yesterday.");
     assert.equal(y(30, 30, { c: { apparent_temperature: 20 } }), "Cold and sunny today. Bundle up.");
     // the hours stay on thunder, snow and ice, and the comparison follows them
-    assert.equal(y(62, 76, { hours: { code: (i) => (i === 6 ? 95 : 1) } }), "Thunder possible around 2 p.m. 14° warmer than yesterday.");
-    assert.equal(y(54, 30, { hours: { code: (i) => (i === 6 ? 73 : 1), pop: (i) => (i === 6 ? 80 : 5) } }), "Snow likely around 2 p.m. 24° colder than yesterday.");
+    assert.equal(y(62, 76, { hours: { code: (i) => (i === 6 ? 95 : 1) } }), "Sunny, then thunder possible around 2 p.m. 14° warmer than yesterday.");
+    assert.equal(y(54, 30, { hours: { code: (i) => (i === 6 ? 73 : 1), pop: (i) => (i === 6 ? 80 : 5) } }), "Cold and sunny, then snow likely around 2 p.m. 24° colder than yesterday.");
     // the three mornings he picked it from
     const P = (a, b, v) => (i) => (i >= a && i <= b ? v : 5);
     assert.equal(y(73, 76, { hours: { code: () => 3, pop: P(3, 11, 80), gust: () => 37 }, c: { weather_code: 3 } }), "Windy all day, rain by late morning. A little warmer than yesterday.");
     assert.equal(y(71, 76, { hours: { code: (i) => (i >= 12 ? 65 : 3), pop: P(12, 15, 80), gust: P(3, 15, 37) }, c: { weather_code: 3 } }), "Cloudy and windy, heavy rain tonight. 5° warmer than yesterday.");
-    assert.equal(y(73, 76, { hours: { code: (i) => (i >= 10 && i < 13 ? 65 : 53), pop: (i) => (i >= 10 && i < 13 ? 80 : 45) }, c: { weather_code: 55 } }), "Rain on and off, heavy tonight. A little warmer than yesterday.");
+    assert.equal(y(73, 76, { hours: { code: (i) => (i >= 10 && i < 13 ? 65 : 53), pop: (i) => (i >= 10 && i < 13 ? 80 : 45) }, c: { weather_code: 55 } }), "Rain on and off, heavy this evening. A little warmer than yesterday.");
     // sun with three hours or more before the rain is said first
     assert.equal(y(62, 76, { hours: { pop: P(6, 8, 80) } }), "Sunny, then rain this afternoon. 14° warmer than yesterday.");
   }
@@ -3985,10 +4008,10 @@ test("the page reads top down: now, today, the week, and nothing it has already 
     assert.match(html, /&forecast_days=8&past_days=1&minutely_15=precipitation/);
     assert.match(html, /wj\.daily=sinceYesterday\(wj\.daily,wj\.current\.time\);/);
   }
-  assert.equal(readAt("2026-08-02T19:00").html, "Sunny tomorrow and 8° cooler.");
-  assert.equal(readAt("2026-08-02T19:00", { c: { weather_code: 45 } }).html, "Foggy. Sunny tomorrow and 8° cooler.", "looking ahead cannot hide fog here now");
+  assert.equal(readAt("2026-08-02T19:00").html, "Nice and sunny tomorrow, 8° cooler.");
+  assert.equal(readAt("2026-08-02T19:00", { c: { weather_code: 45 } }).html, "Foggy tonight. Nice and sunny tomorrow, 8° cooler.", "looking ahead cannot hide fog here now");
   assert.equal(readAt("2026-08-02T17:00").html, "8° cooler tomorrow, with a high of 68°.", "a 24-hour run ending at four cannot promise tomorrow afternoon's sky");
-  assert.equal(readAt("2026-08-02T19:00", { dy: { ...completeDy, temperature_2m_max: [76, 79] } }).html, "Sunny tomorrow and a little warmer.", "a small temperature change adds no comparison");
+  assert.equal(readAt("2026-08-02T19:00", { dy: { ...completeDy, temperature_2m_max: [76, 79] } }).html, "Nice and sunny tomorrow, a little warmer.", "a small temperature change adds no comparison");
   assert.equal(readAt("2026-08-02T17:00", { dy: { ...completeDy, temperature_2m_max: [null, 79] } }).html, "Tomorrow's high is 79°.");
   assert.equal(readAt("2026-08-02T19:00", { dy: { ...completeDy, temperature_2m_max: [76, null] } }).html, "Sunny tomorrow.", "no invented temperature is needed for a known sky");
   assert.equal(readAt("2026-08-02T17:00", { dy: { ...completeDy, temperature_2m_max: [76, null] } }).html, "Warm this evening. Dry through the night.");
@@ -4011,11 +4034,11 @@ test("the page reads top down: now, today, the week, and nothing it has already 
   // Thunder keeps its name with high or missing rain odds, and a rain shower cannot hide it.
   for (const pop of [80, NaN]) {
     const r = readAt("2026-08-02T10:00", { hours: { code: i => i === 2 ? 95 : 1, pop: i => i === 2 ? pop : 5 } });
-    assert.equal(r.html, "Thunder possible around noon.");
+    assert.equal(r.html, pop === 80 ? "Thunder likely around noon." : "Thunder possible around noon.", "unknown odds cannot make it likely");
     assert.deepEqual(JSON.parse(JSON.stringify(r.told)), [{ kind: "Thunder", time: "2026-08-02T12:00" }]);
   }
   const wetThunder = readAt("2026-08-02T10:00", { c: { weather_code: 63 }, hours: { code: i => i === 2 ? 95 : 1, pop: i => i < 2 ? 80 : 5 } });
-  assert.equal(wetThunder.html, "Raining now. Thunder possible around noon.");
+  assert.equal(wetThunder.html, "Rain for now, thunder possible around noon.");
   assert.deepEqual(JSON.parse(JSON.stringify(wetThunder.told)), [{ kind: "Thunder", time: "2026-08-02T12:00" }]);
   assert.doesNotMatch(readAt("2026-08-02T10:00", { c: { weather_code: 63 }, hours: { pop: () => NaN } }).html, /let up|dry/i, "missing rain odds cannot end a shower");
   assert.doesNotMatch(readAt("2026-08-02T10:00", { c: { weather_code: 73 }, hours: { code: () => 73 } }).html, /let up|dry/i, "low odds cannot end snow still carried by the codes");
@@ -4537,14 +4560,14 @@ test("Tonight uses its own hours, connected words, and honest missing readings",
   const say=h=>ctx.tonightBrief(dy,h,new Date("2026-10-06T20:30"));
   assert.equal(say(run()).text,"Down to 59° tonight.","daily rain odds and a different daily low do not become tonight's");
   const raining=run();raining.code[0]=61;raining.pop[0]=80;
-  assert.equal(say(raining).text,"Rain likely tonight, with a low of 59°.","the current hour still belongs to tonight at half past");
+  assert.equal(say(raining).text,"Rain tonight, down to 59°.","the current hour still belongs to tonight at half past");
   const thunder=run();thunder.temp[3]=null;thunder.code[3]=95;
   assert.equal(say(thunder).text,"Thunder possible tonight. Low unavailable.","a missing temperature cannot erase thunder, even at low odds");
   assert.equal(say(thunder).cls,"caution");
   const frozen=run();frozen.code[2]=66;frozen.pop[2]=20;frozen.code[6]=73;frozen.pop[6]=80;
-  assert.equal(say(frozen).text,"Freezing rain possible tonight, with a low of 59°.","ice takes priority, but another event's odds cannot make the ice likely");
+  assert.equal(say(frozen).text,"Freezing rain possible tonight, down to 59°.","ice takes priority, but another event's odds cannot make the ice likely");
   frozen.code[2]=73;frozen.code[8]=95;
-  assert.equal(say(frozen).text,"Snow likely and thunder possible tonight, with a low of 59°.","naming snow cannot silence thunder");
+  assert.equal(say(frozen).text,"Snow likely and thunder possible tonight, down to 59°.","naming snow cannot silence thunder");
   const unknown=run();unknown.pop.fill(null);
   assert.equal(say(unknown).text,"Down to 59° tonight. Rain odds unavailable.");
   assert.equal(say(run("2026-10-06T20:00",5)).text,"Low unavailable tonight. Rain odds unavailable.","half a night is not a whole-night minimum");
@@ -4558,7 +4581,7 @@ test("Tonight uses its own hours, connected words, and honest missing readings",
   const storm=(h,told)=>ctx.tonightBrief(dy,h,new Date("2026-10-06T20:30"),told);
   assert.deepEqual({...storm(raining,[{kind:"Rain"},{kind:"Windy"}])},{text:"Down to 59° tonight.",cls:""});
   const warm=run();warm.temp=warm.temp.map(()=>78);
-  assert.equal(ctx.tonightBrief(dy,warm,new Date("2026-10-06T20:30")).text,"A warm night, with a low of 78°.");
+  assert.equal(ctx.tonightBrief(dy,warm,new Date("2026-10-06T20:30")).text,"A warm night, down to 78°.");
   assert.deepEqual({...storm(warm,[{kind:"Rain"}])},{text:"Down to 78° tonight.",cls:""},"no warm night under a hurricane");
   const snowy=run();snowy.code[6]=73;snowy.pop[6]=80;
   assert.equal(storm(snowy,[{kind:"Snow"}]).text,"Down to 59° tonight.","the blizzard's snow is the card's");
@@ -4613,7 +4636,7 @@ test("the real morning refresh keeps tomorrow's sunrise for Tonight and only 24 
     await ctx.refresh();
     const first=paints.at(-1);
     assert.equal(first.data.hourly.time.length,185,id+": refresh retains the actual remaining provider run");
-    assert.equal(first.night.text,"Thunder likely tonight, with a low of 42°.");
+    assert.equal(first.night.text,"Thunder likely tonight, down to 42°.");
     for(const [key,values] of Object.entries(first.full)){
       assert.equal(first.h[key].length,24,key+": the chart and its companion readings keep their horizon");
       assert.deepEqual(Array.from(first.h[key]),Array.from(values.slice(0,24)),key+": fields stay aligned");
@@ -4631,7 +4654,7 @@ test("the real morning refresh keeps tomorrow's sunrise for Tonight and only 24 
       const missing=structuredClone(original);missing[field][24]=null;
       const brief=ctx.tonightBrief(saved.data.daily,missing,new Clock());
       if(field==="temp")assert.equal(brief.text,"Thunder likely tonight. Low unavailable.");
-      else assert.equal(brief.text,"Thunder possible tonight, with a low of 42°.","unknown odds cannot make thunder likely");
+      else assert.equal(brief.text,"Thunder possible tonight, down to 42°.","unknown odds cannot make thunder likely");
     }
     const missingHour=structuredClone(original);
     for(const values of Object.values(missingHour))values.splice(24,1);
