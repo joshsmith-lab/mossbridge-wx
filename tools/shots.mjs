@@ -337,7 +337,7 @@ const CASES = [
       { stormTier: "storm", stormTitle: "Hurricane Florence", strip: /^Tornado Warning · until 12:15 pm · \+3 more$/, stormLanes: FLO_LANES,
         stormWords: /Tornadoes, a few possible, no hours given/, stormNoWords: /Tornadoes, a few possible: Tornado Warning/ }],
     ["florence-thunder", (st) => st, { code: 95 },
-      { stormTier: "storm", headline: "Storms overhead. Head inside. Hurricane Florence is closest Friday morning.", tonight: "Thunder likely tonight, with a low of 71°." }],
+      { stormTier: "storm", headline: "Storms overhead. Head inside. Hurricane Florence is closest Friday morning.", tonight: "Thunder likely tonight, down to 71°." }],
   ].map(([name, edit, o, expect]) => { const st = edit(STORMS["florence-coast"]); return { name, loc: st.loc, when: st.when, o: { ...st.o, ...o, storm: { ...st, name } }, expect }; }),
 ];
 

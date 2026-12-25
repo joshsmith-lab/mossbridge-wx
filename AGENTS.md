@@ -171,20 +171,37 @@ place name.
     compares tomorrow with today, as before (`Rain tonight. 7° cooler tomorrow.`). It takes the place of `Cool`,
     and of `Cold` until the high is under 40. `Keep the middle of the day short.` outranks it. It outranks `Bundle
     up.`, which the farm's card then says (`told` carries "Bundle up" when the headline said it).
-  - Rain and wind are said by the part of the day (`this morning`, `by late morning`, `this afternoon`, `tonight`,
-    `tomorrow afternoon`), and by the clock inside two hours, because "tonight" for five o'clock is no use at
-    four. Flat words from 70%, `possible` from 40. Rain falling now keeps its hour: `Rain until about 4 p.m.`
-    Wind through 60% of the daylight is the day's own word (`Sunny and windy today.`). Wind up now and down
-    inside three hours is left to the chip. Wind and rain in one part share it (`Rain and wind tonight.`).
-  - Thunder, freezing rain, snow and fog keep the older branches of `dayStory`, with the hour, and so do the small
-    hours before 5 a.m. and any run with an hour missing. The comparison follows them when they are one sentence.
-    `plainDay` is the new sentence and returns nothing for all of those.
-  - A busy day drops the maybe, then what follows the first rain, then the wind (`long`). The first rain stays.
-  - Only an hour the headline said, or wind here now, is `told` to the cards, so the farm's card still gives the
-    hour of a gale the headline called `windy tonight`.
+  - "A little" gives way when the weather needs the room; a comparison with a number in it is worth its line. In
+    the evening tomorrow is said with its sky and its change together: `Showers possible tonight. Sunny tomorrow,
+    7° cooler.`
+  - `Keep the middle of the day short.` is said from 5 a.m. to 3 p.m., while there is still a middle to keep short.
   - Yesterday's high is the forecast source's own (`past_days=1`). `sinceYesterday` takes that day off the front of
     the daily run as it lands, once, and keeps it as `daily.yesterday` with its date, so every other reader's
     first day is still today. With no yesterday, or one that is not the day before, nothing is compared.
+- **One set of words, everywhere.** Josh, December 25 2026: "I don't love 'windy by 7 p.m.' etc. 'Wind picks up this
+  evening' or something similar is more natural", then "Not just wind. Let's go deep into the wording and make sure
+  it's right, uniform, helpful - like the examples we've discussed." The headline, Tonight, a tapped day and the
+  farm's card now share these. Where anything above or below in this file quotes an older sentence, this is the newer,
+  and test.mjs ("the words are the same everywhere") holds it.
+  - **When** is a part of the day (`partSaid`): `soon` for the next hour, `before dawn`, `this morning`, `late this
+    morning` (`by late morning` for rain), `this afternoon`, `this evening` (5 to 9), `tonight`, `tomorrow morning`.
+    Rain **stops** the same way (`endSaid`): `Rain for another hour.` `Rain until mid-afternoon.` `Rain until about
+    midnight.` Only thunder, snow and ice keep an hour, because those are what anyone plans around to the hour:
+    `thunder possible around 4 p.m.`, `Snow until about 1 p.m.` The boat (paused) and the sun's strongest hours keep
+    theirs too.
+  - **Wind** on its way picks up: `Wind picks up this evening.` alone, `Sunny, wind picking up this evening.` after the
+    day. Short of room it is `windy this evening`. Here now it is `windy`, going it is `Wind dies down soon.`
+  - **Rain** has one name for each chance: `rain` from 70%, `showers possible` from 40, `maybe a stray shower` from 25.
+    `Rain most of the day.` when it sets in and stays. Never "could pop up", "a chance of rain" or "drizzle".
+  - **Order** is the warmth, the sky, the wind, the rain, then the comparison: `Cool with clouds and sun, showers
+    possible this evening. 7° cooler than yesterday.` The day's sky is said ahead of thunder and snow as well
+    (`Sunny, then thunder possible around 2 p.m.`), and fog says what follows it (`Foggy, then sunny.`).
+  - **Warmth** has one scale: hot from 94, warm from 82, nothing from 68, cool from 50, cold under it. Never "chilly".
+  - **Two sentences at most.** `plainDay` writes nearly all of it now, the small hours included (at 2 a.m. it is about
+    the day ahead). The branches after it are only for thunder, snow or ice in this very hour, fog after dark and a run
+    with an hour missing, and they use the same words.
+  - Everything the headline says is `told` to the cards, so the farm's card leaves out wind the headline named that day
+    and says only what to do.
 - **Scales are honest.** The tide chart is measured up from the chart datum
   (0 ft MLLW), never autoscaled to the window, so the height of the water on
   screen is the water that is there.

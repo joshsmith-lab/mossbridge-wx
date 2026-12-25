@@ -461,7 +461,7 @@ try{
     const {context,page,errors}=await open(390,{...base,code:2,cloud:40,popCurve:()=>5,hourlyCode:(i,hr)=>i<24&&hr>=12&&hr<=19?95:undefined});
     await load(page);
     /* the headline names the thunder the run carries, so the card says only what to do about it */
-    assert.match(await page.locator("#verdict").innerText(),/Thunder possible around noon\.$/);
+    assert.match(await page.locator("#verdict").innerText(),/thunder (possible|likely) around noon\./i);
     assert.equal(await page.locator("#saySay").innerText(),"Piddle before the thunder.");
     assert.equal(await page.locator("#saySay").getAttribute("class"),"lead caution");
     const bites=await page.evaluate(()=>{const n=new Date(),t0=new Date(n).setHours(12,0,0,0),t1=new Date(n).setHours(20,0,0,0);

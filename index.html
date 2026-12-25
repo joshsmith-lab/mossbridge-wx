@@ -15785,6 +15785,21 @@ const spokenAt=t=>{const s=hh(t);return s==="12p"?"noon":s==="12a"?"midnight":s.
 const spokenClock=d=>d.getMinutes()===0&&d.getHours()%12===0?(d.getHours()?"noon":"midnight"):clock(d).replace(":00","").replace(/a$/," a.m.").replace(/p$/," p.m.");
 /* a sentence ending on a spoken clock already carries its period: "until 4 p.m.." is a typo
    the app was shipping every afternoon */
+/* When, in a person's words, for every sentence in the app (Josh, December 25 2026: "I don't love 'windy by 7
+   p.m.' etc. 'Wind picks up this evening' or something similar is more natural", then "Not just wind ... make
+   sure it's right, uniform, helpful"). Rain and wind come in a part of the day and stop by one. Thunder, snow
+   and ice keep an hour, because those are what anyone plans around to the hour. `rise` is tomorrow's sunrise:
+   read in the evening, the hours before it are tonight's */
+const partSaid=(t,now,rise=NaN)=>{
+  const p=v=>String(v).padStart(2,"0"),n=new Date(now),key=d=>d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  const at=new Date(t).getTime(),t0=new Date(n).setMinutes(0,0,0),H=+t.slice(11,13),hr=n.getHours();
+  if(at>t0&&at-t0<=36e5)return"soon";
+  if(t.slice(0,10)===key(n))return H<5?"before dawn":H<10?"this morning":H<12?"late this morning":H<17?"this afternoon":H<21?"this evening":"tonight";
+  const next=new Date(n);next.setDate(next.getDate()+1);
+  if(t.slice(0,10)===key(next)&&(H===0||hr>=17&&(Number.isFinite(rise)?at<rise:H<6)))return"tonight";
+  return"tomorrow "+(H<12?"morning":H<17?"afternoon":H<21?"evening":"night")};
+const endSaid=t=>{const H=+t.slice(11,13);
+  return H===0||H===23?"about midnight":H<5?"the early hours":H<8?"early morning":H<11?"mid-morning":H<12?"late morning":H===12?"about noon":H<15?"early afternoon":H<16?"mid-afternoon":H<18?"late afternoon":H<20?"evening":"late evening"};
 const sentence=s=>s.endsWith(".")?s:s+".";
 const spokenSpan=(a,b)=>spanTxt(a,b).replace(/a$/," a.m.").replace(/p$/," p.m.");
 /* ── the water and the farm ────────────────────────────
@@ -16049,14 +16064,14 @@ function farmCard(L,h,c,dy,warning,storm,now,told){
      hour (`time` is unset) and is said for every hour: Isaias's line gave the gusts, and the card
      under it said "Too windy until about 5 p.m." as well */
   const stormSaid=kind=>(told||[]).some(x=>x.kind===kind&&x.time==null);
-  const named=(kind,i)=>stormSaid(kind)||(told||[]).some(x=>x.kind===kind&&x.time!=null&&(kind==="Thunder"||kind==="Windy"?x.time===h.time[i]
+  const named=(kind,i)=>stormSaid(kind)||(told||[]).some(x=>x.kind===kind&&x.time!=null&&(kind==="Thunder"?x.time===h.time[i]
     :x.time<=h.time[i]&&x.time>=h.time[hrs[0]]&&x.time.slice(0,10)===h.time[i].slice(0,10)));
   /* A sentence is what is coming, when the headline has not said it, then what to do. What is
      coming carries its hour and its day. When it goes unsaid, what to do carries the day, so a
      card about tomorrow never reads as tonight's. */
   const say=(clauses,act,cls,stayIn)=>{const c0=clauses.filter(Boolean).map(sentence).join(" ");
     return{say:{text:[c0,act(c0?"":tom)].filter(Boolean).join(" "),cls},fish:L.fish&&!stayIn&&!iceNow?fishLine(h,now):null}};
-  const at=i=>`${spokenAt(h.time[i])}${tom}`;
+  const at=i=>`${spokenAt(h.time[i])}${tom}`,picks=i=>`Wind picks up ${partSaid(h.time[i],now,Date.parse(dy?.sunrise?.[1]||""))}`;
   const coming=(kind,i)=>isIce(live)&&kind==="Freezing rain"||isSnow(live)&&kind==="Snow"||named(kind,i)?""
     :cov.now&&i===hrs[0]?`${kind} ${odds(i)==="likely"?"likely any time now":"could start any time"}`:`${kind} ${odds(i)} around ${at(i)}`;
   const HILL=d=>`Stay off the hill${d} until it turns over.`,FEED=d=>`Feed early${d} and keep a path open.`,
@@ -16074,27 +16089,28 @@ function farmCard(L,h,c,dy,warning,storm,now,told){
      too, so the clock never sends anyone out into it */
   if(galeI===0){
     let T=gs.length;while(T>0&&known(gs[T-1])&&gs[T-1]<30)T--;
-    const lays=k<0&&gs.length-T>=2?" until about "+spokenAt(h.time[hrs[T]]):"";
+    const lays=k<0&&gs.length-T>=2?" until "+endSaid(h.time[hrs[T]]):"";
     return say([!stormSaid("Windy")&&(lays||!named("Windy",hrs[0]))?`Too windy${lays}${tom}`:"",thunder],CHORES,"no",true);
   }
   /* Thunder still to come. A gale before it is said with its hour, and stay in. Thunder within the
      hour, or behind hours whose gusts the run does not carry, is stay in too. Rain before it is
      slip out between the showers. Only two or more clear hours before it are "piddle before". */
   if(k>=0){
-    if(galeI>0&&galeI<k)return say([named("Windy",hrs[galeI])?"":`Too windy from about ${at(hrs[galeI])}`,thunder],CHORES,"no",true);
+    if(galeI>0&&galeI<k)return say([named("Windy",hrs[galeI])?"":picks(hrs[galeI]),thunder],CHORES,"no",true);
     if(k<2||!gs.slice(0,k).every(known))return say([thunder],d=>thunder?"":CHORES(d),"no",true);
     if(isWet(live)||hrs.slice(0,k).some(i=>(pop(i)??0)>=70))return say([thunder],SLIP,"caution");
     return say([thunder],d=>thunder?"Piddle before then.":`Piddle before the thunder${d}.`,"caution");
   }
   /* a gale still to come is said with its hour, because the headline says the wind only when
      nothing wetter is coming, and at 28, not 30 */
-  if(galeI>0)return say([named("Windy",hrs[galeI])?"":`Too windy from about ${at(hrs[galeI])}`],EARLY,"caution");
+  if(galeI>0)return say([named("Windy",hrs[galeI])?"":picks(hrs[galeI])],EARLY,"caution");
   if(snowy)return say([snowI==null?"":coming("Snow",snowI)],FEED,"caution");
   /* rain gets no clock: the headline names the first wet stretch and its hour, and when it has,
      the card says only what to do */
   const ps=hrs.map(pop),wetI=ps.findIndex(v=>known(v)&&v>=70);
-  if(wetI===0||wetI===1)return say([named("Rain",hrs[wetI])||cov.isToday?"":"Rain likely tomorrow"],SLIP,"caution");
-  if(wetI>=2)return say([],d=>`Piddle early${d}.`+(named("Rain",hrs[wetI])?"":" Rain likely later."),"caution");
+  /* with rain due any minute in the headline there is no early left */
+  if(wetI===0||wetI===1||wetI===2&&(told||[]).some(x=>x.kind==="Rain"&&x.time<=h.time[hrs[1]]&&cov.now))return say([named("Rain",hrs[wetI])||cov.isToday?"":"Rain tomorrow"],SLIP,"caution");
+  if(wetI>=2)return say([],d=>`Piddle early${d}.`+(named("Rain",hrs[wetI])?"":" Rain later."),"caution");
   /* The morning rounds are the sunrise hour and the two after it: this morning's until ten, and
      from sunset, tomorrow's. Cold is feeling 36° or under. When the headline has already said
      "Bundle up." (`told`) it is not said twice. */
@@ -16122,7 +16138,7 @@ function dayStory(c,dy,h,now,soon=null){
   const has=v=>v!=null&&v!==""&&Number.isFinite(+v),nd=new Date(now||c.time),t0=new Date(nd).setMinutes(0,0,0);
   const date=d=>{const p=v=>String(v).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())};
   const today=date(nd),next=new Date(nd);next.setDate(next.getDate()+1);
-  const tomorrow=date(next),hr=nd.getHours(),evening=hr>=17,overnight=hr>=21||hr<5;
+  const tomorrow=date(next),hr=nd.getHours(),evening=hr>=17,overnight=hr>=21;
   const times=(h.time||[]).map(t=>new Date(t).getTime()),nowI=times.indexOf(t0),fresh=new Date(c.time).setMinutes(0,0,0)===t0;
   /* A cached storm belongs to its hour. The hourly run, when it has this hour, says what is here now. */
   const code=fresh?c.weather_code:h.code?.[nowI],air=fresh?c.temperature_2m:h.temp?.[nowI];
@@ -16145,7 +16161,7 @@ function dayStory(c,dy,h,now,soon=null){
   const tempWord=!has(ref)?"":+ref>=94?"Hot":+ref>=(evening||overnight?74:82)?"Warm":+ref>=68?"":+ref>=50?"Cool":"Cold";
   const period=overnight?"tonight":evening?"this evening":hr<12?"today":"this afternoon";
   let first;
-  if([45,48].includes(+code))first=hr<12?"Foggy this morning.":"Foggy.";
+  if([45,48].includes(+code))first=evening?"Foggy tonight.":hr<12?"Foggy this morning.":"Foggy this afternoon.";
   else if(isIce(+code))first="Freezing rain. Expect ice on anything untreated.";
   else if(isSnow(+code))first=+code===75||+code===86?"Heavy snow.":"Snowing now.";
   else if([51,53,55,61,63,65,80,81,82].includes(+code))first="Raining now.";
@@ -16207,24 +16223,25 @@ function dayStory(c,dy,h,now,soon=null){
   const tomorrowLine=()=>{const k=(dy.time||[]).indexOf(tomorrow),v=dy.temperature_2m_max?.[k],n=has(v)?Math.round(+v):null;
     const change=compareHigh(n,high);
     const ids=daylight(tomorrow),view=quiet(ids)?sky(ids):"";
-    if(view&&view!=="Some sun")return `${view} tomorrow${change?" and "+change:""}.`;
+    const good=n!=null&&n>=68&&n<82&&nice(ids),said=good?(view==="Sunny"?"Nice and sunny":"Nice"):view;
+    if(said&&(change||good||view!=="Some sun"||n==null))return `${said} tomorrow${change?", "+change:""}.`;
     if(n!=null&&change)return `${change[0].toUpperCase()+change.slice(1)} tomorrow, with a high of ${n}°.`;
-    if(n!=null&&nice(ids)&&n>=68&&n<82)return "Nice tomorrow, with a high of "+n+"°.";
     if(n!=null)return `Tomorrow's high is ${n}°.`;
     return view?"Some sun tomorrow.":""};
   /* Yesterday's high, only when it is the day before this one. Said by day, from five in the morning: at two
      in the morning "yesterday" is a guess at which day is meant, and from five in the evening the headline
      looks to tomorrow instead */
   const before=new Date(nd);before.setDate(before.getDate()-1);
-  const than=!evening&&!overnight&&dy.yesterday?.time===date(before)?compareHigh(high,dy.yesterday.high):"";
+  const than=!evening&&hr>=5&&dy.yesterday?.time===date(before)?compareHigh(high,dy.yesterday.high):"";
   const told=[],capital=s=>s?s[0].toUpperCase()+s.slice(1):"";
   /* the second sentence: the comparison, and the family's own advice where there is none. Real heat keeps its
      advice, because that is something to do. What says "Bundle up." tells the farm's card so */
   const after=(line,tail)=>{
-    const t=feels!=null&&feels>=98&&!evening&&!overnight?"Keep the middle of the day short."
-      :tail?capital(tail)+".":feels!=null&&feels<=25?"Bundle up.":"";
+    const t=feels!=null&&feels>=98&&hr>=5&&hr<15?"Keep the middle of the day short."
+      :tail?capital(tail)+".":feels!=null&&feels<=25&&line.replace(/([ap])\.m\./g,"$1m").split(/\. /).length<2?"Bundle up.":"";
     if(t==="Bundle up.")told.push({kind:"Bundle up"});
     return[line,t].filter(Boolean).join(" ")};
+  const partOf=i=>partSaid(h.time[i],nd,riseNext);
   const plain=plainDay();
   if(plain)return{html:plain,told};
   /* The day, then yesterday: Josh's pick on December 23 2026, off two forecasts from another app that he liked
@@ -16233,65 +16250,80 @@ function dayStory(c,dy,h,now,soon=null){
      Thunder, ice, snow and fog are left to the branches under this, which name the hour, and so is any run with
      an hour missing, because a whole day is only described from a whole day */
   function plainDay(){
-    if(overnight&&hr<5||win.length<(evening?24:24-hr))return"";
+    if(win.length<(evening?24:24-hr))return"";
     if(!win.every(i=>has(h.pop?.[i])&&has(h.gust?.[i])&&has(codeAt(i))))return"";
     const at=codeAt,pop=i=>+h.pop[i],gust=i=>+h.gust[i],bad=i=>isIce(at(i))||isSnow(at(i));
-    if(win.some(i=>[95,96,99].includes(+h.code?.[i])||bad(i)&&(pop(i)>=25||i===w0))||[45,48].includes(at(w0)))return"";
-    const wetNow=isWet(at(w0))&&fresh,W=win.filter(i=>pop(i)>=40),G=win.filter(i=>gust(i)>=WINDY_GUST);
-    if(!wetNow&&!W.length&&evening&&!G.length)return"";
+    const fog=i=>[45,48].includes(at(i)),boom=i=>[95,96,99].includes(+h.code?.[i]);
+    /* Thunder at any odds, and snow or ice from 40%, is the hazard: it keeps its name and its hour, in the
+       same sentence as the day. Under way or in this hour it has words of its own below */
+    const X=win.find(i=>boom(i)||bad(i)&&pop(i)>=40);
+    if(X===w0||bad(w0)||evening&&fog(w0))return"";
+    const wetNow=isWet(at(w0))&&fresh,W=win.filter(i=>pop(i)>=40&&(X==null||i<X)),G=win.filter(i=>gust(i)>=WINDY_GUST);
+    if(!wetNow&&X==null&&!W.length&&evening&&!G.length&&!win.some(i=>pop(i)>=25))return"";
     const ids=daylight(today),set=Date.parse(dy.sunset?.[di]||"");
     if(!evening&&(!Number.isFinite(set)||!ids.length))return"";
-    if(!W.length&&ids.some(bad))return"";
-    /* When. Within two hours it is the clock, because "tonight" for five o'clock is no use at four */
-    const near=i=>times[i]-t0<=2*36e5;
-    const part=i=>{const t=h.time[i],H=+t.slice(11,13);
-      if(evening&&beforeDawn(t))return"tonight";
-      if(t.slice(0,10)!==today)return H<12?"tomorrow morning":H<17?"tomorrow afternoon":"tomorrow night";
-      return H<10?"this morning":H<12?"by late morning":H<17?"this afternoon":"tonight"};
-    const during=i=>part(i).replace("by late morning","late this morning");
-    const by=i=>near(i)?`by ${bare(i)}`:part(i),around=i=>near(i)?`around ${bare(i)}`:part(i);
+    /* rain is said "by late morning", the way Josh picked it, and the wind and a maybe "late this morning" */
+    const by=i=>partOf(i).replace("late this morning","by late morning"),around=partOf,during=partOf,part=partOf;
+    const night=i=>!/tomorrow/.test(part(i));
+    const maybe=()=>{const w=win.filter(i=>i!==X&&(pop(i)>=25||ids.includes(i))&&pop(i)<40);
+      return w.some(i=>isIce(at(i)))?"maybe a little freezing rain":w.some(i=>isSnow(at(i)))?"maybe a few flurries":""};
     /* The rain. Flat words at 70% and up, "possible" from 40. Heavy is the run's own heavy hour, on odds as good */
     const heavyI=win.find(i=>[65,82].includes(at(i))&&pop(i)>=70),rain=[];let rainI=null,drying=null;
     const coming=(from,more=false)=>{
       const a=W.find(i=>i>=from);if(a==null)return;
       const b=W.find(i=>i>=a&&pop(i)>=70),same=b!=null&&(part(a)===part(b)||times[b]-times[a]<=2*36e5);
       const heavy=same&&heavyI!=null&&part(heavyI)===part(a);
+      /* rain that sets in and stays is not "this morning" */
+      const rest=win.filter(i=>i>=a&&(evening?night(i):true)),stays=rest.filter(i=>pop(i)>=60).length/(rest.length||1)>=.75;
+      const long=same&&stays&&!evening&&+h.time[a].slice(11,13)<12&&!more,dark=part(a)==="this evening"&&rest.some(i=>part(i)==="tonight"&&pop(i)>=60);
       if(rainI==null)rainI=a;
-      if(!more&&a===w0)rain.push(same?"rain likely any time now":"showers could pop up any time");
-      else rain.push(more?`more ${same?"":"possible "}${same?by(a):around(a)}`:same?`${heavy?"heavy ":""}rain ${by(a)}`:`showers possible ${around(a)}`);
+      if(!more&&a===w0)rain.push(same?"rain likely any time now":"showers possible any time now");
+      else rain.push(more?`more ${same?"":"possible "}${same?by(a):around(a)}`:long?"rain most of the day":dark&&same?`${heavyI!=null?"heavy ":""}rain tonight`:same?`${heavy?"heavy ":""}rain ${by(a)}`:`showers possible ${around(a)}`);
       if(more)return;
       if(b!=null&&!same)rain.push(`${heavyI!=null&&part(heavyI)===part(b)?"heavy ":""}rain ${by(b)}`);
-      else if(heavyI!=null&&part(heavyI)!==part(a)&&!/tomorrow/.test(part(heavyI)))rain.push(`heavy ${during(heavyI)}`)};
+      else if(heavyI!=null&&!dark&&part(heavyI)!==part(a)&&!/tomorrow/.test(part(heavyI)))rain.push(`heavy ${during(heavyI)}`)};
     const strip=soon&&!wetNow?(soon.kind==="Rain"?(soon.en&&soon.quarters<=3?"a shower":"rain"):""):"";
     if(soon&&!wetNow&&!strip)return"";
     if(wetNow){
       rainI=w0;
-      const dryI=win.find(i=>dry([i,i+1])&&times[i+1]-times[i]===36e5),night=win.filter(i=>part(i)==="tonight");
-      const all=evening?night:win,share=all.filter(i=>pop(i)>=60).length/(all.length||1);
-      if(dryI!=null&&(!evening||part(dryI)==="tonight")){
-        rain.push(dryI===w0?"raining now, letting up soon":`rain until about ${bare(dryI)}`);drying=dryI;coming(dryI,true);
+      const dryI=win.find(i=>dry([i,i+1])&&times[i+1]-times[i]===36e5),all=evening?win.filter(night):win,share=all.filter(i=>pop(i)>=60).length/(all.length||1);
+      if(X!=null&&(dryI==null||dryI>X))rain.push("rain for now");
+      else if(dryI!=null&&(!evening||night(dryI))){
+        const left=times[dryI]-nd;rain.push(dryI===w0||left<=30*6e4?"raining now, letting up soon":left<=90*6e4?"rain for another hour":left<=150*6e4?"rain for a couple more hours":`rain until ${endSaid(h.time[dryI])}`);drying=dryI;coming(dryI,true);
       }else{
         rain.push(share>=.8?(evening?"rain through the night":"rain all day"):evening?"rain on and off tonight":"rain on and off");
-        if(heavyI!=null&&!evening)rain.push(heavyI===w0?"heavy now":`heavy ${near(heavyI)?by(heavyI):during(heavyI)}`);
+        if(heavyI!=null&&!evening)rain.push(heavyI===w0?"heavy now":`heavy ${during(heavyI)}`);
       }
     }else if(strip){
       rain.push(strip+(soon.first===0?" any time now":" soon"));rainI=w0;told.push({kind:"Rain",time:soon.at.slice(0,13)+":00"});
       const next=W.find(i=>!(soon.en&&soon.en.getTime()>=times[i])&&i!==w0),run=W.includes(w0)||!soon.en;
       if(next!=null&&!run)coming(next,true);
     }else if(W.length)coming(W[0]);
-    else if(win.some(i=>pop(i)>=25)||lowWet(ids))rain.push("maybe a stray shower");
+    else if(X==null&&(win.some(i=>pop(i)>=25)||lowWet(ids)))rain.push(maybe()||"maybe a stray shower");
+    if(X!=null){
+      const kind=boom(X)?"thunder":isIce(at(X))?"freezing rain":"snow";
+      const run=[];for(const i of win){if(i<X)continue;if(!(kind==="thunder"?boom(i):bad(i)&&pop(i)>=40))break;run.push(pop(i))}
+      rain.push(`${kind} ${Math.max(...run)>=70?"likely":"possible"} around ${bare(X)}`);if(rainI==null)rainI=X;
+      told.push({kind:capital(kind),time:h.time[X]});
+      /* showers in the hazard's own part of the day are the same weather, said once by its bigger name */
+      if(W.length&&!wetNow&&!strip&&(part(W[0])===part(X)||times[X]-times[W[0]]<=2*36e5))rain.splice(0,rain.length-1);
+    }else if((W.length||wetNow)&&maybe())rain.push(maybe());
     if(W.length&&!wetNow)told.push({kind:"Rain",time:h.time[W[0]]});
     /* The wind. Most of the daylight is the day's own word. Otherwise it is said for its part of the day */
     const g=G[0],lit=ids.filter(i=>gust(i)>=WINDY_GUST).length/(ids.length||1);
     const windyDay=g!=null&&!evening&&(lit>=.6||G.length/win.length>=.7),windAll=windyDay&&g===w0&&hr<12&&G.length/win.length>=.7;
-    if(g===w0||g!=null&&near(g)&&!windyDay)told.push({kind:"Windy",time:h.time[g]});
     /* The sky belongs to the daylight before any rain. Rain inside the daylight is the day's sky, unless the
        sun has three hours or more before it. A wet code on odds too poor to name is cloud */
     let view="",sunFirst=false;
     if(!evening&&!wetNow){
-      const cut=W[0]!=null&&times[W[0]]<set?times[W[0]]:Infinity,clear=ids.filter(i=>times[i]<cut);
-      const v=sky(clear,cut===Infinity,i=>isWet(at(i))?3:at(i));
-      if(cut===Infinity)view=/, then /.test(v)&&(W.length||strip||g!=null)?sky(clear,false,i=>isWet(at(i))?3:at(i)):v;else if(clear.length>=3&&/sun/i.test(v)&&!/fog|Clouds/.test(v)&&!strip){view=v;sunFirst=true}
+      const firstWet=W[0]??X,cut=firstWet!=null&&times[firstWet]<set?times[firstWet]:Infinity,clear=ids.filter(i=>times[i]<cut);
+      const dryAt=i=>isWet(at(i))||bad(i)?3:at(i);
+      /* fog is said with what follows it: "Foggy, then sunny." */
+      const lastFog=clear.reduce((k,i,n)=>fog(i)?n:k,-1),later=lastFog>=0&&clear.length-lastFog>2&&(fog(clear[0])||+h.time[clear[lastFog]].slice(11,13)<13)?sky(clear.slice(lastFog+1),false,dryAt):"";
+      const v=later?`${fog(clear[0])?"Foggy":"Some fog early"}, then ${/^(Mostly )?sunny$/i.test(later)?"sunny":/cloudy/i.test(later)?"cloudy":"some sun"}`
+        :lastFog>=0&&fog(clear[0])?"Foggy":sky(clear,cut===Infinity,dryAt);
+      if(cut===Infinity)view=/, then /.test(v)&&!later&&(W.length||X!=null||strip||g!=null)?sky(clear,false,dryAt):v;else if(clear.length>=3&&/^(Sunny|Mostly sunny|Some sun)$/.test(v)&&!strip){view=v;sunFirst=true}
+      else if(clear.length>=4&&!strip)view=v;
     }
     /* The word for the warmth. A comparison says it better, so cool gives way to one, and cold does until the
        high is under 40. Hot, warm and soupy are how it feels and always stand */
@@ -16307,41 +16339,58 @@ function dayStory(c,dy,h,now,soon=null){
         :turns?list([...lead,...w,view.split(", then ")[0]])+", then "+view.split(", then ")[1]
         :good&&view!=="Sunny"?"nice with some sun":list([...lead,view,...w]);
     }else if(windyDay)day=windAll?"windy all day":"windy";
+    /* rain is the day's sky, and heat, damp and real cold are still said beside it */
+    if(!view&&!evening&&lead.length&&lead[0]!=="Cool"&&!wetNow&&!strip&&rainI!==w0)day=list([...lead,...(windyDay?["windy"]:[])]);
     if(windAll&&!view&&rain[0]==="rain all day"){day="wind and rain all day";rain.shift()}
     /* a wind that is up now and down inside three hours is the chip's to say */
-    const blows=g!=null&&!windyDay&&(g!==w0||G.includes(win[3]));
-    const windPart=!blows?"":g!==w0?by(g):evening||G.length>=win.length*.7?part(win[win.length-1]).replace(/^tomorrow.*/,"tonight"):part(w0).replace("by late morning","this morning");
+    const blows=g!=null&&!windyDay&&(g!==w0||G.includes(win[3]))&&!(X!=null&&boom(X)&&g>=X&&part(g)===part(X));
+    const windPart=!blows?"":g!==w0?during(g):evening||G.length>=win.length*.7?"tonight":part(w0).replace("late this","this");
     const clauses=rain.slice();
     if(blows){
       /* the part of the day is said once for the two of them */
-      const twin=clauses.findIndex(x=>x.endsWith(" "+windPart)||x==="rain through the night"&&windPart==="tonight"),one=clauses[twin]||"";
-      if(/^(heavy )?rain (?!until|on)/.test(one))clauses[twin]=one.replace("rain ","rain and wind ");
+      const twin=clauses.findIndex(x=>x.endsWith(" "+windPart)||x.endsWith(" "+windPart.replace("late this","by late"))||x==="rain through the night"&&windPart==="tonight"),one=clauses[twin]||"";
+      /* wind on the way picks up. It "picks up" where it opens the sentence and is "picking up" after anything */
+      const up=lead0=>g===w0?"windy "+windPart:`wind ${lead0?"picks":"picking"} up ${windPart}`;
+      if(/^(heavy )?rain (?!until|on|likely)/.test(one))clauses[twin]=one.replace("rain ","rain and wind ");
       else if(/^heavy /.test(one))clauses[twin]=one.replace("heavy ","heavy and windy ");
-      else if(/^showers possible /.test(one))clauses[twin]=`windy ${windPart}, showers possible`;
+      else if(/^showers possible /.test(one))clauses[twin]=`windy with showers possible ${windPart}`;
       else if(/^more (?!possible)/.test(one))clauses[twin]=one.replace("more ","wind and more rain ");
-      else if(twin>=0)clauses[twin]=one+", and windy";
-      else if(clauses.length&&rainI!=null&&rainI<=g)clauses.push("windy "+windPart);else clauses.unshift("windy "+windPart);
+      else if(twin>=0)clauses[twin]=g===w0?"windy, "+one:one+", wind picking up";
+      else if(clauses.length&&rainI!=null&&rainI<=g)clauses.push(up(false));else clauses.unshift(up(!day));
     }
-    /* Two lines on a phone, with the comparison, and a third on the busiest days. Past that the maybe goes
-       first, then what follows the first rain, then the wind. The first rain always stays */
-    const long=()=>[day,...clauses].filter(Boolean).join(", ").length>50;
+    /* Two lines on a phone, with the comparison, and a third on the busiest days. Past that the maybe goes first,
+       then showers ahead of thunder, then the wind goes back to "windy this evening", then a middling sky beside
+       the day's warmth, then what follows the first rain, then the wind. The first rain and the hazard stay */
+    const next=evening?compareHigh(dy.temperature_2m_max?.[(dy.time||[]).indexOf(tomorrow)],high):"",versus=evening?next:than;
+    /* a comparison with a number in it is worth its line. "A little" gives way to the weather */
+    const room=/\d/.test(versus)||feels!=null&&feels>=98&&hr<15?54:68;
+    const long=()=>[day,...clauses].filter(Boolean).join(", ").length>room;
     const drop=k=>{if(k>=0&&clauses.length>1)clauses.splice(k,1)};
     if(long())drop(clauses.indexOf("maybe a stray shower"));
-    if(long())drop(clauses.findIndex((x,k)=>k>0&&rain.indexOf(x)>0));
-    if(long()&&rain.length)drop(clauses.findIndex(x=>/^windy (?!.*showers)/.test(x)));
+    if(long()&&X!=null)drop(clauses.findIndex(x=>/^showers possible/.test(x)));
+    if(long())clauses.forEach((x,k)=>{clauses[k]=x.replace(/^wind pick(s|ing) up (?!soon)/,"windy ")});
+    if(long()&&clauses.length>1&&/ with (clouds and|some) sun$/.test(day)){day=day.replace(/ with (clouds and|some) sun$/,"");sunFirst=false}
+    if(long())drop(clauses.findIndex((x,k)=>k>0&&rain.indexOf(x)>0&&!/thunder|snow|freezing/.test(x)));
+    if(long()&&rain.length)drop(clauses.findIndex(x=>/^wind(y| pick)[^,]*$/.test(x)));
+    /* four lines on a phone is too many: with heat or cold to say, the middling sky goes last */
+    if([day,...clauses].join(", ").length>62&&clauses.length&&/ with (clouds and|some) sun$/.test(day)){day=day.replace(/ with (clouds and|some) sun$/,"");sunFirst=false}
+    if(g!=null&&(windyDay||clauses.some(x=>/wind/.test(x))))told.push({kind:"Windy",time:h.time[g]});
     if(!day&&!clauses.length)return"";
     /* a quiet day with nothing to compare still names itself */
     if(day&&!clauses.length&&!turns&&!windAll&&(hr>=12||!than))day+=hr<12?" today":" this afternoon";
-    const line=capital([day,...clauses].filter(Boolean).join(", ").toLowerCase().replace(sunFirst?/, (?=rain|heavy|showers)/:/$^/,", then "))+".";
+    const line=capital([day,...clauses].filter(Boolean).join(", ").toLowerCase().replace(sunFirst?/, (?=rain|heavy|showers|thunder|snow|freezing)/:/$^/,", then "))+".";
     /* tomorrow is said once */
-    let said=false;const once=line.replace(/ tomorrow (morning|afternoon|night)/g,(m,x)=>{if(!said){said=true;return m}return x==="night"?" at night":" in the "+x});
-    const next=evening?compareHigh(dy.temperature_2m_max?.[(dy.time||[]).indexOf(tomorrow)],high):"";
-    return after(once.replace(/\.\.$/,"."),evening?(next?next+(/tomorrow/.test(line)?" than today":" tomorrow"):""):than?than+" than yesterday":"");
+    let said=false;const once=line.replace(/ tomorrow (morning|afternoon|evening|night)/g,(m,x)=>{if(!said){said=true;return m}return x==="night"?" at night":" in the "+x}).replace(/( tomorrow .*(?:[ap]\.m\.|noon)) tomorrow/,"$1");
+    const fits=/\d/.test(versus)||once.length<=54,skyNext=evening&&!/tomorrow/.test(line)?tomorrowLine():"";
+    if(/^(Nice|Sunny|Mostly|Cloud|Some|Fog)/.test(skyNext)&&once.length+skyNext.length<=80)return after(once.replace(/\.\.$/,"."),skyNext.slice(0,-1));
+    return after(once.replace(/\.\.$/,"."),!versus||!fits?"":evening?next+(/tomorrow/.test(line)?" than today":" tomorrow"):than+" than yesterday");
   }
   let second,laterI=null,windDay=false,windTold=false;const tsI=win.find(i=>[95,96,99].includes(+h.code?.[i]));
-  /* Two things in one sentence say "tomorrow" once: the first clock goes bare when it is on the second's day */
-  const pair=(a,b)=>[h.time[a].slice(0,10)===h.time[b].slice(0,10)?spokenAt(h.time[a]):bare(a),bare(b)];
-  const cap=s=>s[0].toUpperCase()+s.slice(1),windS=i=>i===w0?"Windy now.":`Windy by ${when(i)}`;
+  const cap=s=>s[0].toUpperCase()+s.slice(1),dies=gustI===w0&&win.length>3&&win.slice(1,4).every(i=>has(h.gust?.[i]))&&win.slice(3).every(i=>has(h.gust?.[i])&&+h.gust[i]<WINDY_GUST),
+    windS=i=>i===w0?(dies?"Wind dies down soon.":"Windy now."):`Wind picks up ${partOf(i)}.`;
+  /* the wind before something with a clock: "tomorrow" is the clock's to say when they share the day */
+  const windThen=(i,j)=>i===w0?"Windy now":"Wind picks up "+(h.time[i].slice(0,10)===h.time[j].slice(0,10)?partOf(i).replace("tomorrow","in the"):partOf(i));
+  const tellWind=i=>told.push({kind:"Windy",time:h.time[i]});
   /* Rain the strip under the headline is showing (nowcastRead) is the headline's to say first. On December 13
      2026 Beaufort's strip read "Rain ~7:30a–8:15a" under "Showers possible around 4 p.m.", which read as the
      first rain of the day being at four. The strip gives the minutes, so the headline says only that it is
@@ -16359,11 +16408,15 @@ function dayStory(c,dy,h,now,soon=null){
        to come it takes the place of the rain gear, or follows the hour the rain lets up */
     const windy=tsI==null&&gustI!=null&&!frozen,later=windy&&gustI!==w0;
     if(windy&&gustI===w0&&first==="Raining now.")first="Raining and windy now.";
-    if(windy){told.push({kind:"Windy",time:h.time[gustI]});windTold=true}
-    second=tsI!=null?(tsI===w0?"Thunder nearby.":`Thunder possible around ${when(tsI)}`):dryI==null?(frozen?"Give yourself extra time on the roads.":later?windS(gustI):"Keep the rain gear close.")
+    if(windy){tellWind(gustI);windTold=true}
+    /* snow and ice say the hour they let up, and rain the part of the day */
+    const eases=i=>frozen?`around ${bare(i)}`:`by ${endSaid(h.time[i])}`;
+    if(isSnow(+code)&&tsI==null&&dryI!=null&&dryI!==w0){first="";second=sentence(`${+code===75||+code===86?"Heavy snow":"Snow"} until about ${bare(dryI)}`)}
+    else if(isIce(+code)&&tsI==null&&dryI!=null&&dryI!==w0){first="";second=`${sentence(`Freezing rain until about ${bare(dryI)}`)} Expect ice on anything untreated.`}
+    else second=tsI!=null?(tsI===w0?"Thunder nearby.":`Thunder possible around ${when(tsI)}`):dryI==null?(frozen?"Give yourself extra time on the roads.":later?windS(gustI):"Keep the rain gear close.")
       :dryI===w0?"Should let up soon."+(later?" "+windS(gustI):"")
-      :later&&gustI>dryI?sentence(`Should let up around ${pair(dryI,gustI)[0]}, then windy by ${pair(dryI,gustI)[1]}`)
-      :(later?windS(gustI)+" ":"")+`Should let up around ${when(dryI)}`;
+      :later&&gustI>dryI?`Should let up ${eases(dryI)}, then the wind picks up ${partOf(gustI)}.`
+      :(later?windS(gustI)+" ":"")+sentence(`Should let up ${eases(dryI)}`);
     if(tsI!=null)told.push({kind:"Thunder",time:h.time[tsI]});
   }else if(wetI!=null&&(tsI==null||wetI<tsI)){
     /* The first wet stretch keeps its own name and odds, rather than borrowing a later storm. */
@@ -16373,38 +16426,36 @@ function dayStory(c,dy,h,now,soon=null){
     /* the strip's rain is this same rain when the stretch starts this hour, or the strip runs on into it */
     const same=!!soonSay&&(wetI===w0||!soon.en||soon.en.getTime()>=times[wetI]);
     const lead=soonSay&&!same?soonSay+" ":"",more=lead?"more ":"",g=gustI,windy=g!=null;
-    const rainAt=`${more}${kind?kind.toLowerCase():likely?"rain":"showers"} ${likely?"likely":"possible"} around `;
-    if(wetI===w0)second=(kind?`${kind} ${likely?"likely any time now.":"could start any time."}`:likely?"Rain likely any time now.":"Showers could pop up any time.")+(windy?" "+windS(g):"");
+    /* rain by its part of the day, snow and ice by the hour */
+    const rainAt=`${more}${kind?kind.toLowerCase():likely?"rain":"showers"} ${likely?"likely":"possible"} ${kind?"around "+bare(wetI):partOf(wetI)}`;
+    if(wetI===w0)second=(kind?`${kind} ${likely?"likely any time now.":"could start any time."}`:likely?"Rain likely any time now.":"Showers possible any time now.")+(windy?" "+windS(g):"");
     else if(same)second=soonSay+(windy?" "+windS(g):"");
-    else if(!windy)second=lead+sentence(cap(rainAt)+bare(wetI));
-    else if(g<wetI)second=lead+sentence((g===w0?"Windy now":"Windy by "+pair(g,wetI)[0])+", then "+rainAt+pair(g,wetI)[1]);
-    else if(g===wetI)second=lead+sentence(cap(rainAt)+bare(wetI)+", and windy");
-    else second=lead+sentence(cap(rainAt)+pair(wetI,g)[0]+", then windy by "+pair(wetI,g)[1]);
-    if(windy){told.push({kind:"Windy",time:h.time[g]});windTold=true}
+    else if(!windy)second=lead+sentence(cap(rainAt));
+    else if(g<wetI)second=lead+sentence(windThen(g,wetI)+", then "+rainAt);
+    else if(g===wetI)second=lead+sentence(cap(rainAt)+", and windy");
+    else second=lead+cap(rainAt)+`, then the wind picks up ${partOf(g)}.`;
+    if(windy){tellWind(g);windTold=true}
     if(soonSay&&wetI!==w0)soonTold();else soonSay="";
   }else if(tsI!=null){
     const windFirst=tsI!==w0&&gustI!=null&&gustI<tsI;
-    const windAt=()=>gustI===w0?"Windy now":"Windy by "+(h.time[gustI].slice(0,10)===h.time[tsI].slice(0,10)?spokenAt(h.time[gustI]):bare(gustI));
+    const windAt=()=>windThen(gustI,tsI);
     second=tsI===w0?"Thunder nearby.":windFirst?`${windAt()}, then thunder possible around ${when(tsI)}`:`Thunder possible around ${when(tsI)}`;
-    if(windFirst)told.push({kind:"Windy",time:h.time[gustI]});
+    if(windFirst)tellWind(gustI);
     told.push({kind:"Thunder",time:h.time[tsI]});laterI=windFirst?gustI:tsI;
   }else if(maxPop!=null&&maxPop>=25){
     const kind=wetKind(win.filter(i=>has(h.pop?.[i])&&+h.pop[i]>=25));
     second=kind==="Freezing rain"?"Maybe a little freezing rain.":kind==="Snow"?"Maybe a few flurries.":"Maybe a stray shower.";
     /* a stray shower never hid a gale: the wind is said first, and the day beside it */
     const near=soonSay;if(near){soonTold();second=near}
-    if(gustI!=null){second=near?near+" "+windS(gustI):windS(gustI)+" "+second;told.push({kind:"Windy",time:h.time[gustI]});laterI=gustI;windDay=true}
+    if(gustI!=null){second=near?near+" "+windS(gustI):windS(gustI)+" "+second;tellWind(gustI);laterI=gustI;windDay=true}
   }else if(gustI!=null){
-    second=gustI===w0?"Windy now.":`Windy by ${when(gustI)}`;told.push({kind:"Windy",time:h.time[gustI]});laterI=gustI;windDay=true;
+    second=windS(gustI);tellWind(gustI);laterI=gustI;windDay=true;
   }else if(evening){
     /* By evening tomorrow earns the quiet headline. Its temperature can stand on the daily high,
        but its sky must have a complete daylight run. A hazard above always takes this space first. */
     second=tomorrowLine();
     if(second&&![45,48].includes(+code)&&!(has(air)&&(+air<40||+air>=94)))first="";
     if(!second){const end=new Date(tomorrow+"T05:00").getTime(),night=span(t0,end);second=dry(night)?"Dry through the night.":lowWet(night)?stray(night):""}
-  }else if(overnight){
-    const morning=span(t0,new Date(today+"T11:00").getTime());
-    second=dry(morning)?"Dry through the morning.":lowWet(morning)?stray(morning):"";
   }else{
     const ids=daylight(today),view=quiet(ids)?sky(ids,true):"",p=hr<12?"today":"this afternoon";
     /* fog now is the first sentence, so what comes after it is the sky of the hours after this one */
@@ -16521,18 +16572,17 @@ function tonightBrief(dy,h,now,told=null){
   const ice=hrs.filter(i=>isIce(+h.code?.[i])),snow=hrs.filter(i=>isSnow(+h.code?.[i]));
   const thunder=hrs.filter(i=>[95,96,99].includes(+h.code?.[i]));
   const rain=hrs.filter(i=>isWet(+h.code?.[i]));
-  const likely=is=>is.some(i=>known(h.pop?.[i])&&+h.pop[i]>=60);
+  const likely=is=>is.some(i=>known(h.pop?.[i])&&+h.pop[i]>=70);
   const card=k=>!!told&&told.some(t=>t.kind===k);
   let weather=ice.length&&!card("Freezing rain")?`Freezing rain ${likely(ice)?"likely":"possible"}`:
     snow.length&&!card("Snow")?`Snow ${likely(snow)?"likely":"possible"}`:
     thunder.length?`Thunder ${likely(thunder)?"likely":"possible"}`:
     card("Rain")||ice.length||snow.length?"":
-    pop>=60?"Rain likely":pop>=35?"A chance of rain":rain.length?"Rain possible":"";
+    pop>=70?"Rain":pop>=40?"Showers possible":pop>=25||rain.length?"Maybe a stray shower":"";
   if(thunder.length&&(ice.length&&!card("Freezing rain")||snow.length&&!card("Snow")))weather+=" and thunder possible";
-  const lowText=low==null?"Low unavailable":`a low of ${low}°`;
-  let text=weather?`${weather} ${when}${low==null?". Low unavailable.":`, with ${lowText}.`}`:
+  let text=weather?`${weather} ${when}${low==null?". Low unavailable.":`, down to ${low}°.`}`:
     low==null?`Low unavailable ${when}.`:
-    low>=74&&!told?(before?`Staying warm until morning, with ${lowText}.`:`A warm night, with ${lowText}.`):
+    low>=74&&!told?(before?`Staying warm until morning, down to ${low}°.`:`A warm night, down to ${low}°.`):
     `Down to ${low}° ${when}.`;
   /* missing odds are unavailable, not dry, unless the card has said the rain: a High Wind Warning says
      nothing about it */
@@ -16546,24 +16596,24 @@ function dailyBrief(dy,i){
   const hasSky=known(dy.weather_code?.[i]),hasPop=known(dy.precipitation_probability_max?.[i]);
   const code=hasSky?+dy.weather_code[i]:null,pop=hasPop?+dy.precipitation_probability_max[i]:null;
   const wind=known(dy.wind_speed_10m_max?.[i])?+dy.wind_speed_10m_max[i]:null;
-  const feel=high==null?"":high>=92?"hot":high>=82?"warm":high>=68?"":high>=52?"cool":high>=40?"chilly":"cold";
+  /* the headline's own words for the warmth, the sky, the wind and the rain, in the headline's order */
+  const feel=high==null?"":high>=94?"hot":high>=82?"warm":high>=68?"":high>=50?"cool":"cold";
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
-  const chance=pop>=70?"likely":"possible";
+  const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+  const chance=pop>=70?"likely":"possible",windy=wind>=20?["windy"]:[],lead=[feel,...windy].filter(Boolean);
   const thunder=hasSky&&[95,96,99].includes(code),ice=hasSky&&isIce(code),snow=hasSky&&isSnow(code);
-  let text="",note="";
-  /* A wet forecast gets one sentence about the weather, not two ways of saying wet.
-     The probability controls likely/possible, even when the daily icon is rain. */
-  if(thunder){text=`Thunderstorms ${chance}`;note="Watch for alerts."}
-  else if(ice){text=`Freezing rain ${chance}`;note="Give the roads time."}
-  else if(snow){text=`${code===75||code===86?"Heavy snow":"Snow"} ${chance}`;note="Plan on slow going."}
-  else if(hasSky&&[51,53,55].includes(code))text="Drizzle possible";
-  else if(hasSky&&isWet(code)||hasPop&&pop>=WEEK_WET)text=`${pop>=70?"Rain likely":"Showers possible"}`;
-  else if(hasSky){
-    const sky=code===0?"sunny":code===1?"mostly sunny":code===2?"partly cloudy":code===3?"cloudy":[45,48].includes(code)?"foggy":"";
-    const nice=high!=null&&high>=68&&high<82&&code<=2&&hasPop&&pop<25&&wind!=null&&wind<20;
-    text=wind>=20?(feel?`${feel} and windy`:sky?`${sky} and windy`:"windy")
-      :nice?(code===2?"nice with some clouds":`nice and ${sky}`):feel&&sky?`${feel} and ${sky}`:sky||feel;
-  }else text=wind>=20?(feel?`${feel} and windy`:"windy"):feel;
+  let wet="",text="",note="";
+  if(thunder){wet=`thunder ${chance}`;note="Watch for alerts."}
+  else if(ice){wet=`freezing rain ${chance}`;note="Give the roads time."}
+  else if(snow){wet=`${code===75||code===86?"heavy snow":"snow"} ${chance}`;note="Plan on slow going."}
+  else if(hasSky&&isWet(code)||hasPop&&pop>=WEEK_WET)wet=pop>=70?"rain likely":"showers possible";
+  if(wet)text=[list(lead),wet].filter(Boolean).join(", ");
+  else{
+    const sky=!hasSky?"":code===0?"sunny":code===1?"mostly sunny":code===2?"some sun":code===3?"cloudy":[45,48].includes(code)?"some fog":"";
+    const nice=high!=null&&high>=68&&high<82&&hasSky&&code<=2&&hasPop&&pop<25&&wind!=null&&wind<20;
+    if(nice)lead.unshift("nice");
+    text=/^some/.test(sky)?(lead.length?list(lead)+" with "+sky:sky):list([feel,nice?"nice":"",sky,...windy].filter(Boolean));
+  }
   if(!hasPop&&!note)note="Rain odds unavailable.";
   else if(high>=92&&!note&&!isWet(code)&&!(hasPop&&pop>=WEEK_WET))note="Keep the middle of the day short.";
   return [text&&cap(text)+".",note].filter(Boolean).join(" ");
