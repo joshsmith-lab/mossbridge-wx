@@ -1310,8 +1310,8 @@ lights with the dock.
 
 **Santa flies over every place in December, by day and by night.** Josh, December 12 2026: "Also need Santa Flying around - now
 not later", and a minute later "santa in all scenes btw." He is Christmas's witch, and like her a deliberate exception
-to "nothing moves because movement is nice", fenced the same way: while the outdoor Christmas is up (`xmasOut`,
-from November 18 until it comes down the morning of December 28, on the place's own calendar), and the weather still runs him. He flies the witch's own flight
+to "nothing moves because movement is nice", fenced the same way: from November 18, when the outdoor Christmas goes up, through Christmas Day (`santaOut`, the
+`santa` day on Christmas's row in `HOLIDAYS`, on the place's own calendar), and the weather still runs him. He flies the witch's own flight
 (`flyPlan`, `flyDraw`; `FLYERS` holds what each one needs, and the witch's numbers in it are the ones she always had):
 downwind, quicker in a blow, once in each cycle of about 45 to 50 seconds on a phone, the first crossing 2.4 seconds
 after the app opens (`WITCH_RUN`, shared, because the two are never out in the same month), through the moon when a
@@ -1324,6 +1324,9 @@ was a choice made here and not Josh's; asked, Josh said to add the day (December
 it, with the glow round Rudolph's nose at under half its night strength (`santaGlow(.45+.55*nightK)`). The gulls,
 the hawk, the vulture, the eagle and the jets keep their own skies and he may pass them. Snow is his weather and he
 flies in any of it. A storm, thunder overhead, anything heavier than light rain, freezing rain and fog keep him in.
+Christmas Day is his last: on December 26 2026, told that everything comes down the morning of the 28th, Josh said
+"ok. but take santa down now please." So he goes home first and the lights, the trees and Hermey stay up two more
+days, and at Beaufort the Hornets go back to their own pass by day.
 
 He is drawn with the kit (`propSanta`, `INK.santa`, `SANTA_DEER`), side on at five units to the pixel like the witch
 and shown at .22 (`SS`), about 70px from the sleigh's back to Rudolph's nose: the sleigh with its curled runners,
@@ -1902,10 +1905,10 @@ Since October 21 2026 the coast's twenty-seven cases in `tools/scene.mjs` are th
 Porters Neck), and `tools/egrets.mjs` went with the marsh; the marsh-only checks described below are in git
 history. `TZ=America/New_York node tools/pond.mjs` shoots the house in every moment.
 
-`tools/scene.mjs` is for anything that moves. Sixty-five scenes force the light
-and weather that are hard to wait for. Seven are New Year's (see New Year, under Porters Neck). Eight are Christmas (the Griswolds' house by night and by day, and
+`tools/scene.mjs` is for anything that moves. Sixty-seven scenes force the light
+and weather that are hard to wait for. Seven are New Year's (see New Year, under Porters Neck). Ten are Christmas (the Griswolds' house by night and by day, and
 the farm's tree and Hermey by day and by night; then Santa's: Christmas Eve under the full moon at both
-places (at the farm with the moon on the sunrise time, which steps up over it), a snowy night at the farm with him out in it, and a rainy night at the house with him kept in). Thirteen are the house across the pond: calm noon, a blow
+places (at the farm with the moon on the sunrise time, which steps up over it), a snowy night at the farm with him out in it, a rainy night at the house with him kept in, and the day after Christmas at both, with everything still up but him). Thirteen are the house across the pond: calm noon, a blow
 from the west and one from the east, the evening and the morning golden hours, a warm clear night
 after the strands are off, a storm, a fog morning, drizzle against a downpour, freezing rain, a
 night of rain and thunder nearby. Seven are the ridge: by day, at golden hour, by evening with the
