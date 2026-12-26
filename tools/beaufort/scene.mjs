@@ -187,6 +187,9 @@ CASES.push(C("christmas-night", "2026-12-12T19:30:00", .6, "a December night: th
   { baseTemp: 52, nowTemp: 49, feels: 47, rh: 72, isDay: 0, code: 0, cloud: 8, nowWind: 6, nowDir: 330, nowGust: 10, nowUv: 0, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 CASES.push(C("christmas-day", "2026-12-12T12:30:00", .4, "a December noon: the dock's and the boat's bulbs unlit on their wires, the wreath",
   { baseTemp: 60, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 330, nowGust: 12, nowUv: 2.6, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:16", sunset: "17:17", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
+/* and the day after Christmas: the lights still up, Santa gone home, and the jets back on their own pass */
+CASES.push(C("after-christmas", "2026-12-26T12:30:00", .4, "December 26 at noon: the dock and the boat still dressed, no Santa, the pair of Hornets on its own",
+  { baseTemp: 60, nowTemp: 61, feels: 61, rh: 55, isDay: 1, code: 1, cloud: 15, nowWind: 7, nowDir: 330, nowGust: 12, nowUv: 2.6, uvMax: 3, windAmp: 5, gustAmp: 8, sunrise: "07:23", sunset: "17:24", popCurve: () => 5, dailyPop: (p) => p.fill(8) }));
 /* Santa over the river on the nights the outdoor Christmas is up (Josh, December 12 2026: "santa in all scenes
    btw."), here under Christmas Eve's full moon */
 CASES.push(C("christmas-eve-moon", "2026-12-24T21:00:00", .5, "Christmas Eve, the full moon low over the oak where the sunrise time sits: both times step up over it, and Santa is over the oak and the bridge",
@@ -253,7 +256,7 @@ for (const c of CASES) if (LANES[c.name]) c.lane = LANES[c.name];
    night or in rain, a storm or fog. Santa in December, by day and by night, and not in October; and by day the
    pair leaves its own pass and flies with him, one on each wing (Josh, December 13 2026: "think santa can fly WITH
    the f-18s in Beaufort during the day?"), which is `escort` */
-const SKY = { "noon-summer": { jets: true }, "windy-clear": { jets: true }, "winter-morning": { jets: true }, "christmas-day": { jets: false, santa: true, escort: true },
+const SKY = { "noon-summer": { jets: true }, "windy-clear": { jets: true }, "winter-morning": { jets: true }, "christmas-day": { jets: false, santa: true, escort: true }, "after-christmas": { jets: true, santa: false },
   "new-year-day": { jets: true, santa: false, plane: true, newYear: 0 }, "new-years-eve": { jets: false, santa: false, plane: false, newYear: 6 },
   "rain-afternoon": { jets: false }, storm: { jets: false }, "fog-morning": { jets: false }, "warm-night": { jets: false, santa: false },
   "christmas-night": { jets: false, santa: true }, "christmas-eve-moon": { jets: false, santa: true }, "october-moon": { santa: false } };

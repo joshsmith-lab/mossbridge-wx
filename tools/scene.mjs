@@ -282,6 +282,15 @@ const CASES = [
     note: "a rainy December night at the house: the bulbs lit in the rain, and Santa kept in",
     o: { baseTemp: 50, nowTemp: 48, feels: 44, rh: 94, isDay: 0, code: 63, cloud: 100, nowWind: 10, nowDir: 60, nowGust: 18, nowUv: 0, uvMax: 1, windAmp: 3, gustAmp: 2,
       sunrise: "07:15", sunset: "17:06", popCurve: () => 90, dailyPop: (p) => p.fill(90) } },
+  /* December 26 (Josh, that day: "take santa down now please"): Santa has gone home and the lights are still up */
+  { name: "82-house-after-christmas", loc: "mb", when: "2026-12-26T12:30:00", decor: ["christmas-tree", "griswold-lights", "garland", "wreath", "light-up-reindeer"], candles: 0,
+    note: "the house the day after Christmas: everything still up but Santa",
+    o: { baseTemp: 54, nowTemp: 55, feels: 55, rh: 48, isDay: 1, code: 1, cloud: 15, nowWind: 6, nowDir: 330, nowGust: 11, nowUv: 2, uvMax: 2, windAmp: 2, gustAmp: 1,
+      sunrise: "07:18", sunset: "17:09", popCurve: () => 4, dailyPop: (p) => p.fill(8) } },
+  { name: "83-ridge-after-christmas-night", loc: "sp", when: "2026-12-26T19:30:00", decor: ["farm-tree", "barn-wreath", "herbie"], candles: 0,
+    note: "the farm the night after Christmas: the tree still lit, and no Santa",
+    o: { baseTemp: 34, nowTemp: 31, feels: 25, rh: 70, isDay: 0, code: 0, cloud: 5, nowWind: 6, nowDir: 280, nowGust: 11, nowUv: 0, uvMax: 2, windAmp: 6, gustAmp: 10,
+      sunrise: "07:40", sunset: "17:14", popCurve: () => 5, dailyPop: (p) => p.fill(8) } },
   /* New Year (Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years message in the
      sky from then until Jan 1st, coming down on the second."): Christmas is down, by day a biplane tows the banner,
      after dark the year stands in sparkles with the fireworks round it, the weather still runs it, and on January

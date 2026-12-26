@@ -1393,7 +1393,7 @@ const inSeason=(d,r)=>{if(!r)return false;const md=mdOf(d);return r[0]<=r[1]?md>
    the place's own clock has to be past noon), and stays in when it rains: a drizzle does not keep a kid in,
    rain and anything heavier does, and so do snow, ice and a storm. */
 /* Christmas: the tree went up at the house on November 6 2026 (Josh: "it's up, so add it now") */
-const HOLIDAYS=[{id:"halloween",window:["10-01","10-31"],carved:"10-24",trickOrTreat:"10-31"},{id:"christmas",window:["11-06","12-27"],outside:"11-18"},{id:"newyear",window:["12-28","01-01"],eve:"12-31"}];
+const HOLIDAYS=[{id:"halloween",window:["10-01","10-31"],carved:"10-24",trickOrTreat:"10-31"},{id:"christmas",window:["11-06","12-27"],outside:"11-18",santa:"12-25"},{id:"newyear",window:["12-28","01-01"],eve:"12-31"}];
 const holidayOn=d=>HOLIDAYS.find(h=>inSeason(d,h.window))||null;
 const trickOrTreating=(hol,d,sunAlt,code,hour)=>!!hol?.trickOrTreat&&mdOf(d)===hol.trickOrTreat&&hour>=12&&sunAlt< -.83&&(!isWet(code)||[51,53,55].includes(code));
 /* New Year (Josh, December 13 2026: "bring Christmas down on the 28th. Then let's build a new years message in the
@@ -3044,7 +3044,7 @@ const propWitch=()=>{
 /* her extent in her own units, measured from her seat on the handle (0 0), so the scene can keep
    her whole hat and twigs off the frame's edge before she comes in */
 const WITCH_BOX=[-94,-71,76,17];
-/* Santa, his sleigh and his reindeer, for the nights from November 18 to the end of Christmas. Josh, December 12
+/* Santa, his sleigh and his reindeer, from November 18 through Christmas Day. Josh, December 12
    2026: "Also need Santa Flying around - now not later", and "santa in all scenes btw." He is Christmas's witch:
    the same flight (flyPlan), on the wind, through the moon when a line can cross it. Side on and flying toward +x,
    drawn at five units to the screen pixel like the witch, with x=0 the middle of the whole team so the moon frames
@@ -10058,6 +10058,8 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
   /* the tree inside went up on November 6, and the outside went up on November 18 (Josh: "It's time to start
      decorating for Christmas"): from then to the day it all comes down */
   const xmasOut=christmas&&inSeason(today,[hol.outside,hol.window[1]]);
+  /* Santa goes home before the lights do: Christmas Day is his last (Josh, December 26 2026: "take santa down now") */
+  const santaOut=xmasOut&&inSeason(today,[hol.outside,hol.santa]);
   const candles=carved&&sunAltDeg< -.83&&!wet&&!storm;
   const trickOrTreat=trickOrTreating(hol,today,sunAltDeg,code,localHour);
   const decorPal=(p,d,lit=false)=>{const o={};for(const[k,v]of Object.entries(p))o[k]=typeof v==="string"&&v[0]==="#"?air(v,d):v;
@@ -10289,13 +10291,13 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
   const witchPlan=(yTop,yLow,moonOk,tops=[])=>{
     if(!halloween||sunAltDeg>=-6||storm||fog||THUNDER>1||rainK>=.65||[66,67,75,86].includes(code))return null;
     return flyPlan(FLYERS.witch,yTop,yLow,moonOk,tops)};
-  /* Santa is out while the outdoor Christmas is up (xmasOut, from November 18 until it all comes down the morning
-     of December 28), by day as well as by night: he was the night's alone at first, which was a call made for Josh
+  /* Santa is out from the day the outdoor Christmas goes up through Christmas Day (santaOut, November 18 to December
+     25; the lights stay up until the morning of the 28th), by day as well as by night: he was the night's alone at first, which was a call made for Josh
      and not by him, and when Josh was asked he said to add the day (December 13 2026). Snow is his weather, so he
      flies in any of it. A storm, thunder overhead, anything heavier than light rain, freezing rain and fog keep
      him in. By day he passes in front of the sun the way the gulls do */
   const santaPlan=(yTop,yLow,moonOk,tops=[],escort=false)=>{
-    if(!xmasOut||storm||fog||THUNDER>1||rainK>=.65||[66,67].includes(code))return null;
+    if(!santaOut||storm||fog||THUNDER>1||rainK>=.65||[66,67].includes(code))return null;
     return flyPlan(escort?FLYERS.escort:FLYERS.santa,yTop,yLow,moonOk,tops)};
   const flyPlan=(F,yTop,yLow,moonOk,tops=[])=>{
     const g=Math.round(clamp(gust,0,45)/5)*5,edge=F.reach+10,now=Date.now();

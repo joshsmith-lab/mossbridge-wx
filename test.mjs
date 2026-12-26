@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v162/);
+  assert.match(worker, /mbwx-shell-v163/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -1703,7 +1703,7 @@ test("the scenes dress for the holidays and take it all down when they pass", as
   assert.match(html, /const xmas=christmas\?pnXmasTree\(hx,hy,S,BH,\{lit:lightsOn,night:houseNight,/);
   assert.match(html, /data-decor="christmas-tree"/);
   // outside, from November 18 (Josh: "It's time to start decorating for Christmas"), on every place
-  assert.match(html, /\{id:"christmas",window:\["11-06","12-27"\],outside:"11-18"\},\{id:"newyear",window:\["12-28","01-01"\],eve:"12-31"\}\];/);
+  assert.match(html, /\{id:"christmas",window:\["11-06","12-27"\],outside:"11-18",santa:"12-25"\},\{id:"newyear",window:\["12-28","01-01"\],eve:"12-31"\}\];/);
   assert.match(html, /const xmasOut=christmas&&inSeason\(today,\[hol\.outside,hol\.window\[1\]\]\);/);
   // the Griswolds' house: warm white, everywhere, lit all night, and it adds no animation
   assert.match(html, /const GRIS_WARM=\["#FFF3D2","#FFD27A"\]/);
@@ -2343,11 +2343,20 @@ test("Santa flies over every place in December, by day and by night, on the witc
     readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"),
     readFile(new URL("tools/rig.mjs", root), "utf8"), readFile(new URL("AGENTS.md", root), "utf8")]);
   // Josh, December 12 2026: "Also need Santa Flying around - now not later", then "santa in all scenes btw."
-  // He is out while the outdoor Christmas is up (from November 18), by day as well as by night: the night alone was
+  // He is out from November 18 through Christmas Day (Josh, December 26 2026: "take santa down now please", with the
+  // lights staying up until the 28th), by day as well as by night: the night alone was
   // a call made for Josh, and asked, he said to add the day (December 13 2026). Snow is his weather. A storm,
   // thunder overhead, real rain, freezing rain and fog keep him in
   assert.doesNotMatch(html.slice(html.indexOf("const santaPlan=("), html.indexOf("const flyPlan=(")), /sunAltDeg/, "Santa has no hours");
-  assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\],escort=false\)=>\{\n    if\(!xmasOut\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(escort\?FLYERS\.escort:FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
+  assert.ok(html.includes("const santaOut=xmasOut&&inSeason(today,[hol.outside,hol.santa]);"), "Santa's own last day");
+  {
+    const src = html.match(/const mdOf=[^\n]*/)?.[0], season = html.match(/const inSeason=[^\n]*/)?.[0] || html.match(/function inSeason[^\n]*/)?.[0];
+    const ctx = vm.createContext({});
+    vm.runInContext(`${src && !season.includes("mdOf=") ? src : ""}\n${season}\n${html.match(/const HOLIDAYS=[^\n]*/)[0]}\nglobalThis.out=d=>{const h=HOLIDAYS.find(x=>x.id==="christmas");return[inSeason(d,[h.outside,h.santa]),inSeason(d,[h.outside,h.window[1]])]};`, ctx);
+    for (const [d, santa, lights] of [["2026-11-17", false, false], ["2026-11-18", true, true], ["2026-12-25", true, true], ["2026-12-26", false, true], ["2026-12-27", false, true], ["2026-12-28", false, false], ["2027-12-01", true, true]])
+      assert.deepEqual([...ctx.out(d)], [santa, lights], d);
+  }
+  assert.match(html, /const santaPlan=\(yTop,yLow,moonOk,tops=\[\],escort=false\)=>\{\n    if\(!santaOut\|\|storm\|\|fog\|\|THUNDER>1\|\|rainK>=\.65\|\|\[66,67\]\.includes\(code\)\)return null;\n    return flyPlan\(escort\?FLYERS\.escort:FLYERS\.santa,yTop,yLow,moonOk,tops\)\};/);
   assert.match(html, /santa:flyer\("santa",SANTA_BOX,SS,\{speed:g=>34\+g\*\.7,lean:g=>\.5\+g\*\.06\}\),/);
   assert.match(html, /const SS=\.22,flyer=/);
   // at all three places, each planned in its own sky: over the ridge at the farm, behind the house and over its
