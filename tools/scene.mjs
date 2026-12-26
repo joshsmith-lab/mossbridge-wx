@@ -635,6 +635,33 @@ function reportSanta(cs, width, santa, who = "Santa") {
   reportWitch(cs, width, santa);
   for (let i = n; i < problems.length; i++) problems[i] = problems[i].replace(/the witch's/g, who + "'s").replace(/the witch/g, who).replace(/of her crossing/g, "of its crossing").replace(/her clock/g, "its clock");
 }
+/** The house's days with a heron going by: daylight, and no fog, real rain, thunder, ice, heavy snow or gale. */
+const HERON_FLIES = new Set(["01-house-calm-noon", "03-house-golden-evening", "07-house-drizzle-midday", "14-house-golden-morning",
+  "26-house-october-afternoon", "36-house-october-golden-evening", "45-house-carved-week-morning", "51-house-hawk-morning", "61-house-christmas-day",
+  "82-house-after-christmas", "68-house-new-year-day", "77-house-overcast-day", "79-house-azaleas"]);
+/** The heron's two passes, a quarter second at a time, put back on its own clock after. */
+async function walkHeron(page) {
+  return page.evaluate(() => {
+    const el = document.querySelector('.scene [data-fly="heron"]'); if (!el) return null;
+    const a = el.getAnimations().find((x) => x.animationName === "heronPass"), was = a.currentTime, D = 96000, dl = a.effect.getTiming().delay || 0;
+    const fr = document.querySelector(".scene").getBoundingClientRect(), bill = el.querySelector(".hf-bob"), hits = new Set();
+    const times = [...document.querySelectorAll(".scene text.suntime")].map((t) => t.getBoundingClientRect());
+    if (el.closest("svg").id !== "sceneFx") hits.add("is not on the moving sheet, in front of the house");
+    let clear = 1e9, w = 0, last = null;
+    a.pause();
+    for (const from of [0, 48000]) { last = null;
+      for (let t = from; t <= from + 11000; t += 250) {
+        a.currentTime = ((t + dl) % D + D) % D;
+        const r = bill.getBoundingClientRect(), m = el.getScreenCTM(), x = m.e; w = Math.max(w, r.width);
+        if ((t === from || t === from + 11000) && r.right > fr.left + 1 && r.left < fr.right - 1) hits.add("starts or ends a pass on the screen");
+        if (last != null && Math.sign(x - last) !== -Math.sign(m.a)) hits.add("flies backwards");
+        last = x;
+        for (const b of times) { const dx = Math.max(b.left - r.right, r.left - b.right, 0), dy = Math.max(b.top - r.bottom, r.top - b.bottom, 0), d = Math.hypot(dx, dy); clear = Math.min(clear, d); if (d <= 0) hits.add("passes behind a sunrise or sunset time"); }
+      } }
+    a.currentTime = was; a.play();
+    return { hits: [...hits], clear, w };
+  });
+}
 /** A picture of Santa at the middle of his crossing, which a plain shot would catch him off the frame for. */
 async function santaShot(page, cs, width, key = "santa") {
   await page.evaluate((key) => {
@@ -1017,6 +1044,22 @@ for (const cs of cases) {
       if (words.mirrored) problems.push(`${cs.name}: the banner's words are mirrored`);
       if (words.capes !== 2) problems.push(`${cs.name}: the banner's cloth and its words are ${words.capes} joints, expected 2`);
       if (cs.loc === "mb" && !words.sky) problems.push(`${cs.name}: the plane is not on the sky's sheet, behind the house`);
+    }
+    // ── the heron going by the house: out by day in weather a heron flies in, off the frame at both ends of both
+    // passes, the way it faces the way it is going, over the house and clear of the sunrise and sunset times ──
+    const flying = await walkHeron(page), flies = HERON_FLIES.has(cs.name);
+    if (!!flying !== flies) problems.push(`${cs.name}: the heron ${flying ? "flies" : "does not fly"} by, expected ${flies ? "it to" : "it not to"}`);
+    if (flying) {
+      for (const h of flying.hits) problems.push(`${cs.name}: the heron ${h}`);
+      console.log(`    heron: goes by and comes back, ${flying.w.toFixed(0)}px long, ${flying.clear.toFixed(0)}px off the times`);
+      const vp = page.viewportSize();
+      for (const width of [320, 760]) {
+        await page.setViewportSize({ width, height: vp.height }); await page.waitForTimeout(700);
+        const at = await walkHeron(page);
+        if (!at) problems.push(`${cs.name} ${width}: the heron does not fly by`);
+        else for (const h of at.hits) problems.push(`${cs.name} ${width}: the heron ${h}`);
+      }
+      await page.setViewportSize(vp); await page.waitForTimeout(700);
     }
     // ── New Year's night: the year in sparkles and the fireworks, exactly when called for, clear of the times and the moon ──
     const ny = await page.evaluate(() => {
