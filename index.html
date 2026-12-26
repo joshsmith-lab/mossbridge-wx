@@ -325,6 +325,20 @@ html[data-theme=dark] .rainfx.snow{opacity:.5}
 .egret-wing-stretch{animation:egretWingStretch 90s ease-in-out infinite}
 @keyframes egretWingStretch{0%,95%,100%{transform:none}
   96%{transform:rotate(-34deg)}97%{transform:rotate(-8deg)}98%{transform:rotate(-28deg)}99%{transform:rotate(-3deg)}}
+/* The great blue heron going by the house (heronFlight in pnPondScene). A heron rows: four slow deep strokes, the hand
+   of the wing open on the way down and folded back on the way up, then a short glide on bowed wings, and its body lifts
+   a little on every downstroke. It goes by one way, and comes back the other way half a cycle later (HERON_CYCLE) */
+:is(#sceneSvg,.scene-layer) :is(.hf-pass,.hf-bob,.hf-arm,.hf-hand){transform-box:view-box;transform-origin:0 0}
+.hf-pass{animation:heronPass 96s linear infinite}
+@keyframes heronPass{0%{transform:translate(var(--hx0),var(--hy0)) scaleX(var(--hd))}11.5%{transform:translate(var(--hx1),var(--hy1)) scaleX(var(--hd))}
+  11.6%,50%{transform:translate(var(--hx1),var(--hy1)) scaleX(calc(var(--hd)*-1))}61.5%{transform:translate(var(--hx0),var(--hy0)) scaleX(calc(var(--hd)*-1))}
+  61.6%,100%{transform:translate(var(--hx0),var(--hy0)) scaleX(var(--hd))}}
+.hf-arm{animation:heronRow 6s ease-in-out infinite}
+.hf-hand{animation:heronHand 6s ease-in-out infinite}
+.hf-bob{animation:heronLift 6s ease-in-out infinite}
+@keyframes heronRow{0%{transform:scaleY(1)}8.3%{transform:scaleY(-.72)}18.3%{transform:scaleY(1)}26.7%{transform:scaleY(-.72)}36.7%{transform:scaleY(1)}45%{transform:scaleY(-.72)}55%{transform:scaleY(1)}63.3%{transform:scaleY(-.72)}73.3%{transform:scaleY(.3)}88.3%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+@keyframes heronHand{0%{transform:rotate(0deg)}4.2%{transform:rotate(-6deg)}8.3%{transform:rotate(8deg)}13%{transform:rotate(42deg)}18.3%{transform:rotate(0deg)}22.5%{transform:rotate(-6deg)}26.7%{transform:rotate(8deg)}31.3%{transform:rotate(42deg)}36.7%{transform:rotate(0deg)}40.8%{transform:rotate(-6deg)}45%{transform:rotate(8deg)}49.7%{transform:rotate(42deg)}55%{transform:rotate(0deg)}59.2%{transform:rotate(-6deg)}63.3%{transform:rotate(8deg)}73.3%{transform:rotate(-4deg)}88.3%{transform:rotate(-4deg)}94.2%{transform:rotate(26deg)}100%{transform:rotate(0deg)}}
+@keyframes heronLift{0%{transform:translateY(.7px)}8.3%{transform:translateY(-1.1px)}18.3%{transform:translateY(.7px)}26.7%{transform:translateY(-1.1px)}36.7%{transform:translateY(.7px)}45%{transform:translateY(-1.1px)}55%{transform:translateY(.7px)}63.3%{transform:translateY(-1.1px)}73.3%{transform:translateY(-.2px)}88.3%{transform:translateY(.9px)}100%{transform:translateY(.7px)}}
 /* one gull actually crosses, instead of two pinned to the sky */
 .gull-cross{animation:gullCross var(--gd,70s) linear infinite}
 @keyframes gullCross{0%{transform:translate(0,0);opacity:0}6%,94%{opacity:1}
@@ -2083,6 +2097,24 @@ document.addEventListener("visibilitychange",()=>{
   const a=jetAnim();
   if(a){const D=JET_CYCLE*1e3;a.currentTime=((D-2400+(a.effect.getTiming().delay||0))%D+D)%D}
 });
+/* The heron going by the house keeps that kind of clock too (HERON_RUN): its first pass starts a moment after the app is
+   opened or comes back to the front, the way downwind, and it comes back the other way half of HERON_CYCLE later. Its
+   heading is held for as long as it is out, so a wind that flips never turns it round on the screen */
+let HERON_RUN=null;
+const HERON_CYCLE=96,HERON_WAIT=3600;
+const heronAnim=()=>document.querySelector(".scene-layer .hf-pass")?.getAnimations().find(x=>x.animationName==="heronPass");
+function heronClock(){
+  const a=heronAnim();
+  if(!a||!HERON_RUN)return;
+  const D=HERON_CYCLE*1e3,R=HERON_RUN;
+  onClock(a,()=>((Date.now()-R.t0)%D+D)%D+(a.effect.getTiming().delay||0));
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden||!HERON_RUN)return;
+  HERON_RUN.t0=Date.now()+HERON_RUN.wait;
+  const a=heronAnim();
+  if(a){const D=HERON_CYCLE*1e3;a.currentTime=((D-HERON_RUN.wait+(a.effect.getTiming().delay||0))%D+D)%D}
+});
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden||!WITCH_RUN)return;
   WITCH_RUN.t0=WITCH_RUN.open=Date.now()+2400;
@@ -2351,6 +2383,41 @@ const rigHeron=phase=>[
             pTaper([[-9.6,-63.4,1.2],[-5,-64.2,0.8],[0.4,-63.6,0.15]],"crest"),
             pTaper([[-9.2,-62.6,0.9],[-5.4,-62.8,0.6],[-1.4,-61.8,0.12]],"crest"),
             pDot(-12.8,-62.2,0.55,"eye")]}]}]}]}]}];
+/* The same heron on the wing, facing -x with its shoulder at the origin. What says heron and never gull or crane,
+   from as far off as you can see it: the neck folded back on itself so the head rides on the shoulders with its
+   crook hanging under the breast, the long legs straight out behind past the tail, and big bowed wings, pale
+   shoulders and slate flight feathers, on a slow deep beat. Each wing is an arm from the shoulder and a hand from
+   the wrist: the arm goes up and down, and the hand is open on the way down and folds back on the way up */
+const rigHeronFlight=(beat=()=>"")=>{
+  const wing=(side,dx,dy)=>{const far=side==="far",body=far?"wing":"body",o=far?{shade:0,lit:0}:undefined,
+    X=p=>p.map(([x,y,...w])=>[x+dx,y+dy,...w]);
+    return {open:`<g class="hf-arm ${side}" style="${beat("arm")}">`,pivot:[dx,dy],layers:[
+      {open:`<g class="hf-hand ${side}" style="${beat("hand")}">`,pivot:[-7.6+dx,-20+dy],layers:[
+        {o,parts:[
+          pBlob(X([[-9.8,-18],[-9.6,-25],[-6.6,-33],[-1.6,-40.6],[4,-45.8],[5,-43.8],[4,-41],[8.8,-43],[9.4,-40.8],[7.4,-37.8],[12,-38.2],[12.2,-35.6],[9.8,-32.4],[13,-31.4],[12.6,-27.8],[11,-22],[9.8,-16],[0,-15.4]]),"flight"),
+          pBlob(X([[-9.8,-18],[-9.6,-25],[-6.6,-33],[-2.8,-38.8],[-1.2,-33],[-1.8,-26],[.4,-16]]),body)]}]},
+      {o:o||{lit:0},parts:[
+        pBlob(X([[-5,2],[-6.8,-5],[-8.8,-12],[-10,-19.4],[-7,-21.4],[1,-20.2],[9.4,-20.6],[11,-17],[10.4,-14],[12.2,-10.4],[11.4,-7.4],[12.8,-3.6],[11.4,.4],[4,2.8]]),"flight"),
+        pBlob(X([[-5,2],[-6.8,-5],[-8.8,-12],[-10,-19.4],[-6.6,-21.2],[-1,-19],[1.6,-13],[3.4,-6],[5.4,.8],[0,2.8]]),body),
+        /* the wrist has no edge of its own: the shoulders' grey and the slate run on across it into the hand */
+        part(pBlob(X([[0,-24],[8.6,-24],[9.2,-20],[9,-16.6],[0,-16.6]])).d,"flight",{noSil:true}),
+        part(pBlob(X([[-9.2,-23.4],[-1.4,-24.4],[-.2,-20],[-.6,-15.6],[-8.6,-16.6]])).d,body,{noSil:true})]}]}};
+  return [
+    wing("far",4.8,-1.8),
+    {parts:[
+      pTaper([[11,.8,2.4],[20,1.6,1.5],[30,1.6,1.15],[37.4,1,1.1]],"leg"),
+      pTaper([[37,1,1.1],[40.4,.4,.8],[44,-.6,.2]],"leg"),
+      pTaper([[37,1,1],[40.6,1.6,.7],[43.6,1.8,.2]],"legFar")]},
+    {parts:[
+      pBlob([[-9,-.4],[-5,-3.8],[2,-4.6],[10,-3.4],[17,-1.4],[22.4,.2],[21.8,2.4],[15,3],[7,4.4],[0,5.2],[-6.4,4.4]],"body"),
+      pTaper([[-3,2.4,6.4],[-8.6,4.6,6],[-13.4,4.4,5],[-15.4,1,4.2],[-13.8,-2.2,3.6],[-14.6,-4.4,3.6]],"neck"),
+      pBlob([[-12,-5],[-13.4,-7],[-16.6,-7.8],[-19.6,-7],[-20.6,-5.4],[-18.6,-3.8],[-15.4,-2.8],[-12.6,-3.2]],"neck"),
+      pTaper([[-19.4,-5.8,2.2],[-25.6,-5.2,1.5],[-33.4,-4.4,.15]],"bill",{capEnd:false}),
+      pBlob([[-20,-5.4],[-17.6,-3.9],[-15.2,-4],[-16.2,-6],[-18.4,-6.6]],"face"),
+      pTaper([[-19,-6.9,.9],[-16,-7.5,1.4],[-11.4,-7.2,1],[-5.6,-6.2,.15]],"crest"),
+      pTaper([[-11.4,5.4,1],[-7,6.8,1],[-1.4,6.6,.2]],"plume"),
+      pDot(-17.6,-5.9,.6,"eye")]},
+    wing("near",0,0)]};
 /* A great egret at rest, facing -x. Toes grip y=0; the folded neck and narrow yellow
    bill identify the small white silhouette. Its occasional wing stretch turns at the shoulder. */
 const rigEgret=(phase,rest=false,stretch=false)=>[
@@ -4022,7 +4089,7 @@ const INK={
   litOp: 0.5,
 },
   deer:{body:"#B87A4A",far:"#8A5636",tail:"#FBF3E4",detail:"#8A5636",mark:"#FBF3E4",antler:"#EAD6AC",antlerFar:"#B9A077",eye:"#1B1420",eyeRing:"#FBF3E4",nose:"#241A26",hoof:"#2A1B33",ink:"#2A1B33",shade:"#3A2350",lit:"#FFE2A8",litOp:0.6},
-  heron:{body:"#8C92B5",wing:"#6B6E95",neck:"#A9A9C4",bill:"#E8B04A",face:"#FBF3E4",crest:"#241F33",plume:"#E6E1EA",leg:"#8A7358",legFar:"#6A5846",eye:"#F4C64E",ink:"#2A1B33",shade:"#3A2350",lit:"#FFD99A",litOp:0.6},
+  heron:{body:"#8C92B5",wing:"#6B6E95",flight:"#3E4168",neck:"#A9A9C4",bill:"#E8B04A",face:"#FBF3E4",crest:"#241F33",plume:"#E6E1EA",leg:"#8A7358",legFar:"#6A5846",eye:"#F4C64E",ink:"#2A1B33",shade:"#3A2350",lit:"#FFD99A",litOp:0.6},
   egret:{body:"#F5F2E6",wing:"#D7DFD8",bill:"#D8AD56",leg:"#39413C",legFar:"#505950",eye:"#26312C",detail:"#566259",ink:"#3B4847",shade:"#83969B",lit:"#FFF5D7",shadeOp:.28,litOp:.4},
   raccoon:{body:"#8E929C",far:"#646A76",band:"#1C1E28",mark:"#F1F2F5",detail:"#6E7482",eye:"#FFE38A",nose:"#15161E",ink:"#15131F",shade:"#1B2140",lit:"#DDE8FF",litOp:0.5},
   owl:{body:"#CBB08A",mark:"#F7F2E6",bib:"#FBF8F0",chin:"#EFE7D8",band:"#43302A",detail:"#54402F",wing:"#76583F",far:"#4C392C",head:"#5E4838",tuft:"#4C3829",disc:"#D98A48",bill:"#34303A",billLit:"#8E8A96",foot:"#CDB894",talon:"#2A2224",branch:"#5E4838",socket:"#231619",eye:"#F6C433",eyeRing:"#231619",nose:"#140C10",glint:"#FFF8E6",ink:"#2A1B33",shade:"#3A2350",lit:"#FFD99A",litOp:0.55},
@@ -11281,7 +11348,7 @@ function renderScene(sunrise,sunset,now,weather,dark,tideDir,fishWins=[],andThen
       skyS,goldK,rising,nightK,gloom,tone,hazeC,air,lineC,inkAir,shadeC,texOn,paperK,arc,goldArc,sunBody,moonBody,overcast,cloudBank,flowering,azaleas,sunTimes,houseSun,
       glintX,glintCol,glintOp,sunXY,moonXY,moonR,veil,lightAt,litC,litK,shadeK,inkPal,castShadow,flatParts,phase,
       chopK,wDur,windFrom,downwind,BANDS,bandAmp,waveDelay,bandOf,specular,rainK,cloudShadows,ringAt,flightBird,showFlies,flyCount,crabAt,thunder:THUNDER,
-      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,deerAt,carved,candles,warned,christmas,xmasOut});
+      halloween,carved,candles,trickOrTreat,nightEyes,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,catAt,kidAt,darkEyes,hallowDefs,candleDefs,moonR,deerAt,carved,candles,warned,christmas,xmasOut,skyLabs});
     andThen(commit({sunAlt:sp.alt*180/Math.PI,moon:mph,moonUp:mp.alt>-.05}));return;
   }
   if(LOC.scene==="lowcountry"){
@@ -12024,7 +12091,7 @@ function pnPondScene(c){
   const{W,H,GY,sunAltDeg,localHour,localMin,month,cloud,wind,gust,code,wet,snowing,storm,fog,temp,dark,
     skyS,goldK,rising,nightK,gloom,tone,air,lineC,inkAir,shadeC,texOn,paperK,arc,goldArc,sunBody,moonBody,overcast,cloudBank,flowering,azaleas,sunTimes,houseSun="",
     sunXY,moonXY,veil,lightAt,litC,litK,shadeK,inkPal,castShadow,flatParts,phase,chopK,windFrom,downwind,rainK,
-    halloween,carved,candles,trickOrTreat,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,hallowDefs,candleDefs,moonR,warned=false,christmas=false,xmasOut=false}=c;
+    halloween,carved,candles,trickOrTreat,batN,batColony,batKeep,witchPlan,witchFly,santaPlan,santaFly,planePlan,nyNight,flyDraw,pumpkinAt,hallowDefs,candleDefs,moonR,warned=false,christmas=false,xmasOut=false,skyLabs=null}=c;
   let turtleBits="";
   const ox=(W-320)/2,oy=H-194,X=x=>x+ox,Y=y=>y+oy;
   /* the house's scale: about three fifths of the frame's width at 390 */
@@ -12605,6 +12672,23 @@ function pnPondScene(c){
      year over the roof with the fireworks opening round it from behind the house */
   const planeHigh=planePlan(17,ridgeY-5.6,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]);
   const plane=planeHigh&&!planeHigh.ok?planePlan(17,wLow,palmTops):planeHigh;
+  /* and a heron goes by (Josh, December 26 2026: "I have a heron that flies by my house - that would be cool to add...
+     they fly so distinctly."). It rows past in front of the roof, where the white metal shows the whole shape of it, a
+     little nearer than the house and so a little larger than the one wading on the far side. By day, when a heron is
+     moving: not in fog, real rain, a storm or thunder about, freezing rain or heavy snow, or a gale. Its line keeps off
+     the sunrise and sunset times. It waits for the banner plane or Santa to have gone by first. Under reduced motion
+     there is no heron hanging in the air. On the moving sheet, over the house and the palms */
+  const showFlight=!PRM&&showHeron&&sunAltDeg>-.83&&!fog&&rainK<.65&&THUNDER<1&&gust<32&&![66,67,75,86].includes(code);
+  let heronFlight="";
+  if(!showFlight)HERON_RUN=null;
+  else{
+    const hfS=.5,edge=30,wait=santa||plane?14000:HERON_WAIT,R=HERON_RUN||(HERON_RUN={t0:Date.now()+wait,wait,d:downwind});R.wait=wait;
+    const labs=skyLabs?[skyLabs.set.box,skyLabs.rise.box]:[],off=y=>labs.every(b=>y-31>b[3]||y+22<b[1]);
+    const hfY=[64,70,76,82,88,94,100,106,40,34].map(Y).find(off)??Y(82),x0=R.d>0?-edge:W+edge,x1=R.d>0?W+edge:-edge;
+    const at=(((Date.now()-R.t0)/1e3)%HERON_CYCLE+HERON_CYCLE)%HERON_CYCLE,beat=((Date.now()/1e3)%6).toFixed(2);
+    heronFlight=`<g class="hf-pass" data-fly="heron" style="--hx0:${f1(x0)}px;--hy0:${f1(hfY+2)}px;--hx1:${f1(x1)}px;--hy1:${f1(hfY-3)}px;--hd:${-R.d};animation-delay:-${at.toFixed(2)}s"><g class="hf-bob" style="animation-delay:-${beat}s"><g transform="scale(${hfS})">`
+      +inkRig(rigHeronFlight(()=>`animation-delay:-${beat}s`),inkPal(INK.heron),{s:hfS,line:.8,heavy:.35,shade:.9,lit:.6,light:[-.15,-1]})+`</g></g></g>`;
+  }
   const nySky=nyNight([[hx,ridgeY-18,2.9],[hx-54,ridgeY-18,2.9],[hx+54,ridgeY-18,2.9],[hx,ridgeY-28,2.4]],
     [[hx-116,ridgeY+12,18],[hx+116,ridgeY+12,18],[hx-66,ridgeY-18,15],[hx+66,ridgeY-18,15],[hx,ridgeY-22,15],[hx-134,ridgeY+44,14],[hx+134,ridgeY+44,14],[hx-98,ridgeY-20,13],[hx+98,ridgeY-20,13]],()=>hy-6);
   const bats=batN?batColony(8,(x0,x1)=>Math.min(GY-40,eaveY,...palmTops.filter(([a,b])=>x1>a&&x0<b).map(t=>t[2])),batKeep(witch??null),beat=>pnRigBat(beat)):"";
@@ -12669,7 +12753,7 @@ function pnPondScene(c){
   const landPaint=()=>{sheet("sceneNear").innerHTML=`${lawn}${grisGlow?grisGlow.lawn:""}${farWood}${house}${xmas}${gris}${sunGlint}${patio}${sunGround}${boards}${fireLight}${chairsBack}${fireStill}${chairs}${tub}${tree}${swagMid}${peek}`;
   document.getElementById("sceneLift").innerHTML=grassLift+PALMS.map(palmLift).join("");
   sheet("sceneFront").innerHTML=blooms+fence+garland+reindeer+(guttering?"":pumpkins)+gateKid+(guttering?"":gateLanterns);
-  sheet("sceneFx").innerHTML=fireWash+fireFlame+(guttering?pumpkins+gateLanterns:"")+hawk+bats+witchFly(witch)+(nearRainL?`<defs>${nearRainL.defs}</defs>${nearRainL.drops}`:"")+tubFx};
+  sheet("sceneFx").innerHTML=fireWash+fireFlame+(guttering?pumpkins+gateLanterns:"")+hawk+bats+witchFly(witch)+heronFlight+(nearRainL?`<defs>${nearRainL.defs}</defs>${nearRainL.drops}`:"")+tubFx};
   const waterPaint=()=>{sheet("sceneWater").innerHTML=`
       ${glowK>.02?`<g data-light="side-wash" mask="url(#pnFadeIn)"><rect x="${f1(-12)}" y="${f1(Y(14))}" width="${W+24}" height="${f1(sandY-Y(14))}" fill="url(#pnSideWash)" opacity="${(.3*glowK).toFixed(2)}"/>`
         +`<rect x="${f1(-12)}" y="${f1(Y(14))}" width="${W+24}" height="${f1(hy-Y(14)+1)}" fill="url(#pnSideWash)" clip-path="url(#pnHouseClip)" opacity="${(.32*glowK).toFixed(2)}"/></g>`:""}
@@ -18135,6 +18219,7 @@ function render(d,live,savedAt=0){
   paintBolts();
   witchClock();
   jetClock();
+  heronClock();
   starsClearOfType();
   /* The reading age was fixed when this paint began. Width is taken once the page
      below the header has landed, which is what a resize compares against. */

@@ -1190,6 +1190,21 @@ down, which also keeps the busiest frames under the animation ceiling. Gulls cro
 dry, with a longer wing and a small chest mark, and in October the bats hunt over the roof from sunset to dawn, the same wing with a pale chest mark. Nobody sits at the fire: the
 picture makes no claim about who is home. These are the detailed drawings. There is no animals query.
 
+**A heron goes by.** Josh, December 26 2026: "I have a heron that flies by my house - that would be cool to add... they
+fly so distinctly." So a great blue heron rows past in front of the roof (`rigHeronFlight`, `heronFlight` in
+`pnPondScene`), where the white metal shows its whole shape: the neck folded back so its crook hangs under the breast,
+the legs straight out behind, and big bowed wings, pale at the shoulder and slate at the feathers (`INK.heron.flight`).
+How it flies is the point. Each wing is an arm at the shoulder and a hand at the wrist: four slow deep strokes, the hand
+open on the way down and folded back on the way up, then a short glide, the body lifting on every downstroke
+(`heronRow`, `heronHand`, `heronLift`, six seconds). It goes by the way downwind about four seconds after the app is
+opened or comes back to the front (`HERON_RUN`, the witch's kind of clock), and comes back the other way 48 seconds
+later. It waits 14 seconds when the banner plane or Santa is out, so they never cross together. By day only, and not in
+fog, real rain, thunder about, freezing rain, heavy snow or gusts of 32 and up. It is drawn at .5, a little larger than
+the one wading (.44), because it is nearer than the house, and its line keeps off the sunrise and sunset times (it takes the first of ten heights clear of both) and over
+the flue. It is six animations on `#sceneFx`, all transforms, and by day there is room for them. Under reduced motion it
+is left out, because a heron hung in the air is not a heron flying. The one wading stays: they are two birds.
+`tools/scene.mjs` walks both passes at 320, 430 and 760 (`walkHeron`, `HERON_FLIES`).
+
 The dogs are not in the picture: not on the patio, not by the fire, and not in the screen door, at any hour. The drawing and the schedule are gone.
 
 Carolina pond sliders (`pnTurtlesPlan`). Josh, October 23 2026: "pond turtles just chill with their lil heads up anywhere", so out in the water a slider is the top of its shell just breaking the surface and its head held up on its neck, the yellow stripe behind the eye (`propPnSliderUp`), out in the open water and not at the shore: one in the left water a little way out and, on a warm day, a second nearer and a little larger, right of the fountain and facing the other way, each in a faint ring of its own. At a few pixels the two shapes and the stripe read as a turtle where the little head did not. On the bank, on a warm clear day, one slider basks, now drawn large enough to read and still clearly smaller than the heron. On a warm clear day, the sun at least 6° up and the air at least 60°, two heads break the surface and one basks on the east sand. A milder day, 48° and up, keeps one head. Rain keeps one head and no basking. A dry night keeps one dim head. A storm, snow, a cold day or a wet night keeps them down. A head dips and comes back on its own clock.

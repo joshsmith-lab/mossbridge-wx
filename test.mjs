@@ -34,7 +34,7 @@ test("reliability guardrails stay in place", async () => {
   assert.match(html, /forecastDay\(cached\.data\)===todayET\(\)/);
   assert.doesNotMatch(html, /marine=\{wave_height_max:2\.5,wave_period_max:5\}/);
   assert.match(worker, /controller\.abort\(\),4000/);
-  assert.match(worker, /mbwx-shell-v163/);
+  assert.match(worker, /mbwx-shell-v164/);
   // the loading shell is the Mark: the hour's paper, the place, one still drawing, and the line
   assert.match(html, /<html lang="en" class="loading" data-theme="light">/);
   assert.match(html, /id="loadMark"/);
@@ -1793,7 +1793,7 @@ test("the scenes dress for the holidays and take it all down when they pass", as
   // the carved face is its own role, so the heron's own `face` keeps its outline
   assert.match(html, /const INK_INNER=new Set\(\[[^\]]*"carve"\]\)/);
   assert.doesNotMatch(html, /const INK_INNER=new Set\(\[[^\]]*"face"/);
-  assert.match(html, /heron:\{body:"#8C92B5",wing:"#6B6E95",neck:"#A9A9C4",bill:"#E8B04A",face:/);
+  assert.match(html, /heron:\{body:"#8C92B5",wing:"#6B6E95",flight:"#3E4168",neck:"#A9A9C4",bill:"#E8B04A",face:/);
   // placed off the dock and the barn, never off a fraction of the frame, and the middle
   // piling is left to the cormorant
   assert.match(html, /pumpkinAt\(dx\+15\.8,deckY,1,/);
@@ -2338,6 +2338,32 @@ test("the sunrise and sunset times step up together, clear of a moon that stands
   assert.match(agents, /\*\*The times step clear of the moon\.\*\*/);
 });
 
+test("a great blue heron goes by the house, rowing the way a heron does", async () => {
+  const [html, scene, agents] = await Promise.all([
+    readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"), readFile(new URL("AGENTS.md", root), "utf8")]);
+  // Josh, December 26 2026: "I have a heron that flies by my house - that would be cool to add... they fly so distinctly."
+  // by day, in weather a heron flies in, and never hanging still in the air under reduced motion
+  assert.ok(html.includes("const showFlight=!PRM&&showHeron&&sunAltDeg>-.83&&!fog&&rainK<.65&&THUNDER<1&&gust<32&&![66,67,75,86].includes(code);"));
+  // the first pass is seen: its clock starts when the app is opened or comes back, after the plane or Santa has gone by
+  assert.match(html, /const HERON_CYCLE=96,HERON_WAIT=3600;/);
+  assert.match(html, /wait=santa\|\|plane\?14000:HERON_WAIT/);
+  assert.match(html, /jetClock\(\);\n  heronClock\(\);/);
+  assert.match(html, /\.hf-pass\{animation:heronPass 96s linear infinite\}/);
+  // what says heron: the crook of the folded neck, the legs out behind, and wings of two joints, the hand folding on the way up
+  const rig = html.slice(html.indexOf("const rigHeronFlight="), html.indexOf("/* A great egret at rest, facing -x."));
+  for (const role of ["neck", "leg", "bill", "crest", "flight"]) assert.ok(rig.includes(`"${role}"`), role);
+  assert.match(rig, /wing\("far",4\.8,-1\.8\)/); assert.match(rig, /wing\("near",0,0\)/);
+  // transforms only, each loop closed
+  for (const k of ["heronPass", "heronRow", "heronHand", "heronLift"]) {
+    const body = html.match(new RegExp(`@keyframes ${k}\\{([\\s\\S]*?\\})\\}`))[1];
+    assert.doesNotMatch(body.replace(/transform:/g, ""), /[a-z-]+:(?!hx|hy|hd)/, `${k} moves by transform alone`);
+  }
+  const row = html.match(/@keyframes heronRow\{([^\n]*)\}/)[1];
+  assert.ok(row.startsWith("0%{transform:scaleY(1)}") && row.endsWith("100%{transform:scaleY(1)}"), "the beat closes on itself");
+  assert.equal(row.split("scaleY(-.72)").length - 1, 4, "four strokes, then a glide");
+  assert.match(scene, /async function walkHeron\(page\)/);
+  assert.match(agents, /\*\*A heron goes by\.\*\*/);
+});
 test("Santa flies over every place in December, by day and by night, on the witch's own flight", async () => {
   const [html, scene, rig, agents] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"), readFile(new URL("tools/scene.mjs", root), "utf8"),
@@ -2368,7 +2394,7 @@ test("Santa flies over every place in December, by day and by night, on the witc
   assert.ok(html.includes("const santaHigh=xmasOut?santaPlan(17,ridgeY-5.6,santaMoon,[[tops[0][0],tops[0][1],ridgeY+.4],...palmTops]):null;"), "the house's Santa flies over the ridge");
   assert.ok(html.includes("const santa=santaHigh&&!santaHigh.ok?santaPlan(17,wLow,santaMoon,palmTops):santaHigh;"), "and behind the roof when the sky over it has no room");
   assert.ok(html.includes('sheet("sceneSky").innerHTML=gulls+(skyOver?sunBody+moonShown+sideSky:"")+sceneClouds+nySky+santaFly(santa)+flyDraw(plane)};'), "the house's Santa is on the sky's sheet, behind the house");
-  assert.ok(html.includes("+hawk+bats+witchFly(witch)+(nearRainL?"), "and no longer in front of it");
+  assert.ok(html.includes("+hawk+bats+witchFly(witch)+heronFlight+(nearRainL?"), "and no longer in front of it");
   assert.match(html, /return\{F,d,C,g,x0,x1,y0,y1,yMid,yAt,moon,tilt,now,rest,box,ok\};/);
   assert.ok(html.includes("const santa=c.xmasOut?c.santaPlan(17,GY-70,"), "Beaufort's Santa");
   // Josh, December 13 2026: "think santa can fly WITH the f-18s in Beaufort during the day?" By day under a sky the
